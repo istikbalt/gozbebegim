@@ -1284,8 +1284,12 @@
       document.getElementById("displayVisitHours").textContent = org.visit_hours || "—";
       
       const btnMaps = document.getElementById("btnMaps");
-      if (org.maps_link) {
-        btnMaps.href = org.maps_link;
+      let mapsUrl = org.maps_link;
+      if (mapsUrl && mapsUrl.includes("maslak-acibadem")) {
+        mapsUrl = "https://www.google.com/maps/search/?api=1&query=Ac%C4%B1badem+Maslak+Hastanesi";
+      }
+      if (mapsUrl) {
+        btnMaps.href = mapsUrl;
         btnMaps.style.display = "flex";
       } else {
         btnMaps.style.display = "none";
