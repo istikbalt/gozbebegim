@@ -1,6 +1,17 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
+const { SESClient, SendEmailCommand } = require("@aws-sdk/client-ses");
+
+let sesClient = null;
+if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
+  const credentials = {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+  };
+  const region = process.env.AWS_REGION || "us-east-1";
+  sesClient = new SESClient({ region, credentials });
+}
 
 // POST /api/messages - Genel pano tebrik mesajı ekleme
 router.post("/", async (req, res) => {
@@ -107,7 +118,7 @@ router.delete("/:messageId", async (req, res) => {
   }
 });
 
-// POST /api/messages/contact-form - İletişim Formu Mesajı Kaydetme
+// POST /api/messages/contact-form - İletişim Formu Mesajı Kaydetme ve E-posta Gönderme
 router.post("/contact-form", async (req, res) => {
   const { name, email, subject, message } = req.body;
 
@@ -116,17 +127,84 @@ router.post("/contact-form", async (req, res) => {
   }
 
   try {
+    // 1. Save to Database
     await pool.query(
       "INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)",
       [name, email, subject || null, message]
     );
+
+    // 2. Send Email via AWS SES
+    if (sesClient) {
+      const targetGmail = "istikbalturut@gmail.com";
+      const sub = subject || "Yeni İletişim Mesajı";
+      const dateStr = new Date().toLocaleString("tr-TR");
+
+      const htmlBody = `
+        <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; border: 1px solid #f4c0d1; border-radius: 16px; padding: 25px; color: #333; background: #fff; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #D4537E 0%, #B83A64 100%); color: white; padding: 16px 20px; border-radius: 12px; font-weight: bold; font-size: 16px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(212, 83, 126, 0.15);">
+            ✉️ Web Sitesi İletişim Formundan Yeni Mesaj!
+          </div>
+          
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+            <tr style="border-bottom: 1px solid #fcf2f5;">
+              <td style="padding: 8px 0; font-weight: bold; color: #888; width: 120px;">Adı Soyadı:</td>
+              <td style="padding: 8px 0; color: #1a1a1a;"><strong>${name}</strong></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #fcf2f5;">
+              <td style="padding: 8px 0; font-weight: bold; color: #888;">E-posta Adresi:</td>
+              <td style="padding: 8px 0; color: #1a1a1a;">${email}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #fcf2f5;">
+              <td style="padding: 8px 0; font-weight: bold; color: #888;">Tarih:</td>
+              <td style="padding: 8px 0; color: #1a1a1a;">${dateStr}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #fcf2f5;">
+              <td style="padding: 8px 0; font-weight: bold; color: #888;">Konu:</td>
+              <td style="padding: 8px 0; color: #D4537E; font-weight: bold;">${sub}</td>
+            </tr>
+          </table>
+
+          <div style="background: #fafafa; border-radius: 10px; padding: 18px; line-height: 1.6; font-size: 14.5px; border: 0.5px solid #e8e0e4; white-space: pre-wrap;">
+${message}
+          </div>
+
+          <div style="margin-top: 25px; padding-top: 15px; border-top: 1px dashed #f4c0d1; text-align: center; font-size: 12px; color: #888;">
+            💡 <i>Bu e-posta <strong>gozbebegim.com</strong> iletişim formu üzerinden gönderilmiştir.<br>
+            Kullanıcıya doğrudan cevap yazmak için bu maili <strong>Yanıtla (Reply)</strong> demeniz yeterlidir.</i>
+          </div>
+        </div>
+      `;
+
+      const sendCommand = new SendEmailCommand({
+        Source: "info@gozbebegim.com",
+        Destination: {
+          ToAddresses: [targetGmail]
+        },
+        ReplyToAddresses: [email],
+        Message: {
+          Subject: {
+            Data: `[Web Sitesi Mesajı] ${sub}`,
+            Charset: "UTF-8"
+          },
+          Body: {
+            Html: {
+              Data: htmlBody,
+              Charset: "UTF-8"
+            }
+          }
+        }
+      });
+
+      await sesClient.send(sendCommand);
+      console.log(`[Contact Form] Successfully sent notification email for contact form submission from ${email} to ${targetGmail}`);
+    }
 
     res.json({
       success: true,
       message: "Mesajınız başarıyla alınmıştır! En kısa sürede sizinle iletişime geçeceğiz. 🌸"
     });
   } catch (error) {
-    console.error("Save contact message error:", error);
+    console.error("Save/Send contact message error:", error);
     res.status(500).json({ success: false, error: "Sunucu hatası oluştu. Mesajınız gönderilemedi." });
   }
 });
