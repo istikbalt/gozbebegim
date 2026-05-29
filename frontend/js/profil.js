@@ -1,0 +1,1797 @@
+(function() {
+  let organizationId = null;
+  let orgData = null;
+  let uploadedMediaUrl = null;
+  let uploadedMediaType = "Text";
+  let currentGiftId = null;
+  let currentCommentGiftId = null;
+  let currentCommentGiftEl = null;
+  let giftsData = [];
+  let messagesData = [];
+  let allMessagesData = [];
+  let selectedTakiType = "Ceyrek Altin";
+
+  const pathParts = window.location.pathname.split("/").filter(p => p);
+  const parentSlug = pathParts[0] || "ayse-demir";
+  const orgSlug = pathParts[1] || "zeynep-dogum-2025";
+
+  window.addEventListener("DOMContentLoaded", () => {
+    // Aktif oturum kontrolü ve navbar güncellemesi
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    const navLink = document.getElementById("navAuthLink");
+    if (currentUser && navLink) {
+      navLink.textContent = "Hesabım";
+      navLink.href = "/dashboard";
+    }
+
+    fetch(`/api/organizations/slug/${parentSlug}/${orgSlug}`)
+      .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+      .then(data => { if (data.success) renderPage(data); })
+      .catch(() => loadMockData());
+  });
+
+  function toggleGiftAccordion(headerEl, giftId) {
+    const card = headerEl.closest(".gift-accordion-card");
+    const body = card.querySelector(".gift-acc-body");
+    if (!body) return;
+    
+    const isOpen = card.classList.toggle("open");
+    if (isOpen) {
+      renderGiftDetails(giftId);
+      body.style.display = "block";
+    } else {
+      body.style.display = "none";
+    }
+  }
+
+  function toggleMsgAccordion(headerEl, msgId) {
+    const card = headerEl.closest(".msg-accordion-card");
+    const body = card.querySelector(".msg-acc-body");
+    if (!body) return;
+    
+    const isOpen = card.classList.toggle("open");
+    if (isOpen) {
+      renderMessageDetails(msgId);
+      body.style.display = "block";
+    } else {
+      body.style.display = "none";
+    }
+  }
+
+  // ── LAZY RENDER HEDİYE DETAYLARI ──
+  function renderGiftDetails(giftId) {
+    const gift = giftsData.find(g => g.id === giftId);
+    if (!gift) return;
+    
+    const body = document.getElementById(`gift-acc-body-${giftId}`);
+    if (!body || body.dataset.rendered) return; // Zaten render edilmiş
+    
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    const currentUserName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : "";
+    
+    let bodyHtml = "";
+    
+    if (gift.is_bought === 2) {
+      // Alındı (Aşama 3)
+      let photoHtml = "";
+      if (gift.gift_photo) {
+        photoHtml = `<div style="margin-top:8px;"><img src="${gift.gift_photo}" alt="Hediye Fotoğrafı" style="max-width:100%;max-height:140px;border-radius:var(--radius-sm);border:var(--border);" /></div>`;
+      }
+
+      let linkHtml = "";
+      if (gift.gift_link) {
+        linkHtml = `<a class="gift-act" href="${gift.gift_link}" target="_blank" style="color:var(--pink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:3px;">🔗 Ürünü İncele</a>`;
+      }
+
+      // Threaded yorum yapısı
+      const commentList = gift.comments || [];
+      const parentComments = commentList.filter(c => !c.parent_id);
+      const childComments = commentList.filter(c => c.parent_id);
+      let commentsHtml = "";
+
+      parentComments.forEach(p => {
+        let parentActions = "";
+        if (currentUser && p.user_name === currentUserName) {
+          parentActions = `
+            <span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${p.id}, this)">Düzenle</span>
+            <span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${p.id}, this)">Sil</span>
+          `;
+        }
+
+        commentsHtml += `
+          <div class="gc-item" data-comment-id="${p.id}" style="border: var(--border); border-radius: 12px; padding: 12px; background: white; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.01);">
+            <div style="display: flex; gap: 10px; align-items: flex-start; width: 100%;">
+              <div class="gc-avatar" style="background:var(--surface);color:var(--text-sec); flex-shrink:0; font-weight:700; font-size:12px;">${p.user_name.substring(0,2).toUpperCase()}</div>
+              <div class="gc-text" style="flex:1; text-align: left;">
+                <div style="display: flex; align-items: center; justify-content: space-between; width:100%;">
+                  <strong style="font-size: 13.5px; color: var(--text);">${p.user_name}</strong>
+                  <div class="gc-actions" style="display: flex; gap: 8px; font-size: 11px; color: var(--text-sec);">
+                    ${parentActions}
+                  </div>
+                </div>
+                <span class="comment-msg-text" style="font-size: 13.5px; color: var(--text); display: block; margin-top: 4px; line-height: 1.5;">${p.comment}</span>
+                
+                <!-- Reaksiyon Barı & Cevapla -->
+                <div style="display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 11.5px; color: var(--text-sec);">
+                  <span onclick="reactToComment(${p.id}, 'like', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">❤️ <span id="react-like-${p.id}">${p.likes || 0}</span></span>
+                  <span onclick="reactToComment(${p.id}, 'laugh', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">😂 <span id="react-laugh-${p.id}">${p.laughs || 0}</span></span>
+                  <span onclick="setReplyCommentState(${p.id}, '${p.user_name}', ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">Cevapla</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const replies = childComments.filter(c => c.parent_id === p.id);
+        replies.forEach(r => {
+          let childActions = "";
+          if (currentUser && r.user_name === currentUserName) {
+            childActions = `
+              <span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${r.id}, this)">Düzenle</span>
+              <span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${r.id}, this)">Sil</span>
+            `;
+          }
+
+          commentsHtml += `
+            <div class="gc-item gc-reply" data-comment-id="${r.id}" style="border: var(--border); border-radius: 12px; padding: 10px 12px; background: #faf5f7; margin-left: 2.25rem; margin-bottom: 8px; border-left: 3px solid var(--pink-border);">
+              <div style="display: flex; gap: 10px; align-items: flex-start; width: 100%;">
+                <div class="gc-avatar" style="background:white; color:var(--text-sec); border: var(--border); flex-shrink:0; font-weight:700; font-size:11px;">${r.user_name.substring(0,2).toUpperCase()}</div>
+                <div class="gc-text" style="flex:1; text-align: left;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; width:100%;">
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                      <strong style="font-size: 13px; color: var(--text);">${r.user_name}</strong>
+                      <span style="font-size: 10.5px; color: var(--text-ter); font-weight:600;">cevapladı</span>
+                    </div>
+                    <div class="gc-actions" style="display: flex; gap: 8px; font-size: 11px; color: var(--text-sec);">
+                      ${childActions}
+                    </div>
+                  </div>
+                  <span class="comment-msg-text" style="font-size: 13px; color: var(--text); display: block; margin-top: 4px; line-height: 1.5;">${r.comment}</span>
+                  
+                  <!-- Reaksiyon Barı -->
+                  <div style="display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 11px; color: var(--text-sec);">
+                    <span onclick="reactToComment(${r.id}, 'like', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">❤️ <span id="react-like-${r.id}">${r.likes || 0}</span></span>
+                    <span onclick="reactToComment(${r.id}, 'laugh', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">😂 <span id="react-laugh-${r.id}">${r.laughs || 0}</span></span>
+                    <span onclick="setReplyCommentState(${p.id}, '${r.user_name}', ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">Cevapla</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      const buyerText = gift.is_anonymous ? "🔒 Anonim" : `🔓 ${gift.buyer_name} aldı`;
+      const gcListId = `gc-list-${gift.id}`;
+
+      bodyHtml = `
+        <div class="gift-acc-details-row">
+          <div class="gift-by" style="font-weight: 600; color: var(--text-sec);">${buyerText}</div>
+          ${photoHtml}
+        </div>
+        <div class="gift-acc-footer-actions">
+          <button class="gift-act" onclick="toggleLike(this)">♡ <span>0</span></button>
+          <button class="gift-act" onclick="toggleComments(this)">💬 Yorumlar</button>
+          ${linkHtml}
+        </div>
+        
+        <div class="gift-comments" style="margin-top: 12px; background: #fdfafb; border: var(--border); border-radius: 12px; padding: 12px;">
+          <div style="font-size: 12.5px; font-weight: 700; color: var(--pink-dark); margin-bottom: 8px; text-align: left; display: flex; align-items: center; gap: 4px;">
+            💬 Yorumlar (${gift.comments ? gift.comments.length : 0})
+          </div>
+          <div class="gc-list" id="${gcListId}" style="display: flex; flex-direction: column; gap: 4px;">
+            ${commentsHtml || '<div style="font-size: 12.5px; color: var(--text-ter); text-align: center; padding: 10px 0;">Henüz yorum yapılmamış. İlk yorumu siz yazın!</div>'}
+          </div>
+          
+          <!-- Yorum Giriş Kutusu -->
+          <div class="gc-input-box-container" style="margin-top: 12px; border-top: var(--border); padding-top: 10px; text-align: left;">
+            <div id="reply-indicator-${gift.id}" style="display: none; align-items: center; justify-content: space-between; background: var(--pink-light); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; font-size: 11.5px; color: var(--pink-dark); font-weight: 700;">
+              <span>@<span id="reply-target-name-${gift.id}">User</span> kullanıcısına cevap veriliyor...</span>
+              <span onclick="cancelReplyCommentState(${gift.id})" style="cursor: pointer; font-size: 14px; font-weight: 700; color: var(--pink-dark);">✕</span>
+            </div>
+            
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="text" id="gc-input-${gift.id}" placeholder="Yorum yaz..." style="flex: 1; padding: 8px 12px; font-size: 13px; border-radius: var(--radius-md); border: var(--border); background: white; outline: none; box-sizing: border-box; height: 38px; color: var(--text);" />
+              <button type="button" onclick="submitGiftComment(${gift.id})" style="background: var(--pink); color: white; border: none; border-radius: var(--radius-md); padding: 0 16px; font-size: 13px; font-weight: 700; height: 38px; cursor: pointer; transition: all 0.2s;">Gönder</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (gift.is_bought === 1) {
+      // Rezerve Edildi (Aşama 1 & 2)
+      const isReservedByMe = currentUser && gift.buyer_user_id === currentUser.id;
+      let actionBtn = "";
+      let reminderBubble = "";
+      if (isReservedByMe) {
+        reminderBubble = `
+          <div class="reminder-bubble" style="margin-top:6px;font-size:11px;padding:6px 10px;background:#FFF8E1;border:1px solid #FFE082;border-radius:var(--radius-sm);color:#795548;">
+            ⏰ Lütfen satın aldıktan sonra yandaki <strong>"Aldım!"</strong> butonuna basın.
+          </div>
+        `;
+        actionBtn = `
+          <button class="buy-btn" style="background:#4CAF50; margin-top: 10px;" onclick="openBoughtModal(${gift.id},'${gift.name}')">Aldım! 🎉</button>
+        `;
+      }
+
+      const buyerText = gift.is_anonymous ? "🔒 Anonim" : `🔓 ${gift.buyer_name} rezerve etti`;
+
+      bodyHtml = `
+        <div class="gift-acc-details-row">
+          <div class="gift-by" style="font-weight:600; color:#e65100;">${buyerText}</div>
+          ${reminderBubble}
+        </div>
+        ${actionBtn}
+      `;
+    } else {
+      // Henüz Alınmadı
+      if (gift.is_group) {
+        const pct = Math.min(100, Math.floor((gift.group_current/gift.group_target)*100));
+        bodyHtml = `
+          <div class="gift-acc-details-row">
+            <div class="gift-by" style="font-weight: 600; color: var(--pink);">${gift.group_target} kişiden ${gift.group_current} katıldı</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <button class="buy-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id},'${gift.name}')">Katıl</button>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="gift-acc-details-row">
+            <div class="gift-by" style="color:var(--text-ter)">Henüz alınmadı</div>
+          </div>
+          <button class="reserve-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id},'${gift.name}')">Bunu ben alacağım</button>
+        `;
+      }
+    }
+    
+    body.innerHTML = bodyHtml;
+    body.dataset.rendered = "1";
+  }
+
+  // ── LAZY RENDER MESAJ DETAYLARI ──
+  function renderMessageDetails(msgId) {
+    const body = document.getElementById(`msg-acc-body-${msgId}`);
+    if (!body || body.dataset.rendered) return; // Zaten render edilmiş
+    
+    const msg = allMessagesData.find(m => m.id === msgId);
+    if (!msg) return;
+    
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    const currentUserName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : "";
+    
+    let actionButtons = "";
+    if (currentUser && msg.user_name === currentUserName) {
+      actionButtons = `
+        <button class="gift-act" style="color: var(--pink);" onclick="startEditMessage(${msg.id}, this)">✏️ Düzenle</button>
+        <button class="gift-act" style="color: #E24B4A;" onclick="deleteMessage(${msg.id}, this)">🗑️ Sil</button>
+      `;
+    }
+
+    const msgReplies = allMessagesData.filter(r => r.parent_id === msg.id);
+    const repliesHtml = msgReplies.map(r => {
+      let replyActions = "";
+      if (currentUser && r.user_name === currentUserName) {
+        replyActions = `
+          · <span class="reply-act" onclick="startEditMessage(${r.id}, this)">Düzenle</span>
+          · <span class="reply-act delete" onclick="deleteMessage(${r.id}, this)">Sil</span>
+        `;
+      }
+      const repInitials = r.user_name.substring(0,2).toUpperCase();
+      return `
+        <div class="reply-bubble" data-id="${r.id}">
+          <div class="gc-avatar">${repInitials}</div>
+          <div class="reply-content">
+            <strong>${r.user_name}</strong>
+            <div class="msg-text">${r.message}</div>
+            <div class="reply-footer-row">
+              <span class="reply-time">şimdi</span> ${replyActions}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    let mediaHtml = "";
+    if (msg.media_url) {
+      if (msg.media_type === "Video") {
+        mediaHtml = `<video src="${msg.media_url}" controls style="max-width:100%; border-radius: var(--radius-md); max-height: 250px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);"></video>`;
+      } else if (msg.media_type === "Image") {
+        mediaHtml = `<img src="${msg.media_url}" style="max-width:100%; border-radius: var(--radius-md); max-height: 250px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); cursor: pointer;" onclick="window.open('${msg.media_url}', '_blank')" />`;
+      } else if (msg.media_type === "Audio") {
+        mediaHtml = `<audio src="${msg.media_url}" controls style="width:100%; margin-top: 10px;"></audio>`;
+      }
+    }
+
+    let timeCapsuleHtml = "";
+    const isLocked = msg.is_time_capsule && msg.unlock_date && (new Date(msg.unlock_date) > new Date());
+    
+    if (isLocked) {
+      timeCapsuleHtml = `
+        <div style="background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CD 100%); border: 1.5px dashed #FFEBAA; border-radius: var(--radius-md); padding: 16px; margin: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;">
+          <div style="font-size: 28px;">🔒⏳</div>
+          <div style="font-size: 13.5px; font-weight: 700; color: #856404;">Bu Mesaj Zaman Kapsülü Olarak Kilitlenmiştir!</div>
+          <div style="font-size: 12px; color: #856404; opacity: 0.8;">Çocuğumuz 18 yaşına gelene kadar bu mesaj ve yüklenen tüm medyalar gizli kalacaktır.</div>
+          <div style="font-size: 11px; background: rgba(0,0,0,0.05); padding: 4px 10px; border-radius: 12px; font-weight: 700; margin-top: 4px; color: #856404;">
+            Açılış Tarihi: ${new Date(msg.unlock_date).toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' })}
+          </div>
+        </div>
+      `;
+    } else if (msg.is_time_capsule) {
+      timeCapsuleHtml = `
+        <div style="font-size: 11px; background: #e2f0d9; color: #385723; padding: 4px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; margin-top: 8px; margin-bottom: 8px;">
+          🔓 Zaman Kapsülü Açıldı!
+        </div>
+      `;
+    }
+
+    const bodyText = isLocked ? "" : msg.message;
+
+    body.innerHTML = `
+      <div class="msg-body" data-id="${msg.id}" style="margin-bottom: 12px;">
+        <div class="msg-text" style="font-size: 13.5px; line-height: 1.5; color: var(--text);">${bodyText}</div>
+        ${timeCapsuleHtml}
+        ${mediaHtml}
+      </div>
+      
+      <div class="gift-acc-footer-actions" style="margin-top: 0; padding-top: 0; border-top: none; gap: 14px;">
+        <button class="gift-act" onclick="likeMessage(this,${msg.id})">❤️ <span>${msg.likes||0}</span></button>
+        <button class="gift-act" onclick="toggleCommentSection(${msg.id})">💬 <span>${msgReplies.length}</span> Yorum</button>
+        ${actionButtons}
+      </div>
+      
+      <!-- Yorumlar Bölümü -->
+      <div class="msg-comments-section" id="comments-section-${msg.id}" style="display: none; margin-top: 12px;">
+        <div class="msg-replies-list" id="replies-list-${msg.id}" style="display: flex; flex-direction: column; gap: 8px;">
+          ${repliesHtml}
+        </div>
+        
+        <!-- Inline Comment Input Bar -->
+        <div class="inline-comment-bar" style="margin-top: 8px;">
+          <input type="text" id="comment-input-${msg.id}" placeholder="Bir yorum yaz..." onkeypress="handleCommentKeyPress(event, ${msg.id})" style="font-size: 12px;" />
+          <button onclick="submitInlineComment(${msg.id})" style="font-size: 12px; padding: 4px 10px;">Gönder</button>
+        </div>
+      </div>
+    `;
+    body.dataset.rendered = "1";
+  }
+
+  // ── MODAL YÖNETİMİ ──
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+    if (id === "buyModal") {
+      document.getElementById("buyStep1").classList.add("active");
+      document.getElementById("buyStep2").classList.remove("active");
+      document.getElementById("buyerName").value = "";
+      document.getElementById("buyerContact").value = "";
+      document.getElementById("buyerAnon").checked = false;
+    }
+    if (id === "msgModal") {
+      document.getElementById("msgText").value = "";
+      document.getElementById("msgName").value = "";
+      document.getElementById("msgContact").value = "";
+      document.getElementById("msgTimeCapsule").checked = false;
+      clearUploadedMedia();
+    }
+    if (id === "commentModal") {
+      document.getElementById("commentText").value = "";
+      document.getElementById("commentName").value = "";
+      document.getElementById("commentContact").value = "";
+    }
+  }
+  
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal-overlay.open").forEach(m => m.classList.remove("open")); });
+  
+  document.querySelectorAll(".modal-overlay").forEach(overlay => {
+    overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("open"); });
+  });
+
+  // ── MEDYA YÜKLEME ──
+  function handleMediaUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    if (file.size > 15 * 1024 * 1024) {
+      alert("Dosya boyutu çok büyük! Maksimum limit 15MB'tır.");
+      input.value = "";
+      return;
+    }
+
+    const statusSpan = document.getElementById("mediaUploadStatus");
+    const progressContainer = document.getElementById("mediaProgressContainer");
+    const progressBar = document.getElementById("mediaProgressBar");
+    
+    statusSpan.textContent = "Yükleniyor...";
+    statusSpan.style.color = "var(--pink)";
+    progressContainer.style.display = "block";
+    progressBar.style.width = "10%";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload", true);
+
+    xhr.upload.onprogress = function(e) {
+      if (e.lengthComputable) {
+        const percent = Math.round((e.loaded / e.total) * 100);
+        progressBar.style.width = percent + "%";
+        statusSpan.textContent = `Yükleniyor (%${percent})...`;
+      }
+    };
+
+    xhr.onload = function() {
+      progressContainer.style.display = "none";
+      if (xhr.status === 200 || xhr.status === 201) {
+        const res = JSON.parse(xhr.responseText);
+        if (res.success) {
+          uploadedMediaUrl = res.url;
+          uploadedMediaType = res.media_type;
+
+          statusSpan.textContent = "Yükleme Başarılı! 🎉";
+          statusSpan.style.color = "green";
+          showMediaPreview(res.url, res.media_type);
+        } else {
+          statusSpan.textContent = res.error || "Yükleme başarısız.";
+          statusSpan.style.color = "red";
+          alert(res.error || "Yükleme başarısız oldu.");
+        }
+      } else {
+        statusSpan.textContent = "Yükleme sırasında hata oluştu.";
+        statusSpan.style.color = "red";
+        alert("Dosya yüklenirken sunucu hatası oluştu.");
+      }
+    };
+
+    xhr.onerror = function() {
+      progressContainer.style.display = "none";
+      statusSpan.textContent = "Bağlantı hatası.";
+      statusSpan.style.color = "red";
+      alert("Yükleme sırasında bağlantı hatası oluştu.");
+    };
+
+    xhr.send(formData);
+  }
+
+  function showMediaPreview(url, type) {
+    const previewContainer = document.getElementById("mediaPreviewContainer");
+    const contentDiv = document.getElementById("mediaPreviewContent");
+    
+    previewContainer.style.display = "block";
+    contentDiv.innerHTML = "";
+
+    if (type === "Video") {
+      contentDiv.innerHTML = `<video src="${url}" controls style="max-width: 100%; max-height: 150px; border-radius: var(--radius-md);"></video>`;
+    } else if (type === "Image") {
+      contentDiv.innerHTML = `<img src="${url}" style="max-width: 100%; max-height: 150px; border-radius: var(--radius-md); object-fit: contain;" />`;
+    } else if (type === "Audio") {
+      contentDiv.innerHTML = `<audio src="${url}" controls style="width: 100%;"></audio>`;
+    }
+  }
+
+  function clearUploadedMedia() {
+    uploadedMediaUrl = null;
+    uploadedMediaType = "Text";
+    const mediaInput = document.getElementById("msgMediaFile");
+    if (mediaInput) mediaInput.value = "";
+    const statusSpan = document.getElementById("mediaUploadStatus");
+    if (statusSpan) {
+      statusSpan.textContent = "Medya seçilmedi (Maks 15 sn tebrik videosu)";
+      statusSpan.style.color = "var(--text-sec)";
+    }
+    const previewContainer = document.getElementById("mediaPreviewContainer");
+    if (previewContainer) previewContainer.style.display = "none";
+  }
+
+  // ── TEBRİK MESAJI MODAL ──
+  function openMsgModal() {
+    const val = document.getElementById("genInput").value.trim();
+    document.getElementById("msgText").value = val;
+
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    if (currentUser) {
+      document.getElementById("msgGuestFields").style.display = "none";
+      document.getElementById("msgLoggedInFields").style.display = "block";
+      document.getElementById("msgLoggedInUser").textContent = `${currentUser.first_name} ${currentUser.last_name}`;
+      document.getElementById("msgModalSub").textContent = "Hesabınız açık. Tebrik mesajınız bu profil altında yayınlanacaktır.";
+    } else {
+      document.getElementById("msgGuestFields").style.display = "block";
+      document.getElementById("msgLoggedInFields").style.display = "none";
+      document.getElementById("msgName").value = "";
+      document.getElementById("msgContact").value = "";
+      document.getElementById("msgModalSub").textContent = "Giriş yapmadınız. Mesaj panosuna yazabilmek için adınızı ve iletişim bilginizi girerek misafir hesabı oluşturabilirsiniz.";
+    }
+
+    openModal("msgModal");
+  }
+
+  function submitMsg() {
+    const msg = document.getElementById("msgText").value.trim();
+    if (!msg) { alert("Lütfen tebrik mesajınızı yazın."); return; }
+
+    const isTimeCapsule = document.getElementById("msgTimeCapsule").checked;
+    let unlockDate = null;
+    if (isTimeCapsule && orgData) {
+      const eventDate = new Date(orgData.date);
+      let yearsToAdd = 18;
+      const currentAge = orgData.age_milestone || orgData.child_age || 0;
+      if (currentAge < 18) {
+        yearsToAdd = 18 - currentAge;
+      }
+      eventDate.setFullYear(eventDate.getFullYear() + yearsToAdd);
+      unlockDate = eventDate.toISOString().split("T")[0];
+    }
+
+    const payload = {
+      org_id: organizationId,
+      message: msg,
+      is_time_capsule: isTimeCapsule ? 1 : 0,
+      unlock_date: unlockDate,
+      media_url: uploadedMediaUrl,
+      media_type: uploadedMediaType
+    };
+
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+
+    if (currentUser) {
+      const name = `${currentUser.first_name} ${currentUser.last_name}`;
+      payload.user_name = name;
+      fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(r => r.json()).then(d => {
+        if (d.success) {
+          closeModal("msgModal");
+          document.getElementById("genInput").value = "";
+          location.reload();
+        } else {
+          alert(d.error || "Mesaj gönderilemedi.");
+        }
+      });
+    } else {
+      const fullName = document.getElementById("msgName").value.trim();
+      const contact = document.getElementById("msgContact").value.trim();
+
+      if (!fullName) { alert("Lütfen adınızı ve soyadınızı girin."); return; }
+      if (!contact) { alert("Mesaj bırakabilmek için lütfen e-posta veya telefon numaranızı girin."); return; }
+
+      const parts = fullName.split(/\s+/);
+      const firstName = parts[0];
+      const lastName = parts.slice(1).join(" ") || " ";
+
+      const guestPayload = { first_name: firstName, last_name: lastName };
+
+      if (contact.includes("@")) {
+        guestPayload.email = contact;
+      } else {
+        guestPayload.phone_number = contact;
+      }
+
+      fetch("/api/auth/guest-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(guestPayload)
+      })
+      .then(r => r.json())
+      .then(authData => {
+        if (!authData.success) {
+          alert(authData.error || "Misafir kaydı yapılırken bir hata oluştu.");
+          return null;
+        }
+
+        localStorage.setItem("user", JSON.stringify(authData.user));
+        
+        const navLink = document.getElementById("navAuthLink");
+        if (navLink) {
+          navLink.textContent = "Hesabım";
+          navLink.href = "/dashboard";
+        }
+
+        payload.user_name = fullName;
+        return fetch("/api/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      })
+      .then(r => r ? r.json() : null)
+      .then(d => {
+        if (d && d.success) {
+          closeModal("msgModal");
+          document.getElementById("genInput").value = "";
+          location.reload();
+        } else if (d) {
+          alert(d.error || "Mesaj gönderilemedi.");
+        }
+      })
+      .catch(err => {
+        console.error("Message submit error:", err);
+        alert("İşlem gerçekleştirilemedi.");
+      });
+    }
+  }
+
+  // ── TAKI KÖŞESİ ──
+  function switchGiftsTab(tab) {
+    const tabNeeds = document.getElementById("tabNeeds");
+    const tabGold = document.getElementById("tabGold");
+    const needsListContainer = document.getElementById("needsListContainer");
+    const goldSection = document.getElementById("goldGiftingSection");
+    const manualCard = document.getElementById("manualGiftCard");
+
+    if (tab === "needs") {
+      tabNeeds.style.color = "var(--pink)";
+      tabNeeds.style.borderBottom = "2px solid var(--pink)";
+      tabNeeds.style.fontWeight = "700";
+
+      tabGold.style.color = "var(--text-sec)";
+      tabGold.style.borderBottom = "none";
+      tabGold.style.fontWeight = "600";
+
+      if (needsListContainer) needsListContainer.style.display = "block";
+      if (manualCard) manualCard.style.display = "flex";
+      if (goldSection) goldSection.style.display = "none";
+    } else {
+      tabGold.style.color = "var(--pink)";
+      tabGold.style.borderBottom = "2px solid var(--pink)";
+      tabGold.style.fontWeight = "700";
+
+      tabNeeds.style.color = "var(--text-sec)";
+      tabNeeds.style.borderBottom = "none";
+      tabNeeds.style.fontWeight = "600";
+
+      if (needsListContainer) needsListContainer.style.display = "none";
+      if (manualCard) manualCard.style.display = "none";
+      if (goldSection) goldSection.style.display = "flex";
+
+      const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+      if (currentUser) {
+        document.getElementById("takiName").value = `${currentUser.first_name} ${currentUser.last_name}`;
+        document.getElementById("takiPhone").value = currentUser.phone_number || "";
+      }
+
+      if (orgData) {
+        if (orgData.iban) {
+          document.getElementById("takiIbanBox").style.display = "flex";
+          document.getElementById("takiIbanName").textContent = orgData.iban_name || "Ebeveyn Alıcı Hesabı";
+          document.getElementById("takiIbanText").textContent = orgData.iban;
+        }
+      }
+    }
+  }
+
+  function selectTaki(type) {
+    selectedTakiType = type;
+    document.querySelectorAll(".taki-btn").forEach(btn => {
+      btn.style.background = "var(--input-bg)";
+      btn.style.border = "var(--border)";
+      btn.style.color = "var(--text-sec)";
+      btn.style.fontWeight = "600";
+    });
+
+    const activeBtn = event.currentTarget;
+    activeBtn.style.background = "var(--pink-light)";
+    activeBtn.style.border = "1.5px solid var(--pink-border)";
+    activeBtn.style.color = "var(--pink-dark)";
+    activeBtn.style.fontWeight = "700";
+
+    const amountGroup = document.getElementById("takiAmountGroup");
+    if (type === "Nakit Para") {
+      amountGroup.style.display = "flex";
+    } else {
+      amountGroup.style.display = "none";
+    }
+  }
+
+  function copyTakiIban() {
+    const ibanText = document.getElementById("takiIbanText").textContent;
+    if (ibanText && !ibanText.includes("TR00")) {
+      navigator.clipboard.writeText(ibanText).then(() => {
+        alert("IBAN panoya kopyalandı! Banka uygulamanızdan transfer edebilirsiniz. 📋");
+      });
+    }
+  }
+
+  function submitTaki() {
+    const name = document.getElementById("takiName").value.trim();
+    const phone = document.getElementById("takiPhone").value.trim();
+    const anon = document.getElementById("takiAnon").checked;
+    const amount = document.getElementById("takiAmount").value;
+
+    if (!name || !phone) { alert("Lütfen adınızı ve telefon numaranızı girin."); return; }
+
+    if (selectedTakiType === "Nakit Para" && (!amount || Number(amount) <= 0)) {
+      alert("Lütfen geçerli bir nakit tutar girin.");
+      return;
+    }
+
+    const payload = {
+      org_id: organizationId,
+      buyer_name: name,
+      buyer_phone: phone,
+      gift_type: selectedTakiType,
+      amount: selectedTakiType === "Nakit Para" ? Number(amount) : null,
+      is_anonymous: anon ? 1 : 0
+    };
+
+    fetch("/api/gifting", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        document.getElementById("takiAmount").value = "";
+        document.getElementById("takiAnon").checked = false;
+        switchGiftsTab("needs");
+      } else {
+        alert(data.error || "Bildirim iletilemedi.");
+      }
+    })
+    .catch(err => {
+      console.error("Gifting error:", err);
+      alert("Bağlantı hatası oluştu.");
+    });
+  }
+
+  // ── HEDİYE AL ──
+  function openBuyModal(giftId, giftName) {
+    currentGiftId = giftId;
+    document.getElementById("buyGiftName").textContent = giftName;
+    
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    if (currentUser) {
+      document.getElementById("buyGuestFields").style.display = "none";
+      document.getElementById("buyLoggedInFields").style.display = "block";
+      document.getElementById("buyLoggedInUser").textContent = `${currentUser.first_name} ${currentUser.last_name} (${currentUser.phone_number || currentUser.email})`;
+      document.getElementById("buyModalSub").textContent = "Hesabınız açık, onaylayarak bu hediyeyi hızlıca üzerinize rezerve edebilirsiniz.";
+    } else {
+      document.getElementById("buyGuestFields").style.display = "block";
+      document.getElementById("buyLoggedInFields").style.display = "none";
+      document.getElementById("buyerName").value = "";
+      document.getElementById("buyerContact").value = "";
+      document.getElementById("buyModalSub").textContent = "Giriş yapmadınız. Listede adınızın görünmesi için bilgilerinizi girerek misafir hesabı oluşturabilirsiniz.";
+    }
+    
+    openModal("buyModal");
+  }
+
+  function submitBuy() {
+    const anon = document.getElementById("buyerAnon").checked;
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+
+    if (currentUser) {
+      const buyerName = `${currentUser.first_name} ${currentUser.last_name}`;
+      const buyerPhone = currentUser.phone_number || currentUser.email || "";
+      const buyerUserId = currentUser.id;
+
+      fetch(`/api/gifts/buy/${currentGiftId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          buyer_name: buyerName,
+          buyer_phone: buyerPhone,
+          buyer_user_id: buyerUserId,
+          is_anonymous: anon
+        })
+      }).then(r => r.json()).then(d => {
+        if (d.success) {
+          document.getElementById("buyStep1").classList.remove("active");
+          document.getElementById("buyStep2").classList.add("active");
+          setTimeout(() => { closeModal("buyModal"); location.reload(); }, 2500);
+        } else {
+          alert(d.error || "Bir hata oluştu.");
+        }
+      });
+    } else {
+      const fullName = document.getElementById("buyerName").value.trim();
+      const contact = document.getElementById("buyerContact").value.trim();
+
+      if (!fullName) { alert("Lütfen adınızı ve soyadınızı girin."); return; }
+      if (!contact) { alert("Lütfen e-posta adresinizi veya telefon numaranızı girin."); return; }
+
+      const parts = fullName.split(/\s+/);
+      const firstName = parts[0];
+      const lastName = parts.slice(1).join(" ") || " ";
+
+      const payload = { first_name: firstName, last_name: lastName };
+
+      if (contact.includes("@")) {
+        payload.email = contact;
+      } else {
+        payload.phone_number = contact;
+      }
+
+      fetch("/api/auth/guest-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(r => r.json())
+      .then(authData => {
+        if (!authData.success) {
+          alert(authData.error || "Misafir kaydı yapılırken bir hata oluştu.");
+          return null;
+        }
+
+        localStorage.setItem("user", JSON.stringify(authData.user));
+        
+        const navLink = document.getElementById("navAuthLink");
+        if (navLink) {
+          navLink.textContent = "Hesabım";
+          navLink.href = "/dashboard";
+        }
+
+        return fetch(`/api/gifts/buy/${currentGiftId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            buyer_name: fullName,
+            buyer_phone: contact,
+            buyer_user_id: authData.user.id,
+            is_anonymous: anon
+          })
+        });
+      })
+      .then(r => r ? r.json() : null)
+      .then(giftData => {
+        if (giftData && giftData.success) {
+          document.getElementById("buyStep1").classList.remove("active");
+          document.getElementById("buyStep2").classList.add("active");
+          setTimeout(() => { closeModal("buyModal"); location.reload(); }, 2500);
+        } else if (giftData) {
+          alert(giftData.error || "Hediye rezerve edilirken bir hata oluştu.");
+        }
+      })
+      .catch(err => {
+        console.error("Reservation guest signup error:", err);
+        alert("İşlem gerçekleştirilemedi.");
+      });
+    }
+  }
+
+  // ── HEDİYEYİ ALDIM BEYANI ──
+  function openBoughtModal(giftId, giftName) {
+    currentGiftId = giftId;
+    document.getElementById("boughtGiftName").textContent = giftName;
+    document.getElementById("boughtLink").value = "";
+    
+    const gift = giftsData.find(g => g.id === giftId);
+    const nameField = document.getElementById("boughtBuyerName");
+    if (gift && gift.buyer_name) {
+      nameField.value = gift.buyer_name;
+    } else {
+      nameField.value = localStorage.getItem("guestName") || "";
+    }
+    
+    document.getElementById("uploadPlaceholder").style.display = "block";
+    const preview = document.getElementById("photoPreview");
+    preview.src = "";
+    preview.style.display = "none";
+    document.getElementById("photoInput").value = "";
+    
+    openModal("boughtModal");
+  }
+
+  function previewPhoto(input) {
+    if (input.files && input.files[0]) {
+      document.getElementById("uploadPlaceholder").style.display = "none";
+      const preview = document.getElementById("photoPreview");
+      preview.src = URL.createObjectURL(input.files[0]);
+      preview.style.display = "block";
+    }
+  }
+
+  function submitBought() {
+    const buyerName = document.getElementById("boughtBuyerName").value.trim();
+    if (!buyerName) { alert("Lütfen satın alan kişinin adını girin."); return; }
+    
+    localStorage.setItem("guestName", buyerName);
+
+    const link = document.getElementById("boughtLink").value.trim();
+    const photoInput = document.getElementById("photoInput");
+    const anon = document.getElementById("boughtAnon").checked;
+
+    const sendData = (base64Photo) => {
+      fetch(`/api/gifts/bought/${currentGiftId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          buyer_name: buyerName, 
+          gift_link: link, 
+          gift_photo: base64Photo,
+          is_anonymous: anon 
+        })
+      }).then(() => { closeModal("boughtModal"); location.reload(); });
+    };
+
+    if (photoInput.files && photoInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        sendData(e.target.result);
+      };
+      reader.readAsDataURL(photoInput.files[0]);
+    } else {
+      sendData(null);
+    }
+  }
+
+  // ── YORUMLAR (MODAL) ──
+  function openCommentModal(giftId, giftName, gcList) {
+    currentCommentGiftId = giftId;
+    currentCommentGiftEl = gcList;
+    document.getElementById("commentGiftName").textContent = giftName;
+    document.getElementById("commentText").value = "";
+
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    if (currentUser) {
+      document.getElementById("commentGuestFields").style.display = "none";
+      document.getElementById("commentLoggedInFields").style.display = "block";
+      document.getElementById("commentLoggedInUser").textContent = `${currentUser.first_name} ${currentUser.last_name}`;
+    } else {
+      document.getElementById("commentGuestFields").style.display = "block";
+      document.getElementById("commentLoggedInFields").style.display = "none";
+      document.getElementById("commentName").value = "";
+      document.getElementById("commentContact").value = "";
+    }
+
+    openModal("commentModal");
+  }
+
+  function submitComment() {
+    const comment = document.getElementById("commentText").value.trim();
+    if (!comment) { alert("Lütfen yorumunuzu yazın."); return; }
+
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    const parentId = window.pendingCommentParentId || null;
+
+    if (currentUser) {
+      const name = `${currentUser.first_name} ${currentUser.last_name}`;
+      fetch(`/api/gifts/comment/${currentCommentGiftId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_name: name, comment, parent_id: parentId })
+      }).then(r => r.json()).then(d => {
+        if (d.success) {
+          closeModal("commentModal");
+          refreshPageData();
+        }
+      });
+    } else {
+      const fullName = document.getElementById("commentName").value.trim();
+      const contact = document.getElementById("commentContact").value.trim();
+
+      if (!fullName) { alert("Lütfen adınızı ve soyadınızı girin."); return; }
+      if (!contact) { alert("Yorum bırakabilmek için lütfen e-posta veya telefon numaranızı girin."); return; }
+
+      const parts = fullName.split(/\s+/);
+      const firstName = parts[0];
+      const lastName = parts.slice(1).join(" ") || " ";
+
+      const payload = { first_name: firstName, last_name: lastName };
+
+      if (contact.includes("@")) {
+        payload.email = contact;
+      } else {
+        payload.phone_number = contact;
+      }
+
+      fetch("/api/auth/guest-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(r => r.json())
+      .then(authData => {
+        if (!authData.success) {
+          alert(authData.error || "Misafir kaydı yapılırken bir hata oluştu.");
+          return null;
+        }
+
+        localStorage.setItem("user", JSON.stringify(authData.user));
+        
+        const navLink = document.getElementById("navAuthLink");
+        if (navLink) {
+          navLink.textContent = "Hesabım";
+          navLink.href = "/dashboard";
+        }
+
+        return fetch(`/api/gifts/comment/${currentCommentGiftId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_name: fullName, comment, parent_id: parentId })
+        });
+      })
+      .then(r => r ? r.json() : null)
+      .then(d => {
+        if (d && d.success) {
+          closeModal("commentModal");
+          refreshPageData();
+        }
+      })
+      .catch(err => {
+        console.error("Comment submit error:", err);
+        alert("İşlem gerçekleştirilemedi.");
+      });
+    }
+  }
+
+  // ── AKILLI CEVAPLAMA VE ETKİLEŞİM ──
+  let currentCommentReplyToId = {};
+
+  function setReplyCommentState(commentId, authorName, giftId) {
+    currentCommentReplyToId[giftId] = commentId;
+    
+    const indicator = document.getElementById(`reply-indicator-${giftId}`);
+    const nameSpan = document.getElementById(`reply-target-name-${giftId}`);
+    if (indicator && nameSpan) {
+      nameSpan.textContent = authorName;
+      indicator.style.display = "flex";
+    }
+    
+    const input = document.getElementById(`gc-input-${giftId}`);
+    if (input) {
+      input.focus();
+      input.placeholder = `@${authorName} kullanıcısına cevap yaz...`;
+      if (!input.value.startsWith(`@${authorName}`)) {
+        input.value = `@${authorName} ` + input.value.trim();
+      }
+    }
+  }
+
+  function cancelReplyCommentState(giftId) {
+    delete currentCommentReplyToId[giftId];
+    
+    const indicator = document.getElementById(`reply-indicator-${giftId}`);
+    if (indicator) {
+      indicator.style.display = "none";
+    }
+    
+    const input = document.getElementById(`gc-input-${giftId}`);
+    if (input) {
+      input.placeholder = "Yorum yaz...";
+    }
+  }
+
+  function reactToComment(commentId, type, giftId) {
+    fetch(`/api/gifts/comment/${commentId}/react`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type })
+    })
+    .then(r => r.json())
+    .then(d => {
+      if (d.success) {
+        const likeSpan = document.getElementById(`react-like-${commentId}`);
+        const laughSpan = document.getElementById(`react-laugh-${commentId}`);
+        if (likeSpan && type === 'like') likeSpan.textContent = d.likes;
+        if (laughSpan && type === 'laugh') laughSpan.textContent = d.laughs;
+      }
+    })
+    .catch(err => console.error("Reaction failed:", err));
+  }
+
+  function submitGiftComment(giftId) {
+    const input = document.getElementById(`gc-input-${giftId}`);
+    const comment = input ? input.value.trim() : "";
+    if (!comment) return;
+
+    const parentId = currentCommentReplyToId[giftId] || null;
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+
+    if (currentUser) {
+      const name = `${currentUser.first_name} ${currentUser.last_name}`;
+      fetch(`/api/gifts/comment/${giftId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_name: name, comment, parent_id: parentId })
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          input.value = "";
+          cancelReplyCommentState(giftId);
+          refreshPageData();
+        }
+      });
+    } else {
+      currentCommentGiftId = giftId;
+      currentCommentGiftEl = document.getElementById(`gc-list-${giftId}`);
+      
+      window.pendingCommentText = comment;
+      window.pendingCommentParentId = parentId;
+
+      document.getElementById("commentGiftName").textContent = "Hediye Yorumu";
+      document.getElementById("commentText").value = comment;
+      document.getElementById("commentGuestFields").style.display = "block";
+      document.getElementById("commentLoggedInFields").style.display = "none";
+      document.getElementById("commentName").value = "";
+      document.getElementById("commentContact").value = "";
+
+      openModal("commentModal");
+    }
+  }
+
+  function refreshPageData() {
+    fetch(`/api/organizations/slug/${parentSlug}/${orgSlug}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          giftsData = data.gifts;
+          // Render the currently opened card's detail again
+          giftsData.forEach(g => {
+            const body = document.getElementById(`gift-acc-body-${g.id}`);
+            if (body && body.style.display === "block") {
+              body.dataset.rendered = ""; // Reset render state
+              renderGiftDetails(g.id);
+            }
+          });
+          // Update counters
+          renderGiftsSkeleton(data.gifts);
+        }
+      });
+  }
+
+  // ── MANUEL HEDİYE EKLEME ──
+  function openManualModal() { openModal("manualModal"); }
+  function submitManual() {
+    const name = document.getElementById("manualGiftName").value.trim();
+    const cat = document.getElementById("manualCategory").value;
+    const buyer = document.getElementById("manualBuyerName").value.trim();
+    const phone = document.getElementById("manualPhone").value.trim() || "0000000000";
+    const anon = document.getElementById("manualAnon").checked;
+    if (!name || !buyer) { alert("Lütfen hediye adını ve adınızı girin."); return; }
+    fetch("/api/gifts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ org_id: organizationId, name, category: cat, buyer_name: buyer, buyer_phone: phone, is_anonymous: anon })
+    }).then(r => r.json()).then(d => {
+      if (d.success) { closeModal("manualModal"); location.reload(); }
+    });
+  }
+
+  function showInlineManualForm() {
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    if (!currentUser) {
+      const fullName = prompt("Listeye hediye ekleyebilmek için lütfen adınızı ve soyadınızı girin:");
+      if (!fullName || !fullName.trim()) return;
+
+      const parts = fullName.trim().split(/\s+/);
+      const firstName = parts[0];
+      const lastName = parts.slice(1).join(" ") || " ";
+
+      fetch("/api/auth/guest-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          first_name: firstName,
+          last_name: lastName,
+          email: `${firstName.toLowerCase()}-${Date.now()}@temp.com`
+        })
+      })
+      .then(r => r.json())
+      .then(authData => {
+        if (authData.success) {
+          localStorage.setItem("user", JSON.stringify(authData.user));
+          const navLink = document.getElementById("navAuthLink");
+          if (navLink) {
+            navLink.textContent = "Hesabım";
+            navLink.href = "/dashboard";
+          }
+          document.getElementById("manualGiftStatic").style.display = "none";
+          document.getElementById("manualGiftForm").style.display = "flex";
+          document.getElementById("inlineGiftName").focus();
+        } else {
+          alert(authData.error || "Misafir girişi başarısız.");
+        }
+      });
+    } else {
+      document.getElementById("manualGiftStatic").style.display = "none";
+      document.getElementById("manualGiftForm").style.display = "flex";
+      document.getElementById("inlineGiftName").focus();
+    }
+  }
+
+  function hideInlineManualForm() {
+    document.getElementById("manualGiftStatic").style.display = "flex";
+    document.getElementById("manualGiftForm").style.display = "none";
+    document.getElementById("inlineGiftName").value = "";
+  }
+
+  function submitInlineManual() {
+    const name = document.getElementById("inlineGiftName").value.trim();
+    const cat = document.getElementById("inlineGiftCategory").value;
+    if (!name) { alert("Lütfen hediye adını girin."); return; }
+
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    if (!currentUser) { alert("Oturum bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin."); return; }
+
+    const buyerName = `${currentUser.first_name} ${currentUser.last_name}`;
+    const buyerPhone = currentUser.phone_number || "0000000000";
+
+    fetch("/api/gifts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        org_id: organizationId,
+        name,
+        category: cat,
+        buyer_name: buyerName,
+        buyer_phone: buyerPhone,
+        is_bought: 1, // Rezerve edildi olarak ekle
+        buyer_user_id: currentUser.id,
+        is_anonymous: false
+      })
+    })
+    .then(r => r.json())
+    .then(d => {
+      if (d.success) {
+        location.reload();
+      }
+    });
+  }
+
+  // ── SAYFA RENDER ANA METODU ──
+  function renderPage(data) {
+    const org = data.organization;
+    organizationId = org.id;
+    orgData = org;
+    giftsData = data.gifts;
+    allMessagesData = data.messages;
+    messagesData = data.messages.filter(m => !m.parent_id);
+
+    if (org.child_gender === "Erkek") {
+      document.documentElement.style.setProperty("--pink", "#3A86C8");
+      document.documentElement.style.setProperty("--pink-dark", "#1C5A90");
+      document.documentElement.style.setProperty("--pink-light", "#E6F1FB");
+      document.documentElement.style.setProperty("--pink-border", "#B2D1F0");
+      document.documentElement.style.setProperty("--cover-start", "#E6F1FB");
+      document.documentElement.style.setProperty("--cover-mid", "#B2D1F0");
+      document.documentElement.style.setProperty("--cover-end", "#D6E4F5");
+      document.documentElement.style.setProperty("--bg", "#f0f6fc");
+      document.documentElement.style.setProperty("--surface", "#e6eef7");
+      document.documentElement.style.setProperty("--border", "0.5px solid #d8e5f2");
+      document.documentElement.style.setProperty("--nav-bg", "rgba(240,246,252,0.92)");
+      document.documentElement.style.setProperty("--comments-bg", "#f4f8fc");
+    }
+
+    document.title = `${org.title} — gözbebeğim.com`;
+    document.getElementById("pageTitle").textContent = org.title;
+    document.getElementById("urlSpan").textContent = `gozbebegim.com/${parentSlug}/${orgSlug}`;
+
+    const emojis = { "Doğum":"🍼", "Sünnet":"✂️", "Yaş Günü":"🎂", "Mezuniyet":"🎓" };
+    document.getElementById("avatarIcon").textContent = emojis[org.type] || "👶";
+
+    const d = new Date(org.date);
+    const formattedDate = d.toLocaleDateString("tr-TR", { day:"numeric", month:"long", year:"numeric" });
+
+    document.getElementById("subMeta").innerHTML = `📍 ${org.city}<span>·</span>📅 ${formattedDate}<span>·</span>${org.parent_first_name} ${org.parent_last_name}`;
+    document.getElementById("statusBadge").textContent = org.status === "Active" ? "● Aktif" : "● Arşivlendi";
+    document.getElementById("infoChildName").textContent = org.child_name;
+    document.getElementById("infoGender").textContent = org.child_gender === "Kız" ? "Kız 🩷" : org.child_gender === "Erkek" ? "Erkek 💙" : "👶";
+    document.getElementById("infoDate").textContent = formattedDate;
+    document.getElementById("infoLocation").textContent = org.hospital_name || org.hospital || "Ev / Salon";
+    document.getElementById("infoParent1").textContent = `${org.parent_first_name} ${org.parent_last_name}`;
+    document.getElementById("infoNote").textContent = org.notes || org.family_note || "—";
+
+    const hospCard = document.getElementById("hospitalCard");
+    if (org.hospital_name) {
+      hospCard.style.display = "block";
+      document.getElementById("displayHospitalName").textContent = org.hospital_name;
+      document.getElementById("displayHospitalRoom").textContent = org.hospital_room || "—";
+      document.getElementById("displayVisitHours").textContent = org.visit_hours || "—";
+      
+      const btnMaps = document.getElementById("btnMaps");
+      if (org.maps_link) {
+        btnMaps.href = org.maps_link;
+        btnMaps.style.display = "flex";
+      } else {
+        btnMaps.style.display = "none";
+      }
+    } else {
+      hospCard.style.display = "none";
+    }
+
+    const ageLabel = document.getElementById("infoAgeLabel");
+    const ageVal = document.getElementById("infoAgeVal");
+    if (org.type === "Yaş Günü") { ageLabel.textContent = "Kaçıncı Yaş Günü?"; ageVal.textContent = org.age_milestone ? `${org.age_milestone}. Yaş 🎂` : "—"; }
+    else if (org.type === "Sünnet") { ageLabel.textContent = "Sünnet Yaşı"; ageVal.textContent = org.age_milestone ? `${org.age_milestone} Yaş ✂️` : "—"; }
+    else if (org.type === "Doğum") { ageLabel.textContent = "Dönem"; ageVal.textContent = "Yeni Doğan 🍼"; }
+    else { ageLabel.textContent = "Dönem"; ageVal.textContent = org.child_age ? `${org.child_age} Yaş 🎓` : "—"; }
+
+    renderGiftsSkeleton(data.gifts);
+    renderMessagesSkeleton(data.messages);
+  }
+
+  // ── RENDER HEDİYE İSKELETLERİ (HIGH-SPEED INITIAL LOAD) ──
+  function renderGiftsSkeleton(gifts) {
+    const boughtList = document.getElementById("boughtGiftsList");
+    const openList = document.getElementById("openGiftsList");
+    boughtList.innerHTML = "";
+    openList.innerHTML = "";
+    
+    let boughtCount = 0, openCount = 0, reservedCount = 0;
+    const buyers = new Set();
+
+    gifts.forEach(gift => {
+      const card = document.createElement("div");
+      card.className = "gift-accordion-card";
+      card.id = `gift-card-${gift.id}`;
+
+      if (gift.is_bought === 2) {
+        boughtCount++;
+        if (gift.buyer_name && !gift.is_anonymous) gift.buyer_name.split("·").forEach(n => buyers.add(n.trim()));
+        
+        card.innerHTML = `
+          <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
+            <div class="gift-acc-left">
+              <span class="gift-acc-icon" style="background:var(--green-bg);">✅</span>
+              <span class="gift-acc-name">${gift.name}</span>
+            </div>
+            <div class="gift-acc-right">
+              <span class="gift-acc-status-badge status-done">Alındı</span>
+              <span class="gift-acc-cat">${gift.category}</span>
+              <span class="gift-acc-chevron">▼</span>
+            </div>
+          </div>
+          <div class="gift-acc-body" id="gift-acc-body-${gift.id}" style="display: none;">
+            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">Yükleniyor...</div>
+          </div>
+        `;
+        boughtList.appendChild(card);
+      } else if (gift.is_bought === 1) {
+        reservedCount++;
+        card.innerHTML = `
+          <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
+            <div class="gift-acc-left">
+              <span class="gift-acc-icon" style="background:#FFF3E0;color:#E65100;">🔵</span>
+              <span class="gift-acc-name">${gift.name}</span>
+            </div>
+            <div class="gift-acc-right">
+              <span class="gift-acc-status-badge status-reserved">Alınacak</span>
+              <span class="gift-acc-cat">${gift.category}</span>
+              <span class="gift-acc-chevron">▼</span>
+            </div>
+          </div>
+          <div class="gift-acc-body" id="gift-acc-body-${gift.id}" style="display: none;">
+            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">Yükleniyor...</div>
+          </div>
+        `;
+        openList.appendChild(card);
+      } else {
+        openCount++;
+        let headerIcon = "○";
+        let headerIconStyle = "background:var(--surface);border:var(--border);";
+        let statusBadge = `<span class="gift-acc-status-badge status-open">Alınabilir</span>`;
+
+        if (gift.is_group) {
+          headerIcon = "👥";
+          headerIconStyle = "background:var(--blue-bg);color:#1E88E5;";
+          statusBadge = `<span class="gift-acc-status-badge status-group">Grup Hediyesi</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
+            <div class="gift-acc-left">
+              <span class="gift-acc-icon" style="${headerIconStyle}">${headerIcon}</span>
+              <span class="gift-acc-name">${gift.name}</span>
+            </div>
+            <div class="gift-acc-right">
+              ${statusBadge}
+              <span class="gift-acc-cat">${gift.category}</span>
+              <span class="gift-acc-chevron">▼</span>
+            </div>
+          </div>
+          <div class="gift-acc-body" id="gift-acc-body-${gift.id}" style="display: none;">
+            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">Yükleniyor...</div>
+          </div>
+        `;
+        openList.appendChild(card);
+      }
+    });
+
+    const total = gifts.length || 1;
+    document.getElementById("statGuests").textContent = buyers.size || "—";
+    document.getElementById("statBought").textContent = boughtCount;
+    document.getElementById("statWaiting").textContent = openCount + reservedCount;
+    document.getElementById("statPercent").textContent = `%${Math.floor((boughtCount/total)*100)}`;
+  }
+
+  // ── RENDER MESAJ İSKELETLERİ (HIGH-SPEED INITIAL LOAD) ──
+  function renderMessagesSkeleton(messages) {
+    const list = document.getElementById("msgList");
+    list.innerHTML = "";
+    
+    allMessagesData = messages;
+    messagesData = messages.filter(m => !m.parent_id);
+    const roots = messagesData;
+    const replies = messages.filter(m => m.parent_id);
+
+    roots.forEach(msg => {
+      const div = document.createElement("div");
+      div.className = "msg-accordion-card";
+      div.id = `msg-card-${msg.id}`;
+
+      const isLocked = msg.is_time_capsule && msg.unlock_date && (new Date(msg.unlock_date) > new Date());
+      const previewText = isLocked ? "⏳ Geleceğe Kilitli Mektup" : msg.message;
+      const msgReplies = replies.filter(r => r.parent_id === msg.id);
+
+      div.innerHTML = `
+        <div class="msg-acc-header" onclick="toggleMsgAccordion(this, ${msg.id})">
+          <div class="msg-acc-left">
+            <span class="msg-acc-icon">${isLocked ? "🔒" : "💬"}</span>
+            <span class="msg-acc-name">${msg.user_name}</span>
+            <span class="msg-acc-preview">${previewText}</span>
+          </div>
+          <div class="msg-acc-right">
+            <span class="msg-acc-date">❤️ ${msg.likes||0} · 💬 ${msgReplies.length}</span>
+            <span class="msg-acc-chevron">▼</span>
+          </div>
+        </div>
+        <div class="msg-acc-body" id="msg-acc-body-${msg.id}" style="display: none;">
+          <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">Yükleniyor...</div>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  // ── MESAJ BEĞENİ VE ETKİLEŞİM ──
+  function likeMessage(btn, msgId) {
+    fetch(`/api/messages/like/${msgId}`, { method:"POST" }).then(r=>r.json()).then(d => {
+      if (d.success) {
+        btn.classList.add("liked");
+        btn.querySelector("span").textContent = d.likes;
+      }
+    });
+  }
+
+  function toggleCommentSection(msgId) {
+    const section = document.getElementById(`comments-section-${msgId}`);
+    if (!section) return;
+    if (section.style.display === "none" || !section.style.display) {
+      section.style.display = "flex";
+      const el = document.getElementById(`comment-input-${msgId}`);
+      if (el) el.focus();
+    } else {
+      section.style.display = "none";
+    }
+  }
+
+  function handleCommentKeyPress(event, msgId) {
+    if (event.key === "Enter") {
+      submitInlineComment(msgId);
+    }
+  }
+
+  function submitInlineComment(msgId) {
+    const input = document.getElementById(`comment-input-${msgId}`);
+    const text = input.value.trim();
+    if (!text) return;
+
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+
+    const sendComment = (name) => {
+      fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ org_id: organizationId, user_name: name, message: text, parent_id: msgId })
+      }).then(r => r.json()).then(d => {
+        if (d.success) {
+          input.value = "";
+          appendInlineCommentToDOM(msgId, name, text, d.message_data.id);
+          const countSpan = document.querySelector(`button[onclick*="toggleCommentSection(${msgId})"] span`);
+          if (countSpan) {
+            countSpan.textContent = (parseInt(countSpan.textContent) || 0) + 1;
+          }
+        }
+      });
+    };
+
+    if (currentUser) {
+      sendComment(`${currentUser.first_name} ${currentUser.last_name}`);
+    } else {
+      const name = prompt("Lütfen yorum yazabilmek için adınızı girin:");
+      if (!name || !name.trim()) return;
+
+      const parts = name.trim().split(/\s+/);
+      const firstName = parts[0];
+      const lastName = parts.slice(1).join(" ") || " ";
+
+      fetch("/api/auth/guest-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          first_name: firstName,
+          last_name: lastName,
+          email: `${firstName.toLowerCase()}-${Date.now()}@temp.com`
+        })
+      })
+      .then(r => r.json())
+      .then(authData => {
+        if (authData.success) {
+          localStorage.setItem("user", JSON.stringify(authData.user));
+          const navLink = document.getElementById("navAuthLink");
+          if (navLink) {
+            navLink.textContent = "Hesabım";
+            navLink.href = "/dashboard";
+          }
+          sendComment(`${authData.user.first_name} ${authData.user.last_name}`);
+        }
+      });
+    }
+  }
+
+  function appendInlineCommentToDOM(msgId, name, text, id) {
+    const list = document.getElementById(`replies-list-${msgId}`);
+    if (!list) return;
+
+    const initials = name.substring(0, 2).toUpperCase();
+    const div = document.createElement("div");
+    div.className = "reply-bubble";
+    div.dataset.id = id;
+
+    const actionButtons = `
+      · <span class="reply-act" onclick="startEditMessage(${id}, this)">Düzenle</span>
+      · <span class="reply-act delete" onclick="deleteMessage(${id}, this)">Sil</span>
+    `;
+
+    div.innerHTML = `
+      <div class="gc-avatar">${initials}</div>
+      <div class="reply-content">
+        <strong>${name}</strong>
+        <div class="msg-text">${text}</div>
+        <div class="reply-footer-row">
+          <span class="reply-time">şimdi</span> ${actionButtons}
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  }
+
+  function startEditMessage(msgId, btn) {
+    const msgBody = btn.closest("[data-id]");
+    const textEl = msgBody.querySelector(".msg-text");
+    const originalText = textEl.textContent.trim();
+
+    if (msgBody.dataset.editing) return;
+    msgBody.dataset.editing = "1";
+
+    const editContainer = document.createElement("div");
+    editContainer.style.display = "flex";
+    editContainer.style.flexDirection = "column";
+    editContainer.style.gap = "8px";
+    editContainer.style.marginTop = "8px";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = originalText;
+    input.className = "form-input";
+    input.style.padding = "6px 12px";
+    input.style.fontSize = "13px";
+
+    const buttonRow = document.createElement("div");
+    buttonRow.style.display = "flex";
+    buttonRow.style.gap = "6px";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.textContent = "Kaydet";
+    saveBtn.className = "modal-btn-primary";
+    saveBtn.style.padding = "4px 10px";
+    saveBtn.style.fontSize = "11px";
+    saveBtn.style.borderRadius = "12px";
+    saveBtn.onclick = () => {
+      const newText = input.value.trim();
+      if (!newText) return;
+      fetch(`/api/messages/${msgId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: newText })
+      }).then(r => r.json()).then(d => {
+        if (d.success) {
+          textEl.textContent = newText;
+          editContainer.remove();
+          delete msgBody.dataset.editing;
+        }
+      });
+    };
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.textContent = "İptal";
+    cancelBtn.className = "modal-btn-ghost";
+    cancelBtn.style.padding = "4px 10px";
+    cancelBtn.style.fontSize = "11px";
+    cancelBtn.style.borderRadius = "12px";
+    cancelBtn.onclick = () => {
+      editContainer.remove();
+      delete msgBody.dataset.editing;
+    };
+
+    buttonRow.appendChild(saveBtn);
+    buttonRow.appendChild(cancelBtn);
+    editContainer.appendChild(input);
+    editContainer.appendChild(buttonRow);
+
+    textEl.after(editContainer);
+  }
+
+  function deleteMessage(msgId, btn) {
+    if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+    fetch(`/api/messages/${msgId}`, {
+      method: "DELETE"
+    }).then(r => r.json()).then(d => {
+      if (d.success) {
+        const msgItem = btn.closest(".msg-accordion-card") || btn.closest(".reply-bubble");
+        if (msgItem.classList.contains("reply-bubble")) {
+          const list = msgItem.closest(".msg-replies-list");
+          if (list) {
+            const parentMsgId = list.id.replace("replies-list-", "");
+            const countSpan = document.querySelector(`button[onclick*="toggleCommentSection(${parentMsgId})"] span`);
+            if (countSpan) {
+              countSpan.textContent = Math.max(0, (parseInt(countSpan.textContent) || 0) - 1);
+            }
+          }
+        }
+        msgItem.remove();
+      }
+    });
+  }
+
+  function startEditGiftComment(commentId, btn) {
+    const gcItem = btn.closest("[data-comment-id]");
+    const textEl = gcItem.querySelector(".comment-msg-text");
+    const originalText = textEl.textContent.trim();
+
+    if (gcItem.dataset.editing) return;
+    gcItem.dataset.editing = "1";
+
+    const editContainer = document.createElement("div");
+    editContainer.style.display = "flex";
+    editContainer.style.flexDirection = "column";
+    editContainer.style.gap = "6px";
+    editContainer.style.marginTop = "6px";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = originalText;
+    input.className = "form-input";
+    input.style.padding = "4px 8px";
+    input.style.fontSize = "12px";
+
+    const buttonRow = document.createElement("div");
+    buttonRow.style.display = "flex";
+    buttonRow.style.gap = "6px";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.textContent = "Kaydet";
+    saveBtn.className = "modal-btn-primary";
+    saveBtn.style.padding = "3px 8px";
+    saveBtn.style.fontSize = "10px";
+    saveBtn.style.borderRadius = "8px";
+    saveBtn.onclick = () => {
+      const newText = input.value.trim();
+      if (!newText) return;
+      fetch(`/api/gifts/comment/${commentId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ comment: newText })
+      }).then(r => r.json()).then(d => {
+        if (d.success) {
+          textEl.textContent = newText;
+          editContainer.remove();
+          delete gcItem.dataset.editing;
+        }
+      });
+    };
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.textContent = "İptal";
+    cancelBtn.className = "modal-btn-ghost";
+    cancelBtn.style.padding = "3px 8px";
+    cancelBtn.style.fontSize = "10px";
+    cancelBtn.style.borderRadius = "8px";
+    cancelBtn.onclick = () => {
+      editContainer.remove();
+      delete gcItem.dataset.editing;
+    };
+
+    buttonRow.appendChild(saveBtn);
+    buttonRow.appendChild(cancelBtn);
+    editContainer.appendChild(input);
+    editContainer.appendChild(buttonRow);
+
+    textEl.after(editContainer);
+  }
+
+  function deleteGiftComment(commentId, btn) {
+    if (!confirm("Bu yorumu silmek istediğinize emin misiniz?")) return;
+    fetch(`/api/gifts/comment/${commentId}`, {
+      method: "DELETE"
+    }).then(r => r.json()).then(d => {
+      if (d.success) {
+        const gcItem = btn.closest(".gc-item");
+        if (gcItem) gcItem.remove();
+      }
+    });
+  }
+
+  function toggleLike(btn) {
+    const s = btn.querySelector("span");
+    const n = parseInt(s.textContent)||0;
+    if (btn.dataset.liked) { btn.dataset.liked=""; btn.classList.remove("liked"); s.textContent=n-1; }
+    else { btn.dataset.liked="1"; btn.classList.add("liked"); s.textContent=n+1; }
+  }
+
+  function toggleComments(btn) {
+    const card = btn.closest(".gift-accordion-card") || btn.closest(".gift-card");
+    const box = card ? card.querySelector(".gift-comments") : null;
+    if (box) box.classList.toggle("open");
+  }
+
+  function copyUrl() {
+    navigator.clipboard.writeText(window.location.href).catch(()=>{});
+    const hint = document.getElementById("copyHint");
+    hint.textContent = "Kopyalandı ✓";
+    hint.style.color = "var(--green-txt)";
+    setTimeout(()=>{ hint.textContent="Kopyala"; hint.style.color=""; }, 2000);
+  }
+
+  function loadMockData() {
+    organizationId = 1;
+    renderGiftsSkeleton([
+      { id:101, name:"Bebek arabası", category:"Ulaşım", is_bought:2, buyer_name:"Fatma Teyze", is_anonymous:0, comments:[{user_name:"Selin K.",comment:"Nereden aldınız?"}] },
+      { id:102, name:"Uyku tulumu x3", category:"Kıyafet", is_bought:2, buyer_name:"Selin K.", is_anonymous:0, comments:[] },
+      { id:103, name:"Pike takımı", category:"Uyku", is_bought:1, buyer_name:"Anonim", is_anonymous:1, comments:[] },
+      { id:104, name:"Mama sandalyesi", category:"Beslenme", is_bought:0, is_group:1, group_target:3, group_current:2, comments:[] },
+      { id:105, name:"Emzik seti", category:"Beslenme", is_bought:0, comments:[] },
+      { id:106, name:"Bebek monitörü", category:"Güvenlik", is_bought:0, comments:[] },
+    ]);
+    renderMessagesSkeleton([
+      { id:1, user_name:"Fatma Teyze", message:"Zeynepciğim hoş geldin! 💕", likes:5 },
+      { id:2, user_name:"Selin K.", message:"Maşallah! Uzun ömürler 🌸", likes:3 },
+    ]);
+  }
+
+  // ── BIND TO WINDOW FOR ACCESSIBILITY FROM INLINE HTML ONCLICK ──
+  window.toggleGiftAccordion = toggleGiftAccordion;
+  window.toggleMsgAccordion = toggleMsgAccordion;
+  window.openModal = openModal;
+  window.closeModal = closeModal;
+  window.handleMediaUpload = handleMediaUpload;
+  window.clearUploadedMedia = clearUploadedMedia;
+  window.openMsgModal = openMsgModal;
+  window.submitMsg = submitMsg;
+  window.switchGiftsTab = switchGiftsTab;
+  window.selectTaki = selectTaki;
+  window.copyTakiIban = copyTakiIban;
+  window.submitTaki = submitTaki;
+  window.openBuyModal = openBuyModal;
+  window.submitBuy = submitBuy;
+  window.openBoughtModal = openBoughtModal;
+  window.previewPhoto = previewPhoto;
+  window.submitBought = submitBought;
+  window.openCommentModal = openCommentModal;
+  window.submitComment = submitComment;
+  window.setReplyCommentState = setReplyCommentState;
+  window.cancelReplyCommentState = cancelReplyCommentState;
+  window.reactToComment = reactToComment;
+  window.submitGiftComment = submitGiftComment;
+  window.openManualModal = openManualModal;
+  window.submitManual = submitManual;
+  window.showInlineManualForm = showInlineManualForm;
+  window.hideInlineManualForm = hideInlineManualForm;
+  window.submitInlineManual = submitInlineManual;
+  window.likeMessage = likeMessage;
+  window.toggleCommentSection = toggleCommentSection;
+  window.handleCommentKeyPress = handleCommentKeyPress;
+  window.submitInlineComment = submitInlineComment;
+  window.startEditMessage = startEditMessage;
+  window.deleteMessage = deleteMessage;
+  window.startEditGiftComment = startEditGiftComment;
+  window.deleteGiftComment = deleteGiftComment;
+  window.toggleLike = toggleLike;
+  window.toggleComments = toggleComments;
+  window.copyUrl = copyUrl;
+})();
