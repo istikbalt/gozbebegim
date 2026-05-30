@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBSFPNVFRN"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-DBSFPNVFRN');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hakkımızda — Gözbebeğim</title>
+  <meta name="description" content="gözbebeğim.com hakkında. Çocuğumuzun en özel günlerini dijital anı duvarı ve akıllı hediye listesi ile taçlandırıyoruz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink: #D4537E;
+      --pink-dark: #993556;
+      --pink-light: #FBEAF0;
+      --pink-border: #F4C0D1;
+      --bg: #fff9fb;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-sec: #5c5c5c;
+      --text-ter: #9a9a9a;
+      --border: 1px solid #ecdde4;
+      --radius: 16px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(212, 83, 126, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --transition: all 0.3s ease;
+    }
+    
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    
+    .decor-blob-1 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(214,83,126,0.05) 0%, rgba(214,83,126,0) 70%);
+      top: -150px;
+      right: -150px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    
+    header {
+      max-width: 800px;
+      margin: 2.5rem auto 1.5rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo-container {
+      text-decoration: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 22px;
+      color: var(--text);
+    }
+    .logo-container strong {
+      color: var(--pink);
+      font-weight: 800;
+    }
+    
+    .back-btn {
+      text-decoration: none;
+      color: var(--pink);
+      font-weight: 700;
+      font-size: 14.5px;
+      border: 1px solid var(--pink-border);
+      background: #fff;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .back-btn:hover {
+      background: var(--pink-light);
+      transform: translateY(-1px);
+    }
+    
+    main {
+      max-width: 800px;
+      margin: 0 auto 5rem auto;
+      padding: 0 1.5rem;
+    }
+    
+    .hero-section {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .hero-section h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 0.75rem;
+    }
+    .hero-section p {
+      font-size: 16px;
+      color: var(--text-sec);
+    }
+    
+    .content-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--pink-dark);
+      margin-bottom: 1rem;
+      margin-top: 1.5rem;
+      border-bottom: 1.5px solid var(--pink-light);
+      padding-bottom: 6px;
+    }
+    .section-title:first-of-type {
+      margin-top: 0;
+    }
+    
+    p {
+      margin-bottom: 1.25rem;
+      font-size: 15.5px;
+      color: var(--text-sec);
+      text-align: justify;
+    }
+    
+    ul {
+      margin-left: 1.5rem;
+      margin-bottom: 1.25rem;
+      color: var(--text-sec);
+      font-size: 15px;
+    }
+    li {
+      margin-bottom: 0.5rem;
+    }
+    
+    .highlight-box {
+      background-color: var(--pink-light);
+      border-left: 4px solid var(--pink);
+      padding: 1.25rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 1.5rem;
+      font-size: 15px;
+      color: var(--pink-dark);
+      font-weight: 500;
+    }
+    
+    footer {
+      max-width: 800px;
+      margin: 4rem auto 2rem auto;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-ter);
+      border-top: var(--border);
+      padding-top: 1.5rem;
+    }
+    footer a {
+      color: var(--pink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="decor-blob-1"></div>
+  
+  <header>
+    <a class="logo-container" href="/">göz<strong>bebeğim</strong>.com</a>
+    <a class="back-btn" href="/">← Ana Sayfa</a>
+  </header>
+  
+  <main>
+    <div class="hero-section">
+      <h1>Hakkımızda</h1>
+      <p>Çocuklarımızın en mutlu günlerini, ömür boyu saklanacak dijital anılarla süslüyoruz.</p>
+    </div>
+    
+    <div class="content-card">
+      <div class="section-title">Biz Kimiz?</div>
+      <p>
+        <strong>gözbebeğim.com</strong>, ebeveynlerin bebek bekleyişi (baby shower), doğum, yaş günü, sünnet ve mezuniyet gibi çocuklarının hayatındaki en kıymetli dönüm noktalarını sevdikleriyle birlikte en heyecanlı, akıcı ve organize şekilde kutlamalarını sağlamak amacıyla hayata geçirilmiş modern bir <strong>sosyal baby registry ve aile dijital anı</strong> platformudur.
+      </p>
+      
+      <div class="highlight-box">
+        Amacımız, çocukların en özel anlarında duyulan heyecanı ve sevgiyi dijital dünyanın sınırlarını aşan, pürüzsüz ve samimi bir deneyime dönüştürmektir.
+      </div>
+      
+      <div class="section-title">Neden Varız?</div>
+      <p>
+        Geleneksel bebek ve çocuk kutlamalarında karşılaşılan en büyük zorluklar; hediye alımlarında mükerrerlik yaşanması (aynı oyuncağın veya kıyafetin birden fazla kez alınması), beden ve ihtiyaç karmaşası ve sevdiklerimizin uzakta olması sebebiyle bu heyecana tam olarak katılamamasıdır.
+      </p>
+      <p>
+        Gözbebeğim olarak bu zorlukları ortadan kaldıran çözümler üretiyoruz:
+      </p>
+      <ul>
+        <li><strong>Akıllı Hediye Listeleri:</strong> Ebeveynler çocuklarının tam ihtiyaçlarını (kategori, marka, hatta ürün linkiyle) tek bir sayfada listeler. Misafirler kimin neyi aldığını sürpriz modunda (ebeveynden gizli) görerek mükerrer alımları engeller.</li>
+        <li><strong>Dijital Anı Duvarı ve Zaman Kapsülü:</strong> Misafirler yalnızca hediye göndermekle kalmaz; çocuklara özel sesli mesaj, tebrik videosu veya anı fotoğrafları bırakabilirler. Dilerlerse bu mesajları 18 Yaş Zaman Kapsülü seçeneğiyle kilitleyebilir, çocuğun reşit olduğu gün açılmasını sağlayabilirler.</li>
+        <li><strong>Türkiye Altın / EFT Takı Köşesi:</strong> Uzaktaki akrabalarınızın ve sevdiklerinizin takı geleneğimizi dijital olarak (IBAN veya takı havuzuyla) kolayca sürdürebilmesine imkan tanıyoruz.</li>
+      </ul>
+      
+      <div class="section-title">Vizyon ve Değerlerimiz</div>
+      <p>
+        Biz, her çocuğun büyüme yolculuğunun eşsiz bir hikaye olduğuna inanıyoruz. Teknolojinin soğuk yüzünü bir kenara bırakarak, sevginin ve topluluk bağlarının gücünü modern arayüzler ve kusursuz bir kullanıcı deneyimi ile birleştiriyoruz. 
+      </p>
+      <p>
+        Platformumuzda paylaşılan tüm veriler, çocuklarınızın fotoğrafları ve sevdiklerinizin mesajları, en yüksek siber güvenlik standartlarında ve veri koruma ilkelerimiz doğrultusunda güvenle saklanmaktadır.
+      </p>
+      <p>
+        Gözbebeğim ailesi olarak, bu mutlu yolculuğunuzun bir parçası olmaktan gurur duyuyoruz.
+      </p>
+    </div>
+    
+    <footer>
+      <p>© 2026 gözbebeğim.com — Tüm hakları saklıdır. &nbsp;·&nbsp; <a href="/gizlilik-politikasi.html">Gizlilik Politikası</a> &nbsp;·&nbsp; <a href="/iletisim">İletişim</a></p>
+    </footer>
+  </main>
+</body>
+</html>

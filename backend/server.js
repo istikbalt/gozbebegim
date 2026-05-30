@@ -56,6 +56,14 @@ app.get("/create-organization", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "frontend", "create-organization.html"));
 });
 
+app.get("/hakkimizda", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "frontend", "hakkimizda.html"));
+});
+
+app.get("/iletisim", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "frontend", "iletisim.html"));
+});
+
 // --- PRETTY URL ROUTE FOR SPECIFIC ORGANIZATIONS ---
 // Örn: gozbebegim.com/ayse-demir/zeynep-dogum-2025
 app.get("/:parentSlug/:orgSlug", (req, res, next) => {

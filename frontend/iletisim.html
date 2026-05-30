@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBSFPNVFRN"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-DBSFPNVFRN');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İletişim — Gözbebeğim</title>
+  <meta name="description" content="gözbebeğim.com iletişim sayfası. Sorularınız, önerileriniz veya destek talepleriniz için bizimle kolayca iletişime geçebilirsiniz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink: #D4537E;
+      --pink-dark: #993556;
+      --pink-light: #FBEAF0;
+      --pink-border: #F4C0D1;
+      --bg: #fff9fb;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-sec: #5c5c5c;
+      --text-ter: #9a9a9a;
+      --border: 1px solid #ecdde4;
+      --radius: 16px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(212, 83, 126, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --transition: all 0.3s ease;
+    }
+    
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    
+    .decor-blob-1 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(214,83,126,0.05) 0%, rgba(214,83,126,0) 70%);
+      top: -150px;
+      right: -150px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    
+    header {
+      max-width: 800px;
+      margin: 2.5rem auto 1.5rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo-container {
+      text-decoration: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 22px;
+      color: var(--text);
+    }
+    .logo-container strong {
+      color: var(--pink);
+      font-weight: 800;
+    }
+    
+    .back-btn {
+      text-decoration: none;
+      color: var(--pink);
+      font-weight: 700;
+      font-size: 14.5px;
+      border: 1px solid var(--pink-border);
+      background: #fff;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .back-btn:hover {
+      background: var(--pink-light);
+      transform: translateY(-1px);
+    }
+    
+    main {
+      max-width: 800px;
+      margin: 0 auto 5rem auto;
+      padding: 0 1.5rem;
+    }
+    
+    .hero-section {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .hero-section h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 0.75rem;
+    }
+    .hero-section p {
+      font-size: 16px;
+      color: var(--text-sec);
+    }
+    
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    
+    @media (min-width: 768px) {
+      .grid-container {
+        grid-template-columns: 1.2fr 1.8fr;
+      }
+    }
+    
+    .info-card, .form-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+    }
+    
+    .info-item {
+      margin-bottom: 1.5rem;
+    }
+    .info-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .info-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--pink);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .info-value {
+      font-size: 15px;
+      color: var(--text-sec);
+    }
+    .info-value a {
+      color: var(--pink-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .info-value a:hover {
+      text-decoration: underline;
+    }
+    
+    .form-group {
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
+    .form-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      border-radius: 12px;
+      border: var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+    .form-input:focus {
+      border-color: var(--pink);
+      background-color: #fff;
+      box-shadow: 0 0 0 3px rgba(212, 83, 126, 0.08);
+    }
+    
+    textarea.form-input {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    .submit-btn {
+      width: 100%;
+      background: var(--pink);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(212, 83, 126, 0.15);
+      transition: var(--transition);
+    }
+    .submit-btn:hover {
+      background: var(--pink-dark);
+      transform: translateY(-1px);
+    }
+    
+    footer {
+      max-width: 800px;
+      margin: 4rem auto 2rem auto;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-ter);
+      border-top: var(--border);
+      padding-top: 1.5rem;
+    }
+    footer a {
+      color: var(--pink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="decor-blob-1"></div>
+  
+  <header>
+    <a class="logo-container" href="/">göz<strong>bebeğim</strong>.com</a>
+    <a class="back-btn" href="/">← Ana Sayfa</a>
+  </header>
+  
+  <main>
+    <div class="hero-section">
+      <h1>Bizimle İletişime Geçin</h1>
+      <p>Önerileriniz, destek talepleriniz veya iş birlikleriniz için yanınızdayız.</p>
+    </div>
+    
+    <div class="grid-container">
+      <div class="info-card">
+        <div class="info-item">
+          <div class="info-title">E-posta Adresimiz</div>
+          <div class="info-value">
+            <a href="mailto:info@gozbebegim.com">info@gozbebegim.com</a>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-title">Çalışma Saatlerimiz</div>
+          <div class="info-value">Hafta içi: 09:00 - 18:00<br>Hafta sonu: 10:00 - 16:00</div>
+        </div>
+        <div class="info-item">
+          <div class="info-title">Teknik Destek</div>
+          <div class="info-value">Platformla ilgili tüm teknik sorunlarınızı sağdaki formu doldurarak veya doğrudan mail üzerinden bize iletebilirsiniz. En geç 24 saat içinde geri dönüş sağlıyoruz.</div>
+        </div>
+      </div>
+      
+      <div class="form-card">
+        <form id="contactPageForm">
+          <div class="form-group">
+            <label class="form-label">Adınız Soyadınız</label>
+            <input type="text" id="contactName" class="form-input" placeholder="Örn: Ahmet Yılmaz" required />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">E-posta Adresiniz</label>
+            <input type="email" id="contactEmail" class="form-input" placeholder="Örn: ahmet@mail.com" required />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Konu</label>
+            <input type="text" id="contactSubject" class="form-input" placeholder="Örn: Destek Talebi / Öneri" required />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Mesajınız</label>
+            <textarea id="contactMessage" class="form-input" placeholder="Mesajınızı buraya ayrıntılı olarak yazın..." required></textarea>
+          </div>
+          
+          <button type="submit" class="submit-btn" id="contactSubmitBtn">Mesaj Gönder</button>
+        </form>
+      </div>
+    </div>
+    
+    <footer>
+      <p>© 2026 gözbebeğim.com — Tüm hakları saklıdır. &nbsp;·&nbsp; <a href="/gizlilik-politikasi.html">Gizlilik Politikası</a> &nbsp;·&nbsp; <a href="/hakkimizda">Hakkımızda</a></p>
+    </footer>
+  </main>
+
+  <script src="/js/alerts.js"></script>
+  <script>
+    document.getElementById("contactPageForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById("contactSubmitBtn");
+      const name = document.getElementById("contactName").value.trim();
+      const email = document.getElementById("contactEmail").value.trim();
+      const subject = document.getElementById("contactSubject").value.trim();
+      const message = document.getElementById("contactMessage").value.trim();
+      
+      if (!name || !email || !message) {
+        alert("Lütfen tüm zorunlu alanları doldurun.");
+        return;
+      }
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Gönderiliyor...";
+      
+      fetch('/api/messages/contact-form', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, subject, message })
+      })
+      .then(res => res.json())
+      .then(data => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Mesaj Gönder";
+        
+        if (data.success) {
+          alert(data.message); // Will trigger alerts.js gorgeous success alert with confetti!
+          document.getElementById("contactPageForm").reset();
+        } else {
+          alert(data.error || "Mesajınız gönderilemedi.");
+        }
+      })
+      .catch(err => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Mesaj Gönder";
+        alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
+      });
+    });
+  </script>
+</body>
+</html>
