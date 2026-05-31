@@ -161,37 +161,44 @@
 
   <div class="card">
     <a href="/" class="brand">göz<span>bebeğim</span>.com</a>
-    <p class="subtitle">Giriş yapın ve çocuklarınızın hediye listelerini yönetin.</p>
+    <p class="subtitle" data-i18n="login_subtitle">Giriş yapın ve çocuklarınızın hediye listelerini yönetin.</p>
 
     <div class="error-msg" id="errorMsg"></div>
 
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="form-group">
-        <label for="phone">E-posta veya Telefon Numaranız</label>
-        <input type="text" id="phone" required placeholder="ayse@demir.com veya 0555 123 4567" />
+        <label for="phone" data-i18n="login_label_user">E-posta veya Telefon Numaranız</label>
+        <input type="text" id="phone" required data-i18n="login_placeholder_user" placeholder="ayse@demir.com veya 0555 123 4567" />
       </div>
       <div class="form-group">
-        <label for="password">Şifreniz</label>
-        <input type="password" id="password" required placeholder="••••••••" />
+        <label for="password" data-i18n="login_label_password">Şifreniz</label>
+        <input type="password" id="password" required data-i18n="login_placeholder_password" placeholder="••••••••" />
       </div>
       <div class="form-group" style="text-align: right; margin-top: -8px; margin-bottom: 1.5rem;">
-        <a href="/forgot-password" style="font-size: 13px; color: var(--pink); text-decoration: none; font-weight: 600;">Şifremi Unuttum</a>
+        <a href="/forgot-password" style="font-size: 13px; color: var(--pink); text-decoration: none; font-weight: 600;" data-i18n="login_link_forgot">Şifremi Unuttum</a>
       </div>
 
-      <button type="submit" class="btn">Giriş Yap</button>
+      <button type="submit" class="btn" data-i18n="login_btn_submit">Giriş Yap</button>
     </form>
 
-    <p class="switch-link">
+    <p class="switch-link" data-i18n="login_switch_text">
       Henüz bir hesabınız yok mu? <a href="/signup">Kayıt Ol</a>
     </p>
   </div>
 
   <script src="/js/alerts.js"></script>
+  <script src="/js/i18n.js"></script>
   <script>
     // Zaten giriş yapılmışsa doğrudan yönlendir
     if (localStorage.getItem("user")) {
       window.location.href = "/dashboard";
     }
+
+    // Helper to dynamically get translation value
+    const getTransVal = (key, defaultVal) => {
+      const activeLang = document.documentElement.lang || 'tr';
+      return (window.translations && window.translations[activeLang] && window.translations[activeLang][key]) ? window.translations[activeLang][key] : defaultVal;
+    };
 
     function handleLogin(e) {
       e.preventDefault();
@@ -213,13 +220,13 @@
           localStorage.setItem("user", JSON.stringify(data.user));
           window.location.href = "/dashboard";
         } else {
-          errBox.textContent = data.error || "Giriş başarısız.";
+          errBox.textContent = data.error || getTransVal("login_err_failed", "Giriş başarısız.");
           errBox.style.display = "block";
         }
       })
       .catch(err => {
         console.error("Login error:", err);
-        errBox.textContent = "Bağlantı hatası oluştu.";
+        errBox.textContent = getTransVal("login_err_connection", "Bağlantı hatası oluştu.");
         errBox.style.display = "block";
       });
     }

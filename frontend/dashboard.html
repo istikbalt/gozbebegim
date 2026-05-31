@@ -176,46 +176,46 @@
 <nav>
   <a class="nav-brand" href="/dashboard">göz<span>bebeğim</span>.com</a>
   <div class="nav-actions">
-    <button class="logout-btn" onclick="logout()">Çıkış Yap</button>
+    <button class="logout-btn" onclick="logout()" data-i18n="nav_logout">Çıkış Yap</button>
   </div>
 </nav>
 
 <div class="page">
   <div class="header-row">
-    <h1 id="welcomeTitle">Yönetim Paneli</h1>
-    <a href="/create-organization" class="btn-create">[+ Yeni Organizasyon]</a>
+    <h1 id="welcomeTitle" data-i18n="dashboard_welcome">Yönetim Paneli</h1>
+    <a href="/create-organization" class="btn-create" data-i18n="dashboard_btn_create">[+ Yeni Organizasyon]</a>
   </div>
 
   <!-- Premium Tab Navigation -->
   <div style="display: flex; gap: 15px; border-bottom: var(--border); padding-bottom: 8px; margin-bottom: 1.5rem; cursor: pointer; justify-content: flex-start; text-align: left;">
-    <span id="tabLists" onclick="switchDashboardTab('lists')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;">🎁 Listelerim</span>
-    <span id="tabChest" onclick="switchDashboardTab('chest')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;">🪙 Takı Sandığı</span>
-    <span id="tabAi" onclick="switchDashboardTab('ai')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;">🤖 AI Hediye Asistanı</span>
-    <span id="tabCircles" onclick="switchDashboardTab('circles')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;">👥 Aile Çemberim</span>
-    <span id="tabCatcher" onclick="switchDashboardTab('catcher')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;">🎯 Müşteri Bulucu</span>
+    <span id="tabLists" onclick="switchDashboardTab('lists')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_lists">🎁 Listelerim</span>
+    <span id="tabChest" onclick="switchDashboardTab('chest')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_chest">🪙 Takı Sandığı</span>
+    <span id="tabAi" onclick="switchDashboardTab('ai')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_ai">🤖 AI Hediye Asistanı</span>
+    <span id="tabCircles" onclick="switchDashboardTab('circles')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_circles">👥 Aile Çemberim</span>
+    <span id="tabCatcher" onclick="switchDashboardTab('catcher')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_catcher">🎯 Müşteri Bulucu</span>
   </div>
 
   <!-- 1. Listelerim Bölümü -->
   <div id="sectionLists">
     <!-- ARAMA BÖLÜMÜ -->
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.01);">
-      <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--pink-dark); display: flex; align-items: center; gap: 6px;">
+      <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--pink-dark); display: flex; align-items: center; gap: 6px;" data-i18n="dash_search_title">
         🔍 Davet Listesi Bul
       </h3>
-      <p style="font-size: 12px; color: var(--text-sec); margin-bottom: 12px;">
+      <p style="font-size: 12px; color: var(--text-sec); margin-bottom: 12px;" data-i18n="dash_search_subtitle">
         Elindeki davet linkini yapıştırabilir veya arkadaşlarının (Veli Adı/Soyadı, E-posta veya Telefon) bilgileriyle arama yapabilirsin.
       </p>
       <div style="display: flex; gap: 8px;">
-        <input type="text" id="searchInput" placeholder="Veli adı, e-posta, telefon veya davet linki..." style="flex: 1; padding: 10px 14px; border: var(--border); border-radius: 20px; font-family: inherit; font-size: 13.5px; outline: none; background: #fafafa; transition: all 0.2s;" />
-        <button onclick="performSearch()" style="background: var(--pink); color: #fff; border: none; padding: 10px 20px; border-radius: 20px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.2s;">Ara</button>
+        <input type="text" id="searchInput" data-i18n="dash_search_placeholder" placeholder="Veli adı, e-posta, telefon veya davet linki..." style="flex: 1; padding: 10px 14px; border: var(--border); border-radius: 20px; font-family: inherit; font-size: 13.5px; outline: none; background: #fafafa; transition: all 0.2s;" />
+        <button onclick="performSearch()" style="background: var(--pink); color: #fff; border: none; padding: 10px 20px; border-radius: 20px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.2s;" data-i18n="btn_search">Ara</button>
       </div>
     </div>
 
     <!-- ARAMA SONUÇLARI KONTEYNERI -->
     <div id="searchResultsSection" style="display: none; margin-bottom: 2rem;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 500;">Arama Sonuçları</h2>
-        <button onclick="clearSearch()" style="font-size: 12px; color: var(--pink-dark); background: var(--pink-light); border: 1px solid var(--pink-border); padding: 5px 12px; border-radius: 20px; cursor: pointer; font-weight: 600;">Temizle</button>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 500;" data-i18n="dash_search_results">Arama Sonuçları</h2>
+        <button onclick="clearSearch()" style="font-size: 12px; color: var(--pink-dark); background: var(--pink-light); border: 1px solid var(--pink-border); padding: 5px 12px; border-radius: 20px; cursor: pointer; font-weight: 600;" data-i18n="dash_search_clear">Temizle</button>
       </div>
       <div class="card-list" id="searchResultsContainer"></div>
     </div>
@@ -1165,5 +1165,6 @@
   }
 </script>
   <script src="/js/alerts.js"></script>
+  <script src="/js/i18n.js"></script>
 </body>
 </html>

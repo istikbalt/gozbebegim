@@ -161,38 +161,45 @@
 
   <div class="card">
     <a href="/" class="brand">göz<span>bebeğim</span>.com</a>
-    <p class="subtitle">Çocuğunuzun özel günleri için hediye listeleri oluşturmaya başlayın.</p>
+    <p class="subtitle" data-i18n="signup_subtitle">Çocuğunuzun özel günleri için hediye listeleri oluşturmaya başlayın.</p>
 
     <div class="error-msg" id="errorMsg"></div>
 
     <form id="signupForm" onsubmit="handleSignup(event)">
       <div class="form-group">
-        <label for="firstName">Adınız</label>
-        <input type="text" id="firstName" required placeholder="Ayşe" />
+        <label for="firstName" data-i18n="signup_label_first_name">Adınız</label>
+        <input type="text" id="firstName" required data-i18n="signup_placeholder_first_name" placeholder="Ayşe" />
       </div>
       <div class="form-group">
-        <label for="lastName">Soyadınız</label>
-        <input type="text" id="lastName" required placeholder="Demir" />
+        <label for="lastName" data-i18n="signup_label_last_name">Soyadınız</label>
+        <input type="text" id="lastName" required data-i18n="signup_placeholder_last_name" placeholder="Demir" />
       </div>
       <div class="form-group">
-        <label for="emailOrPhone">E-posta veya Telefon Numaranız</label>
-        <input type="text" id="emailOrPhone" required placeholder="ayse@demir.com veya 0555 123 4567" />
+        <label for="emailOrPhone" data-i18n="signup_label_user">E-posta veya Telefon Numaranız</label>
+        <input type="text" id="emailOrPhone" required data-i18n="signup_placeholder_user" placeholder="ayse@demir.com veya 0555 123 4567" />
       </div>
       <div class="form-group">
-        <label for="password">Şifreniz</label>
-        <input type="password" id="password" required placeholder="••••••••" />
+        <label for="password" data-i18n="signup_label_password">Şifreniz</label>
+        <input type="password" id="password" required data-i18n="signup_placeholder_password" placeholder="••••••••" />
       </div>
 
-      <button type="submit" class="btn">Hesap Oluştur</button>
+      <button type="submit" class="btn" data-i18n="signup_btn_submit">Hesap Oluştur</button>
     </form>
 
-    <p class="switch-link">
+    <p class="switch-link" data-i18n="signup_switch_text">
       Zaten bir hesabınız var mı? <a href="/login">Giriş Yap</a>
     </p>
   </div>
 
   <script src="/js/alerts.js"></script>
+  <script src="/js/i18n.js"></script>
   <script>
+    // Helper to dynamically get translation value
+    const getTransVal = (key, defaultVal) => {
+      const activeLang = document.documentElement.lang || 'tr';
+      return (window.translations && window.translations[activeLang] && window.translations[activeLang][key]) ? window.translations[activeLang][key] : defaultVal;
+    };
+
     function handleSignup(e) {
       e.preventDefault();
       const firstName = document.getElementById("firstName").value.trim();
@@ -204,7 +211,7 @@
       errBox.style.display = "none";
 
       if (!emailOrPhone) {
-        errBox.textContent = "Kaydolmak için e-posta adresi veya telefon numaranızı girmelisiniz.";
+        errBox.textContent = getTransVal("signup_err_empty", "Kaydolmak için e-posta adresi veya telefon numaranızı girmelisiniz.");
         errBox.style.display = "block";
         return;
       }
@@ -233,18 +240,18 @@
       .then(data => {
         if (data.success) {
           localStorage.setItem("user", JSON.stringify(data.user));
-          alert("Tebrikler! Hesabınız başarıyla oluşturuldu. 🎉\nPanonuza yönlendiriliyorsunuz...");
+          alert(getTransVal("signup_alert_success", "Tebrikler! Hesabınız başarıyla oluşturuldu. 🎉\nPanonuza yönlendiriliyorsunuz..."));
           setTimeout(() => {
             window.location.href = "/dashboard";
           }, 2200);
         } else {
-          errBox.textContent = data.error || "Bir hata oluştu.";
+          errBox.textContent = data.error || getTransVal("signup_err_generic", "Bir hata oluştu.");
           errBox.style.display = "block";
         }
       })
       .catch(err => {
         console.error("Signup error:", err);
-        errBox.textContent = "Bağlantı hatası oluştu.";
+        errBox.textContent = getTransVal("signup_err_connection", "Bağlantı hatası oluştu.");
         errBox.style.display = "block";
       });
     }
