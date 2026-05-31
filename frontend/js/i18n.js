@@ -7,6 +7,140 @@
       nav_logout: "Çıkış Yap",
       nav_signup: "Kayıt Ol",
       
+      // Ticker
+      ticker_text: "🚀 Sayfamız şu anda geliştirme aşamasındadır. 💝 Sayfamızın kullanımı tamamen ücretsizdir!",
+
+      // Landing Hero
+      hero_badge: "🎉 Türkiye'nin ilk çocuk hediye listesi platformu",
+      hero_title: "Aynı hediyeyi<br /><span class=\"accent\">5 kişi almadan</span><br />önce biz buradayız",
+      hero_sub: "Doğum, yaş günü, sünnet ve mezuniyette ihtiyaç listenizi oluşturun, WhatsApp'ta paylaşın. Sevdikleriniz neyin alındığını anlık görsün.",
+      search_placeholder: "Sevdiklerinizin listesini arayın (Çocuk adı, veli adı...)",
+      btn_search: "Ara",
+      hero_btn_create: "🍼 Ücretsiz liste oluştur",
+      hero_btn_how: "Nasıl çalışır?",
+      social_proof_text: "Bu hafta <strong>47 aile</strong> liste oluşturdu",
+
+      // Landing Mock Phone
+      phone_title: "🍼 Zeynep'in Doğumu",
+      phone_meta: "📍 İstanbul · 15 Mart 2026",
+      phone_stat_guests: "Katılan",
+      phone_stat_bought: "Alındı",
+      phone_stat_completed: "Tamam",
+      mock_gift_1_name: "Bebek arabası",
+      mock_gift_1_by: "Fatma Teyze aldı",
+      mock_gift_2_name: "Uyku tulumu ×3",
+      mock_gift_2_by: "Selin K. aldı",
+      mock_gift_3_name: "Mama sandalyesi",
+      mock_gift_3_by: "Henüz alınmadı",
+      mock_gift_4_name: "Küvet seti",
+      mock_gift_4_by: "Henüz alınmadı",
+      mock_gift_action_buy: "Al",
+
+      // Landing Trust Bar
+      trust_secret_list: "Gizli liste seçeneği",
+      trust_share_whatsapp: "WhatsApp ile paylaş",
+      trust_group_gifting: "Grup hediye desteği",
+      trust_photo_memories: "Fotoğraflı anılar",
+      trust_fully_free: "Tamamen ücretsiz",
+
+      // Landing Compare
+      compare_label: "Neden gözbebeğim?",
+      compare_title: "Tanıdık bir senaryo",
+      compare_tag_before: "✕ Önceden",
+      compare_before_li1: "5 kişi aynı pike takımını getiriyor",
+      compare_before_li2: "\"Ne alsak?\" sorusuyla telefon şarjı bitiyor",
+      compare_before_li3: "Gerçekten lazım olan şeyler alınmıyor",
+      compare_before_li4: "Para çöpe gidiyor, ev yer kaplıyor",
+      compare_tag_after: "✓ gözbebeğim ile",
+      compare_after_li1: "Herkes farklı bir hediye alıyor",
+      compare_after_li2: "WhatsApp'ta link paylaşmak yeterli",
+      compare_after_li3: "İhtiyaç listesi eksiksiz tamamlanıyor",
+      compare_after_li4: "Herkes mutlu, hiçbir şey çakışmıyor",
+
+      // Landing Categories
+      cat_label: "Organizasyon tipleri",
+      cat_title: "Her özel gün için bir liste",
+      cat_name_birth: "Doğum",
+      cat_desc_birth: "Yeni bebeğiniz için ihtiyaç listesi oluşturun",
+      cat_name_birthday: "Yaş Günü",
+      cat_desc_birthday: "Her yıl tekrar eden özel günü organize edin",
+      cat_name_circumcision: "Sünnet",
+      cat_desc_circumcision: "Minik kahramanın büyük günü için liste",
+      cat_name_graduation: "Mezuniyet",
+      cat_desc_graduation: "İlkokul ve ortaokul mezuniyeti kutlaması",
+
+      // Landing How
+      how_label: "Basit ve hızlı",
+      how_title: "3 adımda hazır",
+      how_step_1_title: "Liste oluştur",
+      how_step_1_desc: "Organizasyon tipini seçin. Şablon ihtiyaç listesi otomatik gelir; istediğinizi ekleyin, çıkarın — dakikalar içinde hazır.",
+      how_step_2_title: "WhatsApp'ta paylaş",
+      how_step_2_desc: "Tek bir link oluşur. Aile grubuna atın; herkes listeyi görür, neyin alındığını anlık takip eder.",
+      how_step_3_title: "Çakışma olmaz",
+      how_step_3_desc: "Herkes ne alacağını seçer, listede görünür. Aynı hediyeyi iki kişi almaz; fotoğrafını paylaşarak anı bırakır.",
+
+      // Landing Premium Features
+      premium_label: "Benzersiz Teknolojiler",
+      premium_title: "Sıradan Hediye Listelerinin Ötesinde",
+      feat_surprise_title: "Gelişmiş Sürpriz Modu",
+      feat_surprise_desc: "Anne listede hediyenin sadece \"alındı\" olduğunu görür. Kimin aldığını ve ne not yazdığını hediye açılış gününe kadar göremez. Gizem ve heyecan son ana kadar korunur!",
+      feat_ai_title: "Gemini AI Hediye Asistanı",
+      feat_ai_desc: "Çocuğunuzun yaşına, ilgi alanlarına ve belirlediğiniz bütçeye göre en uygun hediye önerilerini saniyeler içinde Trendyol/Amazon linkleri ile üretin ve tek tıkla listenize ekleyin.",
+      feat_capsule_title: "18 Yıllık Zaman Kapsülü",
+      feat_capsule_desc: "Akraba ve dostlarınız tebrik mesajlarını, video ve ses kayıtlarını 18 yıl sonrasına kilitleyebilir. Dijital mektuplar çocuk 18 yaşına bastığı gün törenle açılır!",
+      feat_gold_title: "Takı Sandığı & EFT",
+      feat_gold_desc: "Çeyrek/gram altın veya nakit hediyeler için veli IBAN'ı tanımlanır. Test yayını sonrasında bu özellik misafirlerinize aktif edildiğinde otomatik olarak Takı Sandığınız dolmaya başlar.",
+      feat_family_title: "Akrabalık Aile Çemberi",
+      feat_family_desc: "WhatsApp davet kodlarıyla dede, teyze, amca ve kuzenleri ortak çembere davet edin. Tüm özel günler için ortak doğum günü takvimine ve ortak hediye havuzuna erişin.",
+      feat_hosp_title: "Ziyaretçi & Konum Bilgileri",
+      feat_hosp_desc: "Doğum veya hastane ziyaretlerinde oda numarası, ziyaret saatleri ve yol haritası (Google Haritalar) gibi detayları tek ekranda misafirlerinize şıkça sunun.",
+
+      // Landing Testimonials
+      testi_label: "Aileler ne diyor?",
+      testi_title: "Gerçek deneyimler",
+      testi_quote_1: "\"Geçen doğumumda 4 tane aynı pike geldi. Bu sefer hiç çakışma olmadı, harika bir uygulama!\"",
+      testi_city_1: "İstanbul",
+      testi_quote_2: "\"WhatsApp grubuna linki atınca herkes kendi aldığını seçti. Çok pratik ve kullanışlı.\"",
+      testi_city_2: "Ankara",
+      testi_quote_3: "\"Oğlumun sünneti için kullandık. Herkes rahat etti, biz de gerçekten lazım olanları aldık.\"",
+      testi_city_3: "İzmir",
+
+      // Landing FAQ
+      faq_label: "Sık sorulanlar",
+      faq_title: "Merak edilenler",
+      faq_q1: "Ücretli mi?",
+      faq_a1: "Hayır. Liste oluşturmak ve paylaşmak tamamen ücretsizdir; kredi kartı gerekmez.",
+      faq_q2: "Misafirler hesap açmak zorunda mı?",
+      faq_a2: "Hayır. Paylaştığınız link üzerinden liste görülür; misafirler hediye seçebilir.",
+      faq_q3: "Gizli liste nedir?",
+      faq_a3: "Listeyi yalnızca linki olan kişiler görür; arama motorlarında listelenmez.",
+      faq_q4: "Grup hediye nasıl çalışır?",
+      faq_a4: "Birden fazla kişi aynı hediyeye katkı payı ekleyebilir; toplam hedefe ulaşınca alınmış sayılır.",
+
+      // Landing CTA
+      cta_header: "Hemen başlayın, ücretsiz",
+      cta_desc: "Dakikalar içinde listenizi oluşturun ve WhatsApp'ta paylaşın.",
+      cta_btn: "🍼 Liste oluştur →",
+
+      // Landing Footer Links
+      footer_home: "Ana sayfa",
+      footer_about: "Hakkımızda",
+      footer_contact: "İletişim",
+      footer_privacy: "Gizlilik Politikası",
+      footer_terms: "Kullanım Koşulları",
+      footer_login: "Giriş Yap",
+      footer_signup: "Hesap Oluştur",
+      footer_rights: "© 2026 gözbebeğim.com — Tüm hakları saklıdır.",
+
+      // Landing Inline Search Results translations
+      search_error: "Arama sırasında bir hata oluştu.",
+      search_conn_error: "Bağlantı hatası oluştu.",
+      search_no_results: "Eşleşen hediye listesi bulunamadı.",
+      search_btn_view: "Listeyi Gör",
+      search_parent_label: "Veli",
+      search_default_baby: "Bebeğim",
+      search_default_title: "Hediye Listesi",
+
       // Cover & Header
       badge_active: "● Aktif",
       badge_archived: "● Arşivlendi",
@@ -160,6 +294,140 @@
       nav_logout: "Logout",
       nav_signup: "Sign Up",
       
+      // Ticker
+      ticker_text: "🚀 Our site is currently under development. 💝 Using our website is completely free!",
+
+      // Landing Hero
+      hero_badge: "🎉 The first children's gift registry platform",
+      hero_title: "Before <span class=\"accent\">5 people buy</span><br />the same gift,<br />we are here",
+      hero_sub: "Create a gift registry for births, birthdays, circumcisions, and graduations. Share it on WhatsApp so loved ones see what's bought in real-time.",
+      search_placeholder: "Search for a loved one's registry (Child's name, parent's name...)",
+      btn_search: "Search",
+      hero_btn_create: "🍼 Create Free Registry",
+      hero_btn_how: "How it works?",
+      social_proof_text: "This week <strong>47 families</strong> created a list",
+
+      // Landing Mock Phone
+      phone_title: "🍼 Zeynep's Baby Shower",
+      phone_meta: "📍 New York · March 15, 2026",
+      phone_stat_guests: "Guests",
+      phone_stat_bought: "Bought",
+      phone_stat_completed: "Done",
+      mock_gift_1_name: "Stroller",
+      mock_gift_1_by: "Aunt Sarah bought",
+      mock_gift_2_name: "Sleeping Bag ×3",
+      mock_gift_2_by: "Emily S. bought",
+      mock_gift_3_name: "High Chair",
+      mock_gift_3_by: "Not bought yet",
+      mock_gift_4_name: "Baby Bath Set",
+      mock_gift_4_by: "Not bought yet",
+      mock_gift_action_buy: "Buy",
+
+      // Landing Trust Bar
+      trust_secret_list: "Private registry option",
+      trust_share_whatsapp: "Share via WhatsApp",
+      trust_group_gifting: "Group gifting support",
+      trust_photo_memories: "Photo memories",
+      trust_fully_free: "100% Free",
+
+      // Landing Compare
+      compare_label: "Why gözbebeğim?",
+      compare_title: "A familiar scenario",
+      compare_tag_before: "✕ Before",
+      compare_before_li1: "5 people bring the exact same bedding set",
+      compare_before_li2: "Phone battery dies from the question \"What should we buy?\"",
+      compare_before_li3: "Things you actually need are left unbought",
+      compare_before_li4: "Money is wasted, and duplicates clutter your home",
+      compare_tag_after: "✓ With gözbebeğim",
+      compare_after_li1: "Everyone gets a unique, different gift",
+      compare_after_li2: "Just sharing a link on WhatsApp is enough",
+      compare_after_li3: "Your needs list is completely fulfilled",
+      compare_after_li4: "Everyone is happy, no duplicate clashes",
+
+      // Landing Categories
+      cat_label: "Registry types",
+      cat_title: "A registry for every special day",
+      cat_name_birth: "Birth / Baby Shower",
+      cat_desc_birth: "Create a wishlist for your newborn baby",
+      cat_name_birthday: "Birthday",
+      cat_desc_birthday: "Organize the recurring annual special day",
+      cat_name_circumcision: "Circumcision",
+      cat_desc_circumcision: "Gift list for the little hero's big milestone",
+      cat_name_graduation: "Graduation",
+      cat_desc_graduation: "Celebration for school graduation milestones",
+
+      // Landing How
+      how_label: "Simple and fast",
+      how_title: "Ready in 3 steps",
+      how_step_1_title: "Create registry",
+      how_step_1_desc: "Select registry type. A template wishlist is auto-generated; add or remove whatever you like — ready in minutes.",
+      how_step_2_title: "Share via WhatsApp",
+      how_step_2_desc: "A single link is created. Send it to family groups; everyone sees the list and tracks purchases in real-time.",
+      how_step_3_title: "No duplicate clashes",
+      how_step_3_desc: "Everyone picks what they will buy, reflecting instantly on the list. No duplicate purchases; share photos to leave beautiful memories.",
+
+      // Landing Premium Features
+      premium_label: "Unique Technologies",
+      premium_title: "Beyond Ordinary Gift Registries",
+      feat_surprise_title: "Advanced Surprise Mode",
+      feat_surprise_desc: "The parent only sees that the gift has been \"bought\" on the list. They can't see who bought it or what note was written until the event day. The surprise is perfectly preserved!",
+      feat_ai_title: "Gemini AI Gift Assistant",
+      feat_ai_desc: "Generate the most suitable gift recommendations tailored to your child's age, interests, and budget using Gemini AI in seconds, and add them to your list with a single click.",
+      feat_capsule_title: "18-Year Time Capsule",
+      feat_capsule_desc: "Relatives and friends can lock their congratulations messages, videos, and voice recordings for 18 years into the future. Digital letters are opened on the child's 18th birthday!",
+      feat_gold_title: "Cash Gift Corner & SEPA",
+      feat_gold_desc: "A parent's IBAN is defined for cash or gold gifts. Once this feature is activated for guests, your digital gifting box automatically starts filling up.",
+      feat_family_title: "Family Kinship Circle",
+      feat_family_desc: "Invite grandparents, aunts, uncles, and cousins to a shared family circle using WhatsApp invitation codes. Access a shared birthday calendar and gift pool for all special events.",
+      feat_hosp_title: "Visitor & Location Info",
+      feat_hosp_desc: "Present details like room number, visiting hours, and a direct Google Maps link beautifully on a single screen for your guests.",
+
+      // Landing Testimonials
+      testi_label: "What families say",
+      testi_title: "Real experiences",
+      testi_quote_1: "\"In my previous birth, I received 4 identical bedding sets. This time there were zero duplicates, what a brilliant app!\"",
+      testi_city_1: "Istanbul",
+      testi_quote_2: "\"Once I shared the link in our WhatsApp group, everyone easily picked what they bought. Extremely practical and user-friendly.\"",
+      testi_city_2: "Ankara",
+      testi_quote_3: "\"We used it for my son's circumcision ceremony. It made it so easy for everyone, and we received the items we truly needed.\"",
+      testi_city_3: "Izmir",
+
+      // Landing FAQ
+      faq_label: "FAQ",
+      faq_title: "Questions & Answers",
+      faq_q1: "Is it free?",
+      faq_a1: "Yes. Creating and sharing a registry is completely free; no credit card required.",
+      faq_q2: "Do guests have to create an account?",
+      faq_a2: "No. Guests view the list via your shared link and can select gifts without registration.",
+      faq_q3: "What is a private registry?",
+      faq_a3: "Only people with the link can view the registry; it won't be listed in search engines.",
+      faq_q4: "How does group gifting work?",
+      faq_a4: "Multiple people can contribute money towards the same gift; it's considered bought once the target is reached.",
+
+      // Landing CTA
+      cta_header: "Get started now, it's free",
+      cta_desc: "Create your wishlist in minutes and share it on WhatsApp.",
+      cta_btn: "🍼 Create Registry →",
+
+      // Landing Footer Links
+      footer_home: "Home",
+      footer_about: "About Us",
+      footer_contact: "Contact",
+      footer_privacy: "Privacy Policy",
+      footer_terms: "Terms of Service",
+      footer_login: "Login",
+      footer_signup: "Sign Up",
+      footer_rights: "© 2026 gözbebeğim.com — All rights reserved.",
+
+      // Landing Inline Search Results translations
+      search_error: "An error occurred during search.",
+      search_conn_error: "Connection error occurred.",
+      search_no_results: "No matching gift registry found.",
+      search_btn_view: "View List",
+      search_parent_label: "Parent",
+      search_default_baby: "My Baby",
+      search_default_title: "Gift Registry",
+
       // Cover & Header
       badge_active: "● Active",
       badge_archived: "● Archived",
@@ -313,6 +581,140 @@
       nav_logout: "Abmelden",
       nav_signup: "Registrieren",
       
+      // Ticker
+      ticker_text: "🚀 Unsere Seite befindet sich derzeit in der Entwicklung. 💝 Die Nutzung der Website ist absolut kostenlos!",
+
+      // Landing Hero
+      hero_badge: "🎉 Deutschlands erstes Geschenkliste-Portal für Kinder",
+      hero_title: "Bevor <span class=\"accent\">5 Personen</span><br />dasselbe Geschenk kaufen,<br />sind wir da",
+      hero_sub: "Erstellen Sie eine Wunschliste für Geburt, Geburtstag, Beschneidung oder Schulabschluss. Teilen Sie sie auf WhatsApp und sehen Sie in Echtzeit, was bereits gekauft wurde.",
+      search_placeholder: "Nach der Liste eines lieben Menschen suchen (Name des Kindes, Name der Eltern...)",
+      btn_search: "Suchen",
+      hero_btn_create: "🍼 Kostenlose Liste erstellen",
+      hero_btn_how: "Wie funktioniert es?",
+      social_proof_text: "Diese Woche haben <strong>47 Familien</strong> eine Liste erstellt",
+
+      // Landing Mock Phone
+      phone_title: "🍼 Zeyneps Geburt",
+      phone_meta: "📍 Berlin · 15. März 2026",
+      phone_stat_guests: "Gäste",
+      phone_stat_bought: "Erhalten",
+      phone_stat_completed: "Bereit",
+      mock_gift_1_name: "Kinderwagen",
+      mock_gift_1_by: "Tante Helga hat es gekauft",
+      mock_gift_2_name: "Schlafsack ×3",
+      mock_gift_2_by: "Selin K. hat es gekauft",
+      mock_gift_3_name: "Hochstuhl",
+      mock_gift_3_by: "Noch offen",
+      mock_gift_4_name: "Babywanne Set",
+      mock_gift_4_by: "Noch offen",
+      mock_gift_action_buy: "Nehmen",
+
+      // Landing Trust Bar
+      trust_secret_list: "Private Wunschliste",
+      trust_share_whatsapp: "Über WhatsApp teilen",
+      trust_group_gifting: "Gemeinschaftsgeschenke",
+      trust_photo_memories: "Erinnerungsfotos",
+      trust_fully_free: "Komplett kostenlos",
+
+      // Landing Compare
+      compare_label: "Warum gözbebeğim?",
+      compare_title: "Ein bekanntes Szenario",
+      compare_tag_before: "✕ Vorher",
+      compare_before_li1: "5 Personen schenken dasselbe Bettwäsche-Set",
+      compare_before_li2: "Dein Akku geht leer von der Frage: \"Was sollen wir kaufen?\"",
+      compare_before_li3: "Die Dinge, die man wirklich braucht, werden nicht gekauft",
+      compare_before_li4: "Geld wird verschwendet und doppelte Geschenke stehen im Weg",
+      compare_tag_after: "✓ Mit gözbebeğim",
+      compare_after_li1: "Jeder kauft ein anderes, einzigartiges Geschenk",
+      compare_after_li2: "Es reicht völlig aus, den Link über WhatsApp zu teilen",
+      compare_after_li3: "Die Wunschliste wird komplett und lückenlos erfüllt",
+      compare_after_li4: "Alle sind glücklich, nichts überschneidet sich doppelt",
+
+      // Landing Categories
+      cat_label: "Anlässe",
+      cat_title: "Eine Wunschliste für jeden besonderen Tag",
+      cat_name_birth: "Geburt & Babyparty",
+      cat_desc_birth: "Erstellen Sie eine Wunschliste für Ihr neugeborenes Baby",
+      cat_name_birthday: "Geburtstag",
+      cat_desc_birthday: "Organisieren Sie das jährlich wiederkehrende Fest",
+      cat_name_circumcision: "Beschneidungsfest",
+      cat_desc_circumcision: "Wunschliste für den großen Tag des kleinen Helden",
+      cat_name_graduation: "Abschlussfeier",
+      cat_desc_graduation: "Feier für Grund- und Sekundarschulabschluss",
+
+      // Landing How
+      how_label: "Einfach und schnell",
+      how_title: "Bereit in 3 Schritten",
+      how_step_1_title: "Liste erstellen",
+      how_step_1_desc: "Wählen Sie den Anlass. Eine Vorlagen-Wunschliste wird automatisch generiert. Fügen Sie hinzu oder entfernen Sie, was Sie möchten – in Minuten bereit.",
+      how_step_2_title: "Auf WhatsApp teilen",
+      how_step_2_desc: "Ein einziger Link wird erstellt. Senden Sie ihn an Familiengruppen. Jeder sieht die Liste und verfolgt Käufe live.",
+      how_step_3_title: "Keine Überschneidungen",
+      how_step_3_desc: "Jeder wählt aus, was er kauft, was sofort auf der Liste erscheint. Kein Geschenk wird doppelt gekauft. Teilen Sie Fotos, um schöne Erinnerungen zu hinterlassen.",
+
+      // Landing Premium Features
+      premium_label: "Einzigartige Technologien",
+      premium_title: "Weit mehr als gewöhnliche Wunschlisten",
+      feat_surprise_title: "Erweiterter Überraschungsmodus",
+      feat_surprise_desc: "Die Eltern sehen auf der Liste nur, dass das Geschenk \"gekauft\" wurde. Wer es gekauft hat und welche Notiz geschrieben wurde, bleibt bis zum großen Tag geheim!",
+      feat_ai_title: "Gemini KI-Geschenkeassistent",
+      feat_ai_desc: "Erstellen Sie in Sekundenschnelle die passendsten Geschenkempfehlungen basierend auf Alter, Interessen und Budget Ihres Kindes mit Gemini KI und fügen Sie diese mit einem Klick hinzu.",
+      feat_capsule_title: "18-Jahre-Zeitkapsel",
+      feat_capsule_desc: "Verwandte und Freunde können Glückwunschbotschaften, Videos und Sprachaufnahmen für 18 Jahre in die Zukunft sperren. Die digitalen Briefe öffnen sich feierlich am 18. Geburtstag!",
+      feat_gold_title: "Geldgeschenke & SEPA",
+      feat_gold_desc: "Für Geld- oder Goldgeschenke wird die IBAN eines Elternteils hinterlegt. Sobald diese Funktion für Gäste freigeschaltet wird, füllt sich Ihre digitale Spardose automatisch.",
+      feat_family_title: "Familienkreis",
+      feat_family_desc: "Laden Sie Großeltern, Tanten, Onkel und Cousins über WhatsApp-Einladungscodes in einen gemeinsamen Kreis ein. Nutzen Sie den gemeinsamen Geburtstagskalender und Geschenkepool.",
+      feat_hosp_title: "Besucher- & Standortinfos",
+      feat_hosp_desc: "Präsentieren Sie Ihren Gästen Details wie Zimmernummer, Besuchszeiten und einen direkten Google Maps Link auf einem einzigen, eleganten Bildschirm.",
+
+      // Landing Testimonials
+      testi_label: "Erfahrungen von Familien",
+      testi_title: "Echte Bewertungen",
+      testi_quote_1: "\"Bei meiner letzten Geburt bekamen wir 4 identische Bettwäsche-Sets. Dieses Mal gab es null Überschneidungen. Geniale App!\"",
+      testi_city_1: "Istanbul",
+      testi_quote_2: "\"Nachdem wir den Link in der WhatsApp-Gruppe geteilt hatten, konnte jeder sein Geschenk auswählen. Super praktisch!\"",
+      testi_city_2: "Ankara",
+      testi_quote_3: "\"Wir haben es für die Beschneidungsfeier meines Sohnes genutzt. Es war so bequem für alle und wir bekamen genau das, was wir wirklich brauchten.\"",
+      testi_city_3: "Izmir",
+
+      // Landing FAQ
+      faq_label: "Häufige Fragen",
+      faq_title: "Fragen & Antworten",
+      faq_q1: "Ist es kostenlos?",
+      faq_a1: "Ja. Das Erstellen und Teilen einer Wunschliste ist absolut kostenlos. Keine Kreditkarte erforderlich.",
+      faq_q2: "Müssen Gäste ein Konto erstellen?",
+      faq_a2: "Nein. Gäste sehen die Liste über den geteilten Link und können Geschenke auswählen, ohne sich registrieren zu müssen.",
+      faq_q3: "Was ist eine private Wunschliste?",
+      faq_a3: "Nur Personen mit dem Link können die Liste sehen. Sie wird nicht in Suchmaschinen gelistet.",
+      faq_q4: "Wie funktionieren Gemeinschaftsgeschenke?",
+      faq_a4: "Mehrere Personen können einen Beitrag für dasselbe Geschenk leisten. Sobald das Ziel erreicht ist, gilt es als gekauft.",
+
+      // Landing CTA
+      cta_header: "Jetzt kostenlos starten",
+      cta_desc: "Erstellen Sie Ihre Wunschliste in wenigen Minuten und teilen Sie sie auf WhatsApp.",
+      cta_btn: "🍼 Wunschliste erstellen →",
+
+      // Landing Footer Links
+      footer_home: "Startseite",
+      footer_about: "Über uns",
+      footer_contact: "Kontakt",
+      footer_privacy: "Datenschutzerklärung",
+      footer_terms: "Nutzungsbedingungen",
+      footer_login: "Einloggen",
+      footer_signup: "Registrieren",
+      footer_rights: "© 2026 gözbebeğim.com — Alle Rechte vorbehalten.",
+
+      // Landing Inline Search Results translations
+      search_error: "Ein Fehler ist bei der Suche aufgetreten.",
+      search_conn_error: "Verbindungsfehler aufgetreten.",
+      search_no_results: "Keine passende Wunschliste gefunden.",
+      search_btn_view: "Liste ansehen",
+      search_parent_label: "Elternteil",
+      search_default_baby: "Mein Baby",
+      search_default_title: "Wunschliste",
+
       // Cover & Header
       badge_active: "● Aktiv",
       badge_archived: "● Archiviert",
