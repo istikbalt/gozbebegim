@@ -35,47 +35,54 @@ app.use("/api/gifting", require("./routes/gifting"));
 app.use("/api/ai", require("./routes/ai"));
 app.use("/api/circles", require("./routes/circles"));
 
-// --- CLEAN HTML ROUTES (Ugly .html uzantılarını gizlemek için) ---
-app.get("/login", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "frontend", "login.html"));
+// --- CLEAN HTML ROUTES (Ugly .html uzantılarını gizlemek için - Çoklu Dil Destekli) ---
+const cleanRoutes = [
+  "/login", "/tr/login", "/en/login", "/de/login",
+  "/signup", "/tr/signup", "/en/signup", "/de/signup",
+  "/forgot-password", "/tr/forgot-password", "/en/forgot-password", "/de/forgot-password",
+  "/dashboard", "/tr/dashboard", "/en/dashboard", "/de/dashboard",
+  "/create-organization", "/tr/create-organization", "/en/create-organization", "/de/create-organization",
+  "/hakkimizda", "/tr/hakkimizda", "/en/hakkimizda", "/de/hakkimizda",
+  "/iletisim", "/tr/iletisim", "/en/iletisim", "/de/iletisim"
+];
+
+app.get(cleanRoutes, (req, res) => {
+  const cleanPath = req.path.replace(/\/(tr|en|de)/, "");
+  let fileName = "index.html";
+  if (cleanPath.startsWith("/login")) fileName = "login.html";
+  else if (cleanPath.startsWith("/signup")) fileName = "signup.html";
+  else if (cleanPath.startsWith("/forgot-password")) fileName = "forgot-password.html";
+  else if (cleanPath.startsWith("/dashboard")) fileName = "dashboard.html";
+  else if (cleanPath.startsWith("/create-organization")) fileName = "create-organization.html";
+  else if (cleanPath.startsWith("/hakkimizda")) fileName = "hakkimizda.html";
+  else if (cleanPath.startsWith("/iletisim")) fileName = "iletisim.html";
+  
+  res.sendFile(path.join(__dirname, "..", "frontend", fileName));
 });
 
-app.get("/signup", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "frontend", "signup.html"));
-});
-
-app.get("/forgot-password", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "frontend", "forgot-password.html"));
-});
-
-app.get("/dashboard", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "frontend", "dashboard.html"));
-});
-
-app.get("/create-organization", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "frontend", "create-organization.html"));
-});
-
-app.get("/hakkimizda", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "frontend", "hakkimizda.html"));
-});
-
-app.get("/iletisim", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "frontend", "iletisim.html"));
-});
-
-// --- PRETTY URL ROUTE FOR SPECIFIC ORGANIZATIONS ---
-// Örn: gozbebegim.com/ayse-demir/zeynep-dogum-2025
-app.get("/:parentSlug/:orgSlug", (req, res, next) => {
-  // Eğer parametreler assets veya api ise atla
-  if (req.params.parentSlug === "api" || req.params.parentSlug === "assets") {
+// --- PRETTY URL ROUTE FOR SPECIFIC ORGANIZATIONS (Çoklu Dil Yönlendirmeli) ---
+// Örn: gozbebegim.com/de/ayse-demir/zeynep-dogum-2025
+app.get("/:lang/:parentSlug/:orgSlug", (req, res, next) => {
+  const { lang, parentSlug } = req.params;
+  if (lang !== "tr" && lang !== "en" && lang !== "de") {
+    return next();
+  }
+  if (parentSlug === "api" || parentSlug === "assets") {
     return next();
   }
   res.sendFile(path.join(__dirname, "..", "frontend", "profil.html"));
 });
 
-// Ana Sayfa (Landing / Coming soon)
-app.get("/", (req, res) => {
+// Örn: gozbebegim.com/ayse-demir/zeynep-dogum-2025
+app.get("/:parentSlug/:orgSlug", (req, res, next) => {
+  if (req.params.parentSlug === "api" || req.params.parentSlug === "assets" || req.params.parentSlug === "tr" || req.params.parentSlug === "en" || req.params.parentSlug === "de") {
+    return next();
+  }
+  res.sendFile(path.join(__dirname, "..", "frontend", "profil.html"));
+});
+
+// Ana Sayfa (Landing / Coming soon - Çoklu Dil Destekli)
+app.get(["/", "/tr", "/en", "/de"], (req, res) => {
   res.sendFile(path.join(__dirname, "..", "frontend", "index.html"));
 });
 

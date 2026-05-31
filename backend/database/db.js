@@ -97,6 +97,13 @@ const pool = mysql.createPool({
   } catch (err) {
     // Hata yoksayılır
   }
+
+  try {
+    await pool.query("ALTER TABLE `organizations` ADD COLUMN `lang` VARCHAR(5) DEFAULT 'tr'");
+    console.log("Database updated: added 'lang' column to 'organizations' table.");
+  } catch (err) {
+    // Sütun zaten varsa hata yoksayılır
+  }
 })();
 
 module.exports = pool;

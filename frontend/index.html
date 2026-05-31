@@ -757,6 +757,96 @@
       html { scroll-behavior: auto; }
       .hero-icon, .progress-bar span { animation: none; }
     }
+
+    /* ── LANGUAGE SELECTOR ── */
+    .lang-selector {
+      position: relative;
+      display: inline-block;
+      font-family: 'Nunito', sans-serif;
+      z-index: 101;
+    }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(244, 192, 209, 0.5);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(153, 53, 86, 0.03);
+    }
+    .lang-btn:hover {
+      background: #FBEAF0;
+      border-color: #F4C0D1;
+      color: #993556;
+    }
+    .lang-flag {
+      font-size: 14px;
+    }
+    .lang-btn svg {
+      color: inherit;
+      transition: transform 0.2s ease;
+    }
+    .lang-selector.open .lang-btn svg {
+      transform: rotate(180deg);
+    }
+    .lang-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #F4C0D1;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 10px 30px rgba(153, 53, 86, 0.1);
+      min-width: 120px;
+      animation: dropdownIn 0.2s ease;
+    }
+    .lang-dropdown.open {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    @keyframes dropdownIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .lang-option {
+      background: none;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #4a4a4a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .lang-option:hover {
+      background: #FBEAF0;
+      color: #993556;
+      font-weight: 600;
+    }
+    .lang-option.active {
+      background: #D4537E;
+      color: #ffffff;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -764,10 +854,29 @@
   <div class="bg-c bg-c2" aria-hidden="true"></div>
 
   <nav class="wrap">
-    <a class="brand" href="/">göz<span>bebeğim</span>.com</a>
-    <div class="nav-actions" id="navActions">
-      <a class="btn-ghost" href="/login">Giriş yap</a>
-      <a class="btn-primary" href="/signup">Kayıt ol</a>
+    <a class="brand" href="/">göz<span data-i18n="nav_brand_span">bebeğim</span>.com</a>
+    <div class="nav-actions" id="navActions" style="display: flex; align-items: center; gap: 10px;">
+      <!-- Language Selector Dropdown -->
+      <div class="lang-selector">
+        <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="lang-flag" id="currentFlag">🇹🇷</span>
+          <span class="lang-text" id="currentLangName">TR</span>
+          <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4" /></svg>
+        </button>
+        <div class="lang-dropdown" id="langDropdown">
+          <button class="lang-option active" data-lang="tr">
+            <span class="lang-flag">🇹🇷</span> Türkçe
+          </button>
+          <button class="lang-option" data-lang="en">
+            <span class="lang-flag">🇬🇧</span> English
+          </button>
+          <button class="lang-option" data-lang="de">
+            <span class="lang-flag">🇩🇪</span> Deutsch
+          </button>
+        </div>
+      </div>
+      <a class="btn-ghost" href="/login" data-i18n="nav_login">Giriş yap</a>
+      <a class="btn-primary" href="/signup" data-i18n="nav_signup">Kayıt ol</a>
     </div>
   </nav>
 
@@ -1269,6 +1378,7 @@
       });
     })();
   </script>
+  <script src="/js/i18n.js"></script>
   <script src="/js/alerts.js"></script>
 </body>
 </html>

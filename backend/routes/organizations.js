@@ -2,6 +2,243 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
 
+const templateTranslations = {
+  de: {
+    "Kıyafet": "Kleidung",
+    "Uyku": "Schlafen",
+    "Oyuncak": "Spielzeug",
+    "Banyo": "Baden",
+    "Ulaşım": "Kinderwagen & Sitze",
+    "Beslenme": "Füttern",
+    "Güvenlik": "Sicherheit",
+    "Takı & Altın": "Geldgeschenke",
+    "Diğer": "Andere",
+    "Teknoloji": "Technologie",
+    "Eğitim/Kitap": "Bücher & Lernen",
+    "Spor/Aktivite": "Aktivität & Sport",
+    "Kız bebek giysi seti (Pembe/Ekru)": "Mädchen-Bekleidungsset (Rosa/Ecru)",
+    "Pembe organik bebek battaniyesi": "Rosa Bio-Babydecke",
+    "Kız bebek saç bandı ve patiği seti": "Mädchen-Haarband und Babyschuhe Set",
+    "Peluş tavşan uyku arkadaşı": "Plüschhase Kuscheltier",
+    "Kız bebek şampuan & bakım seti": "Baby-Shampoo & Pflegeset (Mädchen)",
+    "Bebek arabası (Travel sistem)": "Kinderwagen (Kombi-Reisesystem)",
+    "Mama sandalyesi": "Hochstuhl",
+    "Bebek telsizi & monitörü": "Babyphone & Kamera-Monitor",
+    "Altın takısı (Çeyrek Altın)": "Geldgeschenk (SEPA IBAN)",
+    "Erkek bebek giysi seti (Mavi/Ekru)": "Jungen-Bekleidungsset (Blau/Ecru)",
+    "Mavi organik bebek battaniyesi": "Blaue Bio-Babydecke",
+    "Erkek bebek papyonlu tulum ve patiği seti": "Jungen-Strampler mit Fliege und Babyschuhe Set",
+    "Peluş ayı uyku arkadaşı": "Plüschbär Kuscheltier",
+    "Erkek bebek şampuan & bakım seti": "Baby-Shampoo & Pflegeset (Jungen)",
+    "Unisex pamuklu bebek giysi seti": "Unisex Baumwoll-Babybekleidungsset",
+    "Unisex soft organik bebek battaniyesi": "Weiche Unisex Bio-Babydecke",
+    "Eğitici oyun halısı (Baby play gym)": "Lernspielmatte (Baby Play Gym)",
+    "Bebek bakım sırt çantası": "Wickelrucksack",
+    "Sünnet kıyafeti ve şapkası seti": "Beschnittene festliche Kleidung & Hut Set",
+    "Uzaktan kumandalı drifter araba": "Ferngesteuertes Drifter-Auto",
+    "Lego Duplo büyük set": "Großes Lego Duplo Set",
+    "Çocuk Akıllı Saat (Mavi)": "Kinder-Smartwatch (Blau)",
+    "Nakit takı havuzu (EFT)": "Geldgeschenk Topf (SEPA)",
+    "Sünnet kıyafeti ve pelerini seti": "Beschnittene festliche Kleidung & Umhang Set",
+    "Bisiklet (20 Jant - Dağ Tipi)": "Kinderfahrrad (20 Zoll - Mountainbike)",
+    "Lego Ninjago büyük set": "Großes Lego Ninjago Set",
+    "PlayStation 5 Katkı Havuzu": "PlayStation 5 Gemeinschaftskasse",
+    "Sevimli mezuniyet elbisesi (Kız)": "Süßes Abschlusskleid (Mädchen)",
+    "Instax Mini anlık kamera (Pembe)": "Instax Mini Sofortbildkamera (Rosa)",
+    "Çocuk Akıllı Saat (Pembe)": "Kinder-Smartwatch (Rosa)",
+    "Eğitici kutu oyunları (Monopoly/Tabu)": "Lernbrettspiele (Monopoly/Tabu)",
+    "Genç kitap serisi (10 Kitap)": "Jugendbuchreihe (10 Bücher)",
+    "Şık mezuniyet takımı (Erkek)": "Schicker Abschlussanzug (Jungen)",
+    "Mikroskop seti (Eğitici/Işıklı)": "Mikroskop-Set (Lernspielzeug)",
+    "Lego Creator 3'ü 1 arada set": "Lego Creator 3-in-1 Set",
+    "Macera kitapları serisi (10 Kitap)": "Abenteuerbuchreihe (10 Bücher)",
+    "Kablosuz bluetooth kulak üstü kulaklık": "Kabellose Over-Ear-Kopfhörer",
+    "Akıllı bileklik / spor takip saati": "Fitness-Tracker / Sport-Smartwatch",
+    "Ergonomik okul sırt çantası": "Ergonomischer Schulrucksack",
+    "Dünya Klasikleri serisi (15 Kitap)": "Weltklassiker-Buchreihe (15 Bücher)",
+    "Teleskop başlangıç seti": "Teleskop-Einsteiger-Set",
+    "Kablosuz gürültü engelleyici kulaklık": "Kabellose Kopfhörer mit aktiver Geräuschunterdrückung",
+    "E-kitap okuyucu (Kindle Touch)": "E-Book-Reader (Kindle Touch)",
+    "Üniversite hazırlık kitapları seti": "Vorbereitungsbücher-Set für die Uni",
+    "Taşınabilir bluetooth hoparlör": "Tragbarer Bluetooth-Lautsprecher",
+    "Şık mezuniyet deri sırt çantası": "Schicker Abschluss-Lederrucksack",
+    "İlk adım pembe ayakkabısı": "Rosa Lauflernschuhe",
+    "Konuşan peluş pembe tavşan": "Sprechender Plüschhase (Rosa)",
+    "Bebek aktivite masası (Pembe)": "Baby-Aktivitätstisch (Rosa)",
+    "Kız bebek pamuklu doğum günü elbisesi": "Baumwoll-Geburtstagskleid für Baby-Mädchen",
+    "İlk adım mavi ayakkabısı": "Blaue Lauflernschuhe",
+    "Konuşan eğitici köpekçik": "Sprechender Lernhund",
+    "Bebek aktivite masası (Mavi)": "Baby-Aktivitätstisch (Blau)",
+    "Erkek bebek papyonlu doğum günü tulumu": "Geburtstagsstrampler mit Fliege für Baby-Jungs",
+    "İlk adım unisex bebek patiği": "Unisex Lauflern-Babyschuhe",
+    "Eğitici aktivite masası": "Lern-Aktivitätstisch",
+    "Montessori ahşap oyuncak seti": "Montessori Holzspielzeug-Set",
+    "Sallanan ahşap at": "Schaukelpferd aus Holz",
+    "İlk yaşım anı albümü": "Mein erstes Jahr - Erinnerungsalbum",
+    "Barbie rüya evi seti": "Barbie Traumhaus Set",
+    "Lego Duplo aile evi pembe set": "Lego Duplo Familienhaus (Rosa)",
+    "3 Tekerlekli pembe scooter": "3-Rad-Roller (Rosa)",
+    "Resimli kız çocuk masal kitapları": "Bebilderte Märchenbücher für Mädchen",
+    "Disney prenses kostümü (Elsa/Pamuk Prenses)": "Disney Prinzessin Kostüm (Elsa/Schneewittchen)",
+    "Hot Wheels çılgın viraj pist seti": "Hot Wheels Trackset",
+    "Lego Duplo şantiye araçları seti": "Lego Duplo Baustellenfahrzeuge Set",
+    "3 Tekerlekli mavi scooter": "3-Rad-Roller (Blau)",
+    "Oyuncak ahşap tamir tezgahı seti": "Werkbank-Spielset aus Holz",
+    "Süper kahraman kostümü (Örümcek Adam/Batman)": "Superhelden-Kostüm (Spider-Man/Batman)",
+    "Lego Duplo büyük yaratıcı kutu": "Lego Duplo Große Steinebox",
+    "Oyun çadırı (Kızılderili temalı unisex)": "Spielzelt (Tipi-Design)",
+    "Akülü araba (Unisex)": "Elektro-Kinderauto (Unisex)",
+    "Çocuk oyun kili & oyun hamuru dev seti": "Knete-Riesenset",
+    "Eğitici sesli çocuk hikaye kitapları": "Lernhörbücher für Kinder",
+    "Pembe 20 Jant sepetli bisiklet": "Rosa 20-Zoll-Fahrrad mit Korb",
+    "Lego Friends büyük otel seti": "Großes Lego Friends Hotel Set",
+    "Akıllı çocuk saati (Pembe)": "Kinder-Smartwatch (Rosa)",
+    "Kız çocuk boncuklu takı tasarım seti": "Schmuckset zum Basteln für Mädchen",
+    "Barbie meslekler bebekleri seti": "Barbie Karrierepuppen Set",
+    "Mavi 20 Jant dağ bisikleti": "Blaues 20-Zoll-Mountainbike",
+    "Lego City polis merkezi seti": "Lego City Polizeistation Set",
+    "Akıllı çocuk saati (Mavi)": "Kinder-Smartwatch (Blau)",
+    "Nerf Elite dart tabancası": "Nerf Elite Spielzeugblaster",
+    "Uzaktan kumandalı arazi cipi (RC Jeep)": "Ferngesteuertes Geländefahrzeug (RC Jeep)",
+    "Bisiklet (20 Jant unisex)": "Kinderfahrrad (20 Zoll unisex)",
+    "Akıllı çocuk saati (Siyah/Nötr)": "Kinder-Smartwatch (Schwarz/Neutral)",
+    "Eğitici kutu oyunları seti (Monopoly/Scrabble)": "Brettspiele-Set (Monopoly/Scrabble)",
+    "Çocuk teleskobu başlangıç seti": "Kinder-Teleskop Einsteiger-Set",
+    "Instax Mini anlık fotoğraf makinesi": "Instax Mini Sofortbildkamera",
+    "Bluetooth kulaküstü kulaklık (Pembe/Gold)": "Bluetooth Over-Ear-Kopfhörer (Rosa/Gold)",
+    "Dijital çizim tableti ve kalemi": "Digitales Zeichentablett mit Stift",
+    "Genç kız sürükleyici roman seti (10 Kitap)": "Jugendromane-Set für Mädchen (10 Bücher)",
+    "Kişisel bakım ve makyaj çantası seti": "Körperpflege- und Kosmetiktaschenset",
+    "Profesyonel oyuncu kulaklığı & mouse seti": "Professionelles Gaming-Headset & Maus Set",
+    "Bluetooth kulaküstü kulaklık (Siyah/Mat)": "Bluetooth Over-Ear-Kopfhörer (Mattschwarz)",
+    "Lego Technic spor araba seti": "Lego Technic Sportwagen Set",
+    "Tuttuğu takımın lisanslı orijinal forması": "Lizenziertes Trikot des Lieblingsvereins",
+    "Akıllı bileklik / spor takip saati": "Fitness-Tracker / Sportuhr",
+    "Kablosuz bluetooth kulaküstü kulaklık": "Kabellose Bluetooth-Kopfhörer",
+    "Dünya Klasikleri kitap seti (20 Kitap)": "Weltklassiker-Bücherregal (20 Bücher)",
+    "Taşınabilir kablosuz bluetooth hoparlör": "Tragbarer kabelloser Bluetooth-Lautsprecher",
+    "Ergonomik genç sırt çantası": "Ergonomischer Jugendrucksack",
+    "Akıllı saat / spor izleme bilekliği": "Smartwatch / Fitness-Armband"
+  },
+  en: {
+    "Kıyafet": "Clothing",
+    "Uyku": "Sleeping",
+    "Oyuncak": "Toys",
+    "Banyo": "Bath",
+    "Ulaşım": "Strollers & Car Seats",
+    "Beslenme": "Feeding",
+    "Güvenlik": "Safety",
+    "Takı & Altın": "Cash Gift",
+    "Diğer": "Other",
+    "Teknoloji": "Technology",
+    "Eğitim/Kitap": "Books & Education",
+    "Spor/Aktivite": "Activity & Sports",
+    "Kız bebek giysi seti (Pembe/Ekru)": "Baby girl clothing set (Pink/Cream)",
+    "Pembe organik bebek battaniyesi": "Pink organic baby blanket",
+    "Kız bebek saç bandı ve patiği seti": "Baby girl headband & booties set",
+    "Peluş tavşan uyku arkadaşı": "Plush bunny sleep companion",
+    "Kız bebek şampuan & bakım seti": "Baby shampoo & care set (Girl)",
+    "Bebek arabası (Travel sistem)": "Baby stroller (Travel system)",
+    "Mama sandalyesi": "High chair",
+    "Bebek telsizi & monitörü": "Baby monitor & camera",
+    "Altın takısı (Çeyrek Altın)": "Cash Gift Contribution",
+    "Erkek bebek giysi seti (Mavi/Ekru)": "Baby boy clothing set (Blue/Cream)",
+    "Mavi organik bebek battaniyesi": "Blue organic baby blanket",
+    "Erkek bebek papyonlu tulum ve patiği seti": "Baby boy bowtie romper & booties set",
+    "Peluş ayı uyku arkadaşı": "Plush bear sleep companion",
+    "Erkek bebek şampuan & bakım seti": "Baby shampoo & care set (Boy)",
+    "Unisex pamuklu bebek giysi seti": "Unisex cotton baby clothing set",
+    "Unisex soft organik bebek battaniyesi": "Soft unisex organic baby blanket",
+    "Eğitici oyun halısı (Baby play gym)": "Educational play mat (Baby play gym)",
+    "Bebek bakım sırt çantası": "Baby diaper backpack",
+    "Sünnet kıyafeti ve şapkası seti": "Festive circumcision clothing & hat set",
+    "Uzaktan kumandalı drifter araba": "Remote control drift car",
+    "Lego Duplo büyük set": "Lego Duplo large set",
+    "Çocuk Akıllı Saat (Mavi)": "Kids Smartwatch (Blue)",
+    "Nakit takı havuzu (EFT)": "Cash Gift Contribution",
+    "Sünnet kıyafeti ve pelerini seti": "Festive circumcision clothing & cape set",
+    "Bisiklet (20 Jant - Dağ Tipi)": "Kids bike (20 inch - Mountain bike)",
+    "Lego Ninjago büyük set": "Lego Ninjago large set",
+    "PlayStation 5 Katkı Havuzu": "PlayStation 5 group fund",
+    "Sevimli mezuniyet elbisesi (Kız)": "Cute graduation dress (Girl)",
+    "Instax Mini anlık kamera (Pembe)": "Instax Mini instant camera (Pink)",
+    "Çocuk Akıllı Saat (Pembe)": "Kids Smartwatch (Pink)",
+    "Eğitici kutu oyunları (Monopoly/Tabu)": "Educational board games (Monopoly/Taboo)",
+    "Genç kitap serisi (10 Kitap)": "Young readers book set (10 books)",
+    "Şık mezuniyet takımı (Erkek)": "Stylish graduation suit (Boy)",
+    "Mikroskop seti (Eğitici/Işıklı)": "Microscope set (Educational/Lighted)",
+    "Lego Creator 3'ü 1 arada set": "Lego Creator 3-in-1 set",
+    "Macera kitapları serisi (10 Kitap)": "Adventure books series (10 books)",
+    "Kablosuz bluetooth kulak üstü kulaklık": "Wireless bluetooth over-ear headphones",
+    "Akıllı bileklik / spor takip saati": "Fitness tracker / sports smartwatch",
+    "Ergonomik okul sırt çantası": "Ergonomic school backpack",
+    "Dünya Klasikleri serisi (15 Kitap)": "World Classics set (15 books)",
+    "Teleskop başlangıç seti": "Telescope starter set",
+    "Kablosuz gürültü engelleyici kulaklık": "Wireless active noise-cancelling headphones",
+    "E-kitap okuyucu (Kindle Touch)": "E-book reader (Kindle Touch)",
+    "Üniversite hazırlık kitapları seti": "University prep book set",
+    "Taşınabilir bluetooth hoparlör": "Portable bluetooth speaker",
+    "Şık mezuniyet deri sırt çantası": "Stylish graduation leather backpack",
+    "İlk adım pembe ayakkabısı": "Pink first-step shoes",
+    "Konuşan peluş pembe tavşan": "Talking plush bunny (Pink)",
+    "Bebek aktivite masası (Pembe)": "Baby activity table (Pink)",
+    "Kız bebek pamuklu doğum günü elbisesi": "Cotton birthday dress for baby girl",
+    "İlk adım mavi ayakkabısı": "Blue first-step shoes",
+    "Konuşan eğitici köpekçik": "Talking educational puppy",
+    "Bebek aktivite masası (Mavi)": "Baby activity table (Blue)",
+    "Erkek bebek papyonlu doğum günü tulumu": "Birthday romper with bowtie for baby boy",
+    "İlk adım unisex bebek patiği": "First-step unisex booties",
+    "Eğitici aktivite masası": "Educational activity table",
+    "Montessori ahşap oyuncak seti": "Montessori wooden toy set",
+    "Sallanan ahşap at": "Wooden rocking horse",
+    "İlk yaşım anı albümü": "My first year memory album",
+    "Barbie rüya evi seti": "Barbie dreamhouse set",
+    "Lego Duplo aile evi pembe set": "Lego Duplo family house pink set",
+    "3 Tekerlekli pembe scooter": "3-Wheel scooter (Pink)",
+    "Resimli kız çocuk masal kitapları": "Illustrated story books for girls",
+    "Disney prenses kostümü (Elsa/Pamuk Prenses)": "Disney princess costume (Elsa/Snow White)",
+    "Hot Wheels çılgın viraj pist seti": "Hot Wheels loop track set",
+    "Lego Duplo şantiye araçları seti": "Lego Duplo construction vehicles set",
+    "3 Tekerlekli mavi scooter": "3-Wheel scooter (Blue)",
+    "Oyuncak ahşap tamir tezgahı seti": "Wooden toy tool bench set",
+    "Süper kahraman kostümü (Örümcek Adam/Batman)": "Superhero costume (Spider-Man/Batman)",
+    "Lego Duplo büyük yaratıcı kutu": "Lego Duplo large creative box",
+    "Oyun çadırı (Kızılderili temalı unisex)": "Play tent (Tipi unisex)",
+    "Akülü araba (Unisex)": "Kids ride-on electric car (Unisex)",
+    "Çocuk oyun kili & oyun hamuru dev seti": "Mega playdough & clay set",
+    "Eğitici sesli çocuk hikaye kitapları": "Educational audio story books for kids",
+    "Pembe 20 Jant sepetli bisiklet": "Pink 20-inch bike with basket",
+    "Lego Friends büyük otel seti": "Lego Friends grand hotel set",
+    "Akıllı çocuk saati (Pembe)": "Kids smartwatch (Pink)",
+    "Kız çocuk boncuklu takı tasarım seti": "Girls bead jewelry making set",
+    "Barbie meslekler bebekleri seti": "Barbie careers dolls set",
+    "Mavi 20 Jant dağ bisikleti": "Blue 20-inch mountain bike",
+    "Lego City polis merkezi seti": "Lego City police station set",
+    "Akıllı çocuk saati (Mavi)": "Kids smartwatch (Blue)",
+    "Nerf Elite dart tabancası": "Nerf Elite toy blaster",
+    "Uzaktan kumandalı arazi cipi (RC Jeep)": "Remote control off-road jeep (RC Jeep)",
+    "Bisiklet (20 Jant unisex)": "Kids bike (20-inch unisex)",
+    "Akıllı çocuk saati (Siyah/Nötr)": "Kids smartwatch (Black/Neutral)",
+    "Eğitici kutu oyunları seti (Monopoly/Scrabble)": "Educational board games set (Monopoly/Scrabble)",
+    "Çocuk teleskobu başlangıç seti": "Kids telescope starter set",
+    "Instax Mini anlık fotoğraf makinesi": "Instax Mini instant camera",
+    "Bluetooth kulaküstü kulaklık (Pembe/Gold)": "Bluetooth over-ear headphones (Pink/Gold)",
+    "Dijital çizim tableti ve kalemi": "Digital drawing tablet & pen",
+    "Genç kız sürükleyici roman seti (10 Kitap)": "Captivating novels set for teen girls (10 books)",
+    "Kişisel bakım ve makyaj çantası seti": "Personal care & makeup bag set",
+    "Profesyonel oyuncu kulaklığı & mouse seti": "Professional gaming headset & mouse set",
+    "Bluetooth kulaküstü kulaklık (Siyah/Mat)": "Bluetooth over-ear headphones (Matte Black)",
+    "Lego Technic spor araba seti": "Lego Technic sports car set",
+    "Tuttuğu takımın lisanslı orijinal forması": "Licensed favorite team jersey",
+    "Akıllı bileklik / spor takip saati": "Fitness tracker / sports band",
+    "Kablosuz bluetooth kulaküstü kulaklık": "Wireless bluetooth over-ear headphones",
+    "Dünya Klasikleri kitap seti (20 Kitap)": "World Classics book set (20 books)",
+    "Taşınabilir kablosuz bluetooth hoparlör": "Portable wireless bluetooth speaker",
+    "Ergonomik genç sırt çantası": "Ergonomic teen backpack",
+    "Akıllı saat / spor izleme bilekliği": "Smartwatch / fitness band"
+  }
+};
+
 // Yaş, Cinsiyet ve Kategoriye Göre Akıllı Dinamik Şablon Seçim Fonksiyonu
 function getTemplatesForEvent(type, age, ageMilestone, gender) {
   const eventAge = Number(ageMilestone || age || 0);
@@ -387,7 +624,8 @@ router.post("/", async (req, res) => {
     hospital_room,
     visit_hours,
     maps_link,
-    flower_link
+    flower_link,
+    lang               // Organizasyon tercih dili (tr, en, de)
   } = req.body;
 
   if (!parent_id || !type || !date || !city) {
@@ -446,11 +684,27 @@ router.post("/", async (req, res) => {
       title = `${childName}'in ${age_milestone}. Yaş Günü Kutlaması`;
     }
 
+    // Dili kontrol et ve varsayılan yap
+    const activeLang = (lang === "en" || lang === "de") ? lang : "tr";
+
+    // Almanca/İngilizce başlık yerelleştirmesi
+    if (activeLang === "de") {
+      if (type === "Doğum") title = `Baby-Wunschliste von ${childName}`;
+      else if (type === "Yaş Günü") title = `${age_milestone ? `${age_milestone}. ` : ""}Geburtstagsfeier von ${childName}`;
+      else if (type === "Sünnet") title = `Beschneidungsfeier von ${childName}`;
+      else if (type === "Mezuniyet") title = `Abschlussfeier von ${childName}`;
+    } else if (activeLang === "en") {
+      if (type === "Doğum") title = `${childName}'s Baby Shower & Registry`;
+      else if (type === "Yaş Günü") title = `${childName}'s ${age_milestone ? `${age_milestone}th ` : ""}Birthday Party`;
+      else if (type === "Sünnet") title = `${childName}'s Circumcision Celebration`;
+      else if (type === "Mezuniyet") title = `${childName}'s Graduation Party`;
+    }
+
     // 2. Organizasyonu ekle
     const [orgResult] = await connection.query(
-      `INSERT INTO organizations (parent_id, child_id, type, slug, parent_slug, title, date, city, hospital, notes, age_milestone, surprise_mode, hospital_name, hospital_room, visit_hours, maps_link, flower_link)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [parent_id, finalChildId, type, slug, parentSlug, title, date, city, hospital || null, notes || null, age_milestone || null, surprise_mode ? 1 : 0, hospital_name || null, hospital_room || null, visit_hours || null, maps_link || null, flower_link || null]
+      `INSERT INTO organizations (parent_id, child_id, type, slug, parent_slug, title, date, city, hospital, notes, age_milestone, surprise_mode, hospital_name, hospital_room, visit_hours, maps_link, flower_link, lang)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [parent_id, finalChildId, type, slug, parentSlug, title, date, city, hospital || null, notes || null, age_milestone || null, surprise_mode ? 1 : 0, hospital_name || null, hospital_room || null, visit_hours || null, maps_link || null, flower_link || null, activeLang]
     );
     const orgId = orgResult.insertId;
 
@@ -459,10 +713,23 @@ router.post("/", async (req, res) => {
     const templateGifts = getTemplatesForEvent(type, childAge, selectedAge, childGender);
 
     for (const gift of templateGifts) {
+      let finalName = gift.name;
+      let finalCategory = gift.category;
+
+      // Şablon çeviri eşleşmesi yap (templateTranslations objesi tanımlı varsayılır)
+      if (activeLang !== "tr" && typeof templateTranslations !== "undefined" && templateTranslations[activeLang]) {
+        if (templateTranslations[activeLang][gift.name]) {
+          finalName = templateTranslations[activeLang][gift.name];
+        }
+        if (templateTranslations[activeLang][gift.category]) {
+          finalCategory = templateTranslations[activeLang][gift.category];
+        }
+      }
+
       await connection.query(
         `INSERT INTO gifts (org_id, name, category, is_group, group_target)
          VALUES (?, ?, ?, ?, ?)`,
-        [orgId, gift.name, gift.category, gift.is_group, gift.is_group ? gift.group_target : 1]
+        [orgId, finalName, finalCategory, gift.is_group, gift.is_group ? gift.group_target : 1]
       );
     }
 

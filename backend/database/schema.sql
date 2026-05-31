@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS `organizations` (
   `visit_hours` VARCHAR(100) DEFAULT NULL,
   `maps_link` VARCHAR(500) DEFAULT NULL,
   `flower_link` VARCHAR(500) DEFAULT NULL,
+  `lang` VARCHAR(5) DEFAULT 'tr',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY `unique_slugs` (`parent_slug`, `slug`),

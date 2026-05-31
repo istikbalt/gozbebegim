@@ -12,8 +12,16 @@
   let selectedTakiType = "Ceyrek Altin";
 
   const pathParts = window.location.pathname.split("/").filter(p => p);
-  const parentSlug = pathParts[0] || "ayse-demir";
-  const orgSlug = pathParts[1] || "zeynep-dogum-2025";
+  let parentSlug = "ayse-demir";
+  let orgSlug = "zeynep-dogum-2025";
+
+  if (pathParts[0] === "de" || pathParts[0] === "en" || pathParts[0] === "tr") {
+    parentSlug = pathParts[1] || "ayse-demir";
+    orgSlug = pathParts[2] || "zeynep-dogum-2025";
+  } else {
+    parentSlug = pathParts[0] || "ayse-demir";
+    orgSlug = pathParts[1] || "zeynep-dogum-2025";
+  }
 
   window.addEventListener("DOMContentLoaded", () => {
     // Aktif oturum kontrolü ve navbar güncellemesi
@@ -28,6 +36,35 @@
       .then(res => { if (!res.ok) throw new Error(); return res.json(); })
       .then(data => { if (data.success) renderPage(data); })
       .catch(() => loadMockData());
+  });
+
+  document.addEventListener("languageChanged", (e) => {
+    const lang = e.detail.lang;
+    
+    // Eğer sayfa mock veriyle yüklenmişse veya yükleniyorsa, mock veriyi yeniden dile göre doldur
+    if (orgData && orgData.id === 1) {
+      loadMockData();
+    } else if (orgData) {
+      // Gerçek veri varsa, tarih, hastane saatleri vb. alanları tekrar dile göre biçimlendirerek güncelle
+      const d = new Date(orgData.date);
+      const formattedDate = d.toLocaleDateString(lang === "de" ? "de-DE" : lang === "en" ? "en-US" : "tr-TR", { day:"numeric", month:"long", year:"numeric" });
+      
+      const subMeta = document.getElementById("subMeta");
+      if (subMeta) {
+        subMeta.innerHTML = `📍 ${orgData.city}<span>·</span>📅 ${formattedDate}<span>·</span>${orgData.parent_first_name} ${orgData.parent_last_name}`;
+      }
+      
+      const infoDate = document.getElementById("infoDate");
+      if (infoDate) infoDate.textContent = formattedDate;
+      
+      const infoGender = document.getElementById("infoGender");
+      if (infoGender) {
+        infoGender.textContent = orgData.child_gender === "Kız" ? (lang === "tr" ? "Kız 🩷" : lang === "de" ? "Mädchen 🩷" : "Girl 🩷") : orgData.child_gender === "Erkek" ? (lang === "tr" ? "Erkek 💙" : lang === "de" ? "Junge 💙" : "Boy 💙") : "👶";
+      }
+
+      // Takı/Gold Tab başlığını ve SEPA detaylarını güncelle
+      renderPage({ success: true, organization: orgData, gifts: giftsData, messages: allMessagesData });
+    }
   });
 
   function toggleGiftAccordion(headerEl, giftId) {
@@ -1305,6 +1342,59 @@
     else if (org.type === "Doğum") { ageLabel.textContent = "Dönem"; ageVal.textContent = "Yeni Doğan 🍼"; }
     else { ageLabel.textContent = "Dönem"; ageVal.textContent = org.child_age ? `${org.child_age} Yaş 🎓` : "—"; }
 
+    const tabGold = document.getElementById("tabGold");
+    if (tabGold) {
+      if (org.iban) {
+        tabGold.style.display = "inline-flex";
+        
+        // Gelişmiş Gifting Alanı görünümünü ayarla
+        const giftingTitle = document.getElementById("giftingTitle");
+        const giftingDesc = document.getElementById("giftingDesc");
+        const takiIbanBox = document.getElementById("takiIbanBox");
+        const takiForm = document.getElementById("takiForm");
+        const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
+        
+        if (activeLang === "de") {
+          if (giftingTitle) giftingTitle.textContent = "Geldgeschenke & SEPA IBAN";
+          if (giftingDesc) giftingDesc.textContent = "Möchten Sie den Eltern ein Geldgeschenk machen? Überweisen Sie den Betrag einfach direkt per SEPA-Überweisung auf das untenstehende Konto.";
+          document.getElementById("takiIbanLabel").textContent = "EMPFÄNGER-IBAN";
+          document.getElementById("takiFormTitle").textContent = "Mitteilung über gesendetes Geschenk machen";
+          document.getElementById("takiName").setAttribute("placeholder", "Ihr Name");
+          document.getElementById("takiSubmitBtn").textContent = "Absenden";
+          document.getElementById("takiPresetGifts").innerHTML = `
+            <button class="add-btn" type="button" onclick="selectTaki('20 €')" style="font-size: 11px; padding: 6px 0;">20 €</button>
+            <button class="add-btn" type="button" onclick="selectTaki('50 €')" style="font-size: 11px; padding: 6px 0;">50 €</button>
+            <button class="add-btn" type="button" onclick="selectTaki('100 €')" style="font-size: 11px; padding: 6px 0;">100 €</button>
+            <button class="add-btn" type="button" onclick="selectTaki('Custom')" style="font-size: 11px; padding: 6px 0;">Anderer</button>
+          `;
+          document.getElementById("takiAmount").setAttribute("placeholder", "Betrag eingeben (€)");
+        } else if (activeLang === "en") {
+          if (giftingTitle) giftingTitle.textContent = "Cash Gift Corner";
+          if (giftingDesc) giftingDesc.textContent = "Would you like to send a cash gift to the parents? Simply transfer the amount directly via bank wire/transfer to the account below.";
+          document.getElementById("takiIbanLabel").textContent = "RECIPIENT ACCOUNT (IBAN)";
+          document.getElementById("takiFormTitle").textContent = "Notify Parents of Sent Gift";
+          document.getElementById("takiName").setAttribute("placeholder", "Your Full Name");
+          document.getElementById("takiSubmitBtn").textContent = "Submit Notification";
+          document.getElementById("takiPresetGifts").innerHTML = `
+            <button class="add-btn" type="button" onclick="selectTaki('20 USD')" style="font-size: 11px; padding: 6px 0;">$20</button>
+            <button class="add-btn" type="button" onclick="selectTaki('50 USD')" style="font-size: 11px; padding: 6px 0;">$50</button>
+            <button class="add-btn" type="button" onclick="selectTaki('100 USD')" style="font-size: 11px; padding: 6px 0;">$100</button>
+            <button class="add-btn" type="button" onclick="selectTaki('Custom')" style="font-size: 11px; padding: 6px 0;">Other</button>
+          `;
+          document.getElementById("takiAmount").setAttribute("placeholder", "Enter amount ($)");
+        }
+        
+        if (takiIbanBox) {
+          takiIbanBox.style.display = "flex";
+          document.getElementById("takiIbanName").textContent = org.iban_name || (activeLang === "de" || activeLang === "en" ? "Parent Account" : "Ebeveyn Alıcı Hesabı");
+          document.getElementById("takiIbanText").textContent = org.iban;
+        }
+        if (takiForm) takiForm.style.display = "flex";
+      } else {
+        tabGold.style.display = "none";
+      }
+    }
+
     renderGiftsSkeleton(data.gifts);
     renderMessagesSkeleton(data.messages);
   }
@@ -1743,19 +1833,66 @@
   }
 
   function loadMockData() {
-    organizationId = 1;
-    renderGiftsSkeleton([
-      { id:101, name:"Bebek arabası", category:"Ulaşım", is_bought:2, buyer_name:"Fatma Teyze", is_anonymous:0, comments:[{user_name:"Selin K.",comment:"Nereden aldınız?"}] },
-      { id:102, name:"Uyku tulumu x3", category:"Kıyafet", is_bought:2, buyer_name:"Selin K.", is_anonymous:0, comments:[] },
-      { id:103, name:"Pike takımı", category:"Uyku", is_bought:1, buyer_name:"Anonim", is_anonymous:1, comments:[] },
+    const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
+    
+    orgData = {
+      id: 1,
+      title: activeLang === "de" ? "Baby-Wunschliste von Emma" : activeLang === "en" ? "Emma's Baby Shower" : "Zeynep'in Hoş Geldin Partisi",
+      type: "Doğum",
+      date: new Date().toISOString(),
+      city: activeLang === "de" ? "Berlin" : activeLang === "en" ? "New York" : "İstanbul",
+      parent_first_name: activeLang === "de" || activeLang === "en" ? "Sarah" : "Ayşe",
+      parent_last_name: activeLang === "de" || activeLang === "en" ? "Thomas" : "Demir",
+      child_name: "Emma",
+      child_gender: "Kız",
+      notes: activeLang === "de" ? "Wir freuen uns riesig auf unser Baby Emma! Vielen Dank für eure Liebe und Unterstützung." : activeLang === "en" ? "We are so excited to welcome baby Emma! Thank you for your love and support." : "Zeynep bebeğimize kavuşmayı sabırsızlıkla bekliyoruz! Sevgilerimizle.",
+      status: "Active",
+      iban: activeLang === "de" ? "DE89 3704 0044 0532 0130 00" : activeLang === "en" ? "US91 CHASE 0210 0002 1300 00" : "TR12 0006 2000 0000 1234 5678 90",
+      iban_name: activeLang === "de" || activeLang === "en" ? "Sarah Thomas" : "Ayşe Demir",
+    };
+
+    organizationId = orgData.id;
+
+    const mockGifts = activeLang === "de" ? [
+      { id:101, name:"Kinderwagen (Kombi-Reisesystem)", category:"Kinderwagen & Sitze", is_bought:2, buyer_name:"Tante Emma", is_anonymous:0, comments:[] },
+      { id:102, name:"Babyschlafsack", category:"Schlafen", is_bought:2, buyer_name:"Sven K.", is_anonymous:0, comments:[] },
+      { id:103, name:"Rosa Bio-Babydecke", category:"Schlafen", is_bought:1, buyer_name:"Anonim", is_anonymous:1, comments:[] },
+      { id:104, name:"Hochstuhl", category:"Füttern", is_bought:0, is_group:1, group_target:3, group_current:2, comments:[] },
+      { id:105, name:"Schnuller-Set", category:"Füttern", is_bought:0, comments:[] },
+      { id:106, name:"Babyphone & Kamera-Monitor", category:"Sicherheit", is_bought:0, comments:[] },
+    ] : activeLang === "en" ? [
+      { id:101, name:"Baby stroller (Travel system)", category:"Strollers & Car Seats", is_bought:2, buyer_name:"Aunt Sarah", is_anonymous:0, comments:[] },
+      { id:102, name:"Baby sleeping bag", category:"Sleeping", is_bought:2, buyer_name:"Sven K.", is_anonymous:0, comments:[] },
+      { id:103, name:"Pink organic baby blanket", category:"Sleeping", is_bought:1, buyer_name:"Anonymous", is_anonymous:1, comments:[] },
+      { id:104, name:"High chair", category:"Feeding", is_bought:0, is_group:1, group_target:3, group_current:2, comments:[] },
+      { id:105, name:"Pacifier set", category:"Feeding", is_bought:0, comments:[] },
+      { id:106, name:"Baby monitor & camera", category:"Safety", is_bought:0, comments:[] },
+    ] : [
+      { id:101, name:"Bebek arabası (Travel sistem)", category:"Ulaşım", is_bought:2, buyer_name:"Fatma Teyze", is_anonymous:0, comments:[] },
+      { id:102, name:"Uyku tulumu", category:"Uyku", is_bought:2, buyer_name:"Selin K.", is_anonymous:0, comments:[] },
+      { id:103, name:"Pembe organik bebek battaniyesi", category:"Uyku", is_bought:1, buyer_name:"Anonim", is_anonymous:1, comments:[] },
       { id:104, name:"Mama sandalyesi", category:"Beslenme", is_bought:0, is_group:1, group_target:3, group_current:2, comments:[] },
       { id:105, name:"Emzik seti", category:"Beslenme", is_bought:0, comments:[] },
-      { id:106, name:"Bebek monitörü", category:"Güvenlik", is_bought:0, comments:[] },
-    ]);
-    renderMessagesSkeleton([
-      { id:1, user_name:"Fatma Teyze", message:"Zeynepciğim hoş geldin! 💕", likes:5 },
-      { id:2, user_name:"Selin K.", message:"Maşallah! Uzun ömürler 🌸", likes:3 },
-    ]);
+      { id:106, name:"Bebek telsizi & monitörü", category:"Güvenlik", is_bought:0, comments:[] },
+    ];
+
+    const mockMessages = activeLang === "de" ? [
+      { id:1, user_name:"Tante Emma", message:"Willkommen kleine Emma! Wir können es kaum erwarten, dich zu kuscheln! 💕", likes:5 },
+      { id:2, user_name:"Sven K.", message:"Herzlichen Glückwunsch an die frischgebackenen Eltern! 🌸", likes:3 },
+    ] : activeLang === "en" ? [
+      { id:1, user_name:"Aunt Sarah", message:"Welcome little Emma! We cannot wait to cuddle you! 💕", likes:5 },
+      { id:2, user_name:"Sven K.", message:"Big congratulations to the lovely new parents! 🌸", likes:3 },
+    ] : [
+      { id:1, user_name:"Fatma Teyze", message:"Zeynepciğim hoş geldin! Seni kucağımıza alacağımız günü sabırsızlıkla bekliyoruz! 💕", likes:5 },
+      { id:2, user_name:"Selin K.", message:"Maşallah! Sağlıklı, mutlu, uzun ömürleri olsun inşallah 🌸", likes:3 },
+    ];
+
+    renderPage({
+      success: true,
+      organization: orgData,
+      gifts: mockGifts,
+      messages: mockMessages
+    });
   }
 
   // ── BIND TO WINDOW FOR ACCESSIBILITY FROM INLINE HTML ONCLICK ──

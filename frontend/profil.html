@@ -31,14 +31,36 @@
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/profil.css" />
+  <script src="/js/i18n.js"></script>
   <script defer src="/js/profil.js"></script>
   <script defer src="/js/alerts.js"></script>
 </head>
 <body>
 
 <nav>
-  <a class="nav-brand" href="/">göz<span>bebeğim</span>.com</a>
-  <a class="nav-link" id="navAuthLink" href="/login">Giriş yap</a>
+  <a class="nav-brand" href="/">göz<span data-i18n="nav_brand_span">bebeğim</span>.com</a>
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <!-- Language Selector Dropdown -->
+    <div class="lang-selector">
+      <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+        <span class="lang-flag" id="currentFlag">🇹🇷</span>
+        <span class="lang-text" id="currentLangName">TR</span>
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4" /></svg>
+      </button>
+      <div class="lang-dropdown" id="langDropdown">
+        <button class="lang-option active" data-lang="tr">
+          <span class="lang-flag">🇹🇷</span> Türkçe
+        </button>
+        <button class="lang-option" data-lang="en">
+          <span class="lang-flag">🇬🇧</span> English
+        </button>
+        <button class="lang-option" data-lang="de">
+          <span class="lang-flag">🇩🇪</span> Deutsch
+        </button>
+      </div>
+    </div>
+    <a class="nav-link" id="navAuthLink" href="/login" data-i18n="nav_login">Giriş yap</a>
+  </div>
 </nav>
 
 <div class="page">
@@ -93,13 +115,9 @@
         </div>
         <div style="background: rgba(255,255,255,0.7); border: var(--border); border-radius: var(--radius-md); padding: 10px; display: flex; flex-direction: column; gap: 4px;">
           <span style="font-size: 11px; color: var(--text-sec); font-weight: 600;">Ziyaret Saatleri</span>
-          <span style="font-size: 14px; font-weight: 700; color: var(--text);" id="displayVisitHours">—</span>
-        </div>
-      </div>
-      
-      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+          <span       <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
         <a id="btnMaps" href="#" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; background: var(--pink); color: white; border-radius: 20px; font-size: 13px; font-weight: 600; text-decoration: none; text-align: center; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.05); width: 100%;">
-          📍 Haritada Aç
+          <span data-i18n="hosp_maps">📍 Haritada Aç</span>
         </a>
       </div>
     </div>
@@ -108,40 +126,66 @@
   <div class="profile-content-grid">
     <!-- Genel Mesaj Panosu Kolonu (Üstte) -->
     <div class="card">
-      <div class="sec-title"><div class="dot"></div> Genel mesajlar</div>
+      <div class="sec-title" data-i18n="sec_messages"><div class="dot"></div> Genel mesajlar</div>
       <div class="scrollable-panel">
         <div class="msg-list" id="msgList"></div>
       </div>
       <div class="input-row">
-        <input type="text" id="genInput" placeholder="Tebrik mesajınızı yazın..." />
-        <button class="send-btn" onclick="openMsgModal()">Gönder</button>
+        <input type="text" id="genInput" data-i18n="input_msg_placeholder" placeholder="Tebrik mesajınızı yazın..." />
+        <button class="send-btn" onclick="openMsgModal()" data-i18n="btn_send">Gönder</button>
       </div>
     </div>
 
     <!-- Hediye Listesi Kolonu (Altta) -->
     <div class="card">
       <div class="sec-title" style="display: flex; gap: 15px; border-bottom: var(--border); padding-bottom: 8px; margin-bottom: 12px; cursor: pointer; justify-content: flex-start; text-align: left;">
-        <span id="tabNeeds" onclick="switchGiftsTab('needs')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 4px; display: flex; align-items: center; gap: 4px;">🎁 İhtiyaç Listesi</span>
-        <span id="tabGold" onclick="switchGiftsTab('gold')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 4px; display: none; align-items: center; gap: 4px;">🪙 Altın & EFT Takı Köşesi</span>
+        <span id="tabNeeds" onclick="switchGiftsTab('needs')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 4px; display: flex; align-items: center; gap: 4px;" data-i18n="tab_needs">🎁 İhtiyaç Listesi</span>
+        <span id="tabGold" onclick="switchGiftsTab('gold')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 4px; display: none; align-items: center; gap: 4px;" data-i18n="tab_gold">🪙 Altın & EFT Takı Köşesi</span>
       </div>
       
       <div class="scrollable-panel">
         <!-- Needs List Container -->
         <div id="needsListContainer">
-          <div style="font-size:11px;color:var(--text-ter);font-weight:600;letter-spacing:.5px;margin-bottom:8px;text-transform:uppercase">Alınanlar</div>
+          <div style="font-size:11px;color:var(--text-ter);font-weight:600;letter-spacing:.5px;margin-bottom:8px;text-transform:uppercase" data-i18n="lbl_bought_section">Alınanlar</div>
           <div id="boughtGiftsList"></div>
           
-          <div style="font-size:11px;color:var(--text-ter);font-weight:600;letter-spacing:.5px;margin:1rem 0 8px;text-transform:uppercase">Henüz alınmayanlar</div>
+          <div style="font-size:11px;color:var(--text-ter);font-weight:600;letter-spacing:.5px;margin:1rem 0 8px;text-transform:uppercase" data-i18n="lbl_open_section">Henüz alınmayanlar</div>
           <div id="openGiftsList"></div>
         </div>
 
         <!-- Gifting (Takı Köşesi) Arayüzü -->
-        <div id="goldGiftingSection" style="display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2.5rem 1.5rem; text-align: center;">
-          <div style="font-size: 48px; margin-bottom: 0.5rem;">🪙</div>
-          <h3 style="font-size: 15px; font-weight: 700; color: var(--text);">Altın & EFT Takı Köşesi</h3>
-          <p style="font-size: 13.5px; color: var(--text-sec); max-width: 320px; line-height: 1.6;">
+        <div id="goldGiftingSection" style="display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; text-align: center; background: rgba(255,255,255,0.4); border-radius: var(--radius-md); border: var(--border);">
+          <div style="font-size: 40px; margin-bottom: 0.2rem;">💸</div>
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text);" id="giftingTitle" data-i18n="gold_section_title">Altın & EFT Takı Köşesi</h3>
+          <p style="font-size: 13px; color: var(--text-sec); max-width: 380px; line-height: 1.6; margin-bottom: 10px;" id="giftingDesc" data-i18n="gold_section_desc">
             Bu bölüm test yayını sonrasında, çok yakında misafirlerinize aktif edilecektir! İlginiz için teşekkür ederiz.
           </p>
+          
+          <!-- Dynamic IBAN Box -->
+          <div id="takiIbanBox" style="display: none; flex-direction: column; gap: 8px; width: 100%; max-width: 320px; background: var(--surface); border: var(--border); border-radius: var(--radius-md); padding: 12px; text-align: left; margin-bottom: 10px;">
+            <div style="font-size: 11px; color: var(--text-ter); font-weight: 700; text-transform: uppercase;" id="takiIbanLabel">Alıcı Hesabı (IBAN)</div>
+            <div style="font-size: 13.5px; font-weight: 700; color: var(--text);" id="takiIbanName">—</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card-bg); border: var(--border); border-radius: 8px; padding: 8px 12px; margin-top: 4px;">
+              <span style="font-family: monospace; font-size: 13px; font-weight: 600; color: var(--pink-dark); word-break: break-all;" id="takiIbanText">—</span>
+              <button class="act-btn" onclick="copyTakiIban()" id="takiCopyBtn" style="color: var(--pink); font-weight: 700; font-size: 12px; flex-shrink: 0;" data-i18n="act_url_copy_hint">Kopyala</button>
+            </div>
+          </div>
+
+          <!-- Gifting Form -->
+          <div id="takiForm" style="display: none; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; text-align: left; border-top: var(--border); padding-top: 14px; margin-top: 10px;">
+            <div style="font-size: 13px; font-weight: 600; color: var(--text);" id="takiFormTitle">Hediye Gönderdim Bildirimi Yap</div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;" id="takiPresetGifts">
+              <button class="add-btn" type="button" onclick="selectTaki('Çeyrek Altın')" style="font-size: 11px; padding: 6px 0;">🪙 Çeyrek</button>
+              <button class="add-btn" type="button" onclick="selectTaki('Gram Altın')" style="font-size: 11px; padding: 6px 0;">🪙 Gram</button>
+              <button class="add-btn" type="button" onclick="selectTaki('100 TL')" style="font-size: 11px; padding: 6px 0;">100 ₺</button>
+              <button class="add-btn" type="button" onclick="selectTaki('Diğer Nakit')" style="font-size: 11px; padding: 6px 0;">Diğer</button>
+            </div>
+            <div class="form-group" id="takiAmountGroup" style="display: none; margin-top: 4px;">
+              <input class="form-input" id="takiAmount" type="number" placeholder="Miktar girin (₺)" style="padding: 6px 12px; font-size: 13px;" />
+            </div>
+            <input class="form-input" id="takiName" type="text" placeholder="Adınız Soyadınız" style="padding: 6px 12px; font-size: 13px; margin-top: 4px;" />
+            <button class="modal-btn-primary" onclick="submitTaki()" style="padding: 8px; font-size: 13px; font-weight: 700;" id="takiSubmitBtn">Gönderdim Bildirimi Yap</button>
+          </div>
         </div>
       </div>
       
@@ -150,34 +194,34 @@
           <div style="display: flex; align-items: center; gap: 10px;">
             <div class="gift-icon g-open" style="font-size: 16px; background: var(--surface); border: var(--border); border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--pink);">＋</div>
             <div class="gift-info" style="text-align: left;">
-              <div class="gift-name" style="color:var(--text-ter); font-size: 13.5px; font-weight: 600;">Listede olmayan bir hediye aldınız mı?</div>
-              <div class="gift-by" style="font-size: 11px; color: var(--text-sec);">Manuel ekleyin</div>
+              <div class="gift-name" style="color:var(--text-ter); font-size: 13.5px; font-weight: 600;" data-i18n="manual_add_title">Listede olmayan bir hediye aldınız mı?</div>
+              <div class="gift-by" style="font-size: 11px; color: var(--text-sec);" data-i18n="manual_add_subtitle">Manuel ekleyin</div>
             </div>
           </div>
-          <button class="add-btn" onclick="showInlineManualForm()" style="background: var(--pink); color: #fff; border: none; border-radius: 12px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.2s;">Ekle</button>
+          <button class="add-btn" onclick="showInlineManualForm()" style="background: var(--pink); color: #fff; border: none; border-radius: 12px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.2s;" data-i18n="btn_add">Ekle</button>
         </div>
         
         <!-- Inline Input Form (Hidden by default) -->
         <div id="manualGiftForm" style="display: none; flex-direction: column; gap: 8px; width: 100%; text-align: left;">
-          <div style="font-size: 13px; font-weight: 600; color: var(--text);">Almak istediğiniz hediyeyi yazın:</div>
-          <input type="text" id="inlineGiftName" class="form-input" placeholder="Örn: Uçak oyuncağı" style="padding: 6px 12px; font-size: 13px; border-radius: var(--radius-sm); border: var(--border); width: 100%; box-sizing: border-box; background: var(--card-bg); color: var(--text);" />
+          <div style="font-size: 13px; font-weight: 600; color: var(--text);" data-i18n="lbl_manual_input_title">Almak istediğiniz hediyeyi yazın:</div>
+          <input type="text" id="inlineGiftName" class="form-input" data-i18n="input_manual_placeholder" placeholder="Örn: Uçak oyuncağı" style="padding: 6px 12px; font-size: 13px; border-radius: var(--radius-sm); border: var(--border); width: 100%; box-sizing: border-box; background: var(--card-bg); color: var(--text);" />
           
           <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
-            <span style="font-size: 12px; color: var(--text-sec);">Kategori:</span>
+            <span style="font-size: 12px; color: var(--text-sec);" data-i18n="lbl_category">Kategori:</span>
             <select id="inlineGiftCategory" style="padding: 4px 8px; font-size: 12px; border-radius: 6px; border: var(--border); background: var(--card-bg); color: var(--text);">
-              <option value="Oyuncak">Oyuncak</option>
-              <option value="Kıyafet">Kıyafet</option>
-              <option value="Banyo">Banyo</option>
-              <option value="Uyku">Uyku</option>
-              <option value="Beslenme">Beslenme</option>
-              <option value="Ulaşım">Ulaşım</option>
-              <option value="Diğer" selected>Diğer</option>
+              <option value="Oyuncak" data-i18n="cat_toy">Oyuncak</option>
+              <option value="Kıyafet" data-i18n="cat_clothes">Kıyafet</option>
+              <option value="Banyo" data-i18n="cat_bath">Banyo</option>
+              <option value="Uyku" data-i18n="cat_sleep">Uyku</option>
+              <option value="Beslenme" data-i18n="cat_feed">Beslenme</option>
+              <option value="Ulaşım" data-i18n="cat_transport">Ulaşım</option>
+              <option value="Diğer" selected data-i18n="cat_other">Diğer</option>
             </select>
           </div>
 
           <div style="display: flex; gap: 8px; margin-top: 8px;">
-            <button class="add-btn" onclick="submitInlineManual()" style="background: var(--pink); color: #fff; border: none; border-radius: 12px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">Kaydet</button>
-            <button class="add-btn" onclick="hideInlineManualForm()" style="background: none; border: var(--border); color: var(--text-sec); border-radius: 12px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer;">İptal</button>
+            <button class="add-btn" onclick="submitInlineManual()" style="background: var(--pink); color: #fff; border: none; border-radius: 12px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;" data-i18n="btn_save">Kaydet</button>
+            <button class="add-btn" onclick="hideInlineManualForm()" style="background: none; border: var(--border); color: var(--text-sec); border-radius: 12px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer;" data-i18n="btn_cancel">İptal</button>
           </div>
         </div>
       </div>
@@ -194,46 +238,46 @@
 <!-- 1. MESAJ MODAL -->
 <div class="modal-overlay" id="msgModal">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('msgModal')">✕</button>
-    <div class="modal-title">Tebrik mesajı</div>
-    <div class="modal-sub" id="msgModalSub">Aileden bilgileriniz görmeyecek, sadece adınız görünür.</div>
+    <button class="modal-close" onclick="closeModal('msgModal')" data-i18n="modal_close">✕</button>
+    <div class="modal-title" data-i18n="modal_msg_title">Tebrik mesajı</div>
+    <div class="modal-sub" id="msgModalSub" data-i18n="modal_msg_sub">Giriş yapmadınız. Mesaj panosuna yazabilmek için adınızı ve iletişim bilginizi girerek misafir hesabı oluşturabilirsiniz.</div>
     
     <!-- Giriş yapılmamışsa Ad/Soyad ve İletişim sor -->
     <div id="msgGuestFields">
       <div class="form-group">
-        <label class="form-label">Adınız Soyadınız</label>
-        <input class="form-input" id="msgName" type="text" placeholder="Örn: Ayşe Kaya" />
+        <label class="form-label" data-i18n="lbl_fullname">Adınız Soyadınız</label>
+        <input class="form-input" id="msgName" type="text" data-i18n="input_fullname_placeholder" placeholder="Örn: Ayşe Kaya" />
       </div>
       <div class="form-group">
-        <label class="form-label">E-posta veya Telefon</label>
-        <input class="form-input" id="msgContact" type="text" placeholder="ornek@mail.com veya 05XX XXX XX XX" />
+        <label class="form-label" data-i18n="lbl_contact">E-posta veya Telefon</label>
+        <input class="form-input" id="msgContact" type="text" data-i18n="input_contact_placeholder" placeholder="ornek@mail.com veya 05XX XXX XX XX" />
       </div>
     </div>
 
     <!-- Giriş yapılmışsa gösterilecek bilgi kartı -->
     <div id="msgLoggedInFields" style="display:none; background: var(--pink-light); border: 1px solid var(--pink-border); padding: 12px; border-radius: var(--radius-md); margin-bottom: 1rem; text-align: left;">
-      <div style="font-weight: 600; color: var(--pink-dark); font-size: 13px; margin-bottom: 4px;">Aktif Oturum:</div>
+      <div style="font-weight: 600; color: var(--pink-dark); font-size: 13px; margin-bottom: 4px;" data-i18n="modal_active_session">Aktif Oturum:</div>
       <div id="msgLoggedInUser" style="font-size: 13px; font-weight: 500; color: var(--text);"></div>
-      <div style="font-size: 11px; color: var(--text-sec); margin-top: 4px;">Tebrik mesajınız bu isimle yayınlanacaktır.</div>
+      <div style="font-size: 11px; color: var(--text-sec); margin-top: 4px;" data-i18n="modal_msg_sub_loggedin">Hesabınız açık. Tebrik mesajınız bu profil altında yayınlanacaktır.</div>
     </div>
 
     <div class="form-group">
-      <label class="form-label">Mesajınız</label>
-      <input class="form-input" id="msgText" type="text" placeholder="Tebrik mesajınızı yazın..." />
+      <label class="form-label" data-i18n="lbl_your_message">Mesajınız</label>
+      <input class="form-input" id="msgText" type="text" data-i18n="input_your_message_placeholder" placeholder="Tebrik mesajınızı yazın..." />
     </div>
 
     <!-- Premium Medya Yükleme (Video/Ses/Fotoğraf) -->
     <div class="form-group" style="margin-top: 1rem;">
-      <label class="form-label" style="display: flex; align-items: center; gap: 6px;">
+      <label class="form-label" style="display: flex; align-items: center; gap: 6px;" data-i18n="lbl_add_media">
         🎥 Medya Ekle (Video / Ses / Fotoğraf - Maks 15MB)
       </label>
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <label for="msgMediaFile" style="cursor: pointer; padding: 8px 16px; background: var(--pink-light); color: var(--pink-dark); border: 1.5px dashed var(--pink-border); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+          <label for="msgMediaFile" style="cursor: pointer; padding: 8px 16px; background: var(--pink-light); color: var(--pink-dark); border: 1.5px dashed var(--pink-border); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;" data-i18n="btn_select_file">
             📁 Dosya Seç veya Video Çek
           </label>
           <input type="file" id="msgMediaFile" accept="video/*,image/*,audio/*" capture="user" style="display: none;" onchange="handleMediaUpload(this)" />
-          <span id="mediaUploadStatus" style="font-size: 12px; color: var(--text-sec);">Medya seçilmedi (Maks 15 sn tebrik videosu)</span>
+          <span id="mediaUploadStatus" style="font-size: 12px; color: var(--text-sec);" data-i18n="lbl_media_status_none">Medya seçilmedi (Maks 15 sn tebrik videosu)</span>
         </div>
         
         <!-- Yükleme İlerleme Çubuğu -->
@@ -252,10 +296,10 @@
     <!-- Zaman Kapsülü (Time Capsule) Seçeneği -->
     <div class="form-group" style="flex-direction: row; align-items: center; justify-content: space-between; border: var(--border); border-radius: var(--radius-md); padding: 12px; background: var(--comments-bg); margin-top: 1rem; transition: background-color 0.4s ease, border-color 0.4s ease;">
       <div style="display: flex; flex-direction: column; gap: 2px; max-width: 80%; text-align: left;">
-        <label style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px;">
+        <label style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px;" data-i18n="lbl_time_capsule">
           ⏳ 18 Yaş Zaman Kapsülü Yap
         </label>
-        <span style="font-size: 11px; color: var(--text-sec);">
+        <span style="font-size: 11px; color: var(--text-sec);" data-i18n="lbl_time_capsule_desc">
           Bu mesaj ve video, çocuğun 18. yaş gününe kadar kilitli kalır, o gün açılır!
         </span>
       </div>
@@ -266,8 +310,8 @@
     </div>
 
     <div class="modal-actions" style="margin-top: 1.5rem;">
-      <button class="modal-btn-ghost" onclick="closeModal('msgModal')">İptal</button>
-      <button class="modal-btn-primary" onclick="submitMsg()">Gönder</button>
+      <button class="modal-btn-ghost" onclick="closeModal('msgModal')" data-i18n="btn_cancel">İptal</button>
+      <button class="modal-btn-primary" onclick="submitMsg()" data-i18n="btn_msg_submit">Gönder</button>
     </div>
   </div>
 </div>
@@ -275,40 +319,40 @@
 <!-- 2. HEDİYE AL MODAL (3 adım) -->
 <div class="modal-overlay" id="buyModal">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('buyModal')">✕</button>
+    <button class="modal-close" onclick="closeModal('buyModal')" data-i18n="modal_close">✕</button>
 
     <!-- Adım 1: Bilgi gir -->
     <div class="modal-step active" id="buyStep1">
-      <div class="modal-title">Hediye al</div>
-      <div class="modal-sub" id="buyModalSub">Lütfen bilgilerinizi girin. Platformumuzda misafir hesabı oluşturarak gelecekte kendi listelerinizi yönetebilirsiniz!</div>
+      <div class="modal-title" data-i18n="modal_buy_title">Hediye al</div>
+      <div class="modal-sub" id="buyModalSub" data-i18n="modal_buy_sub">Lütfen bilgilerinizi girin. Platformumuzda misafir hesabı oluşturarak gelecekte kendi listelerinizi yönetebilirsiniz!</div>
       <div class="modal-gift-name" id="buyGiftName"></div>
       
       <!-- Giriş yapılmamışsa Ad/Soyad ve İletişim sor -->
       <div id="buyGuestFields">
         <div class="form-group">
-          <label class="form-label">Adınız Soyadınız</label>
-          <input class="form-input" id="buyerName" type="text" placeholder="Örn: Mehmet Yıldız" />
+          <label class="form-label" data-i18n="lbl_fullname">Adınız Soyadınız</label>
+          <input class="form-input" id="buyerName" type="text" data-i18n="input_fullname_placeholder" placeholder="Örn: Mehmet Yıldız" />
         </div>
         <div class="form-group">
-          <label class="form-label">E-posta veya Telefon</label>
-          <input class="form-input" id="buyerContact" type="text" placeholder="ornek@mail.com veya 05XX XXX XX XX" />
+          <label class="form-label" data-i18n="lbl_contact">E-posta veya Telefon</label>
+          <input class="form-input" id="buyerContact" type="text" data-i18n="input_contact_placeholder" placeholder="ornek@mail.com veya 05XX XXX XX XX" />
         </div>
       </div>
 
       <!-- Giriş yapılmışsa gösterilecek bilgi kartı -->
       <div id="buyLoggedInFields" style="display:none; background: var(--pink-light); border: 1px solid var(--pink-border); padding: 12px; border-radius: var(--radius-md); margin-bottom: 1rem; text-align: left;">
-        <div style="font-weight: 600; color: var(--pink-dark); font-size: 14px; margin-bottom: 4px;">Aktif Oturum:</div>
+        <div style="font-weight: 600; color: var(--pink-dark); font-size: 14px; margin-bottom: 4px;" data-i18n="modal_active_session">Aktif Oturum:</div>
         <div id="buyLoggedInUser" style="font-size: 14px; font-weight: 500; color: var(--text);"></div>
-        <div style="font-size: 12px; color: var(--text-sec); margin-top: 4px;">Hesabınızla 1-tıkla hızlıca rezerve edin.</div>
+        <div style="font-size: 12px; color: var(--text-sec); margin-top: 4px;" data-i18n="modal_buy_sub_loggedin">Hesabınızla 1-tıkla hızlıca rezerve edin.</div>
       </div>
 
       <label class="form-check" style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--pink-dark); cursor: pointer; margin: 10px 0;">
         <input type="checkbox" id="buyerAnon" style="width: 16px; height: 16px; margin: 0;" />
-        Sürpriz Hediye 🎁 (İsmimi ebeveynden gizle)
+        <span data-i18n="lbl_surprise_gift">Sürpriz Hediye 🎁 (İsmimi ebeveynden gizle)</span>
       </label>
       <div class="modal-actions">
-        <button class="modal-btn-ghost" onclick="closeModal('buyModal')">İptal</button>
-        <button class="modal-btn-primary" onclick="submitBuy()">Onaylıyorum</button>
+        <button class="modal-btn-ghost" onclick="closeModal('buyModal')" data-i18n="btn_cancel">İptal</button>
+        <button class="modal-btn-primary" onclick="submitBuy()" data-i18n="btn_confirm">Onaylıyorum</button>
       </div>
     </div>
 
@@ -316,12 +360,12 @@
     <div class="modal-step" id="buyStep2">
       <div class="step-success">
         <div class="success-icon">🎁</div>
-        <h3>Harika!</h3>
-        <p>Hediye listede rezerve edildi.<br />Aldığınızda bizi haberdar etmeyi unutmayın!</p>
-        <div class="reminder-bubble">⏰ Satın aldıktan sonra lütfen "Aldım" butonuna basın.</div>
+        <h3 data-i18n="modal_success_title">Harika!</h3>
+        <p data-i18n="modal_success_desc">Hediye listede rezerve edildi.<br />Aldığınızda bizi haberdar etmeyi unutmayın!</p>
+        <div class="reminder-bubble" data-i18n="gift_reminder_bubble">⏰ Satın aldıktan sonra lütfen "Aldım" butonuna basın.</div>
       </div>
       <div class="modal-actions" style="margin-top:1.25rem">
-        <button class="modal-btn-ghost" onclick="closeModal('buyModal')">Tamam</button>
+        <button class="modal-btn-ghost" onclick="closeModal('buyModal')" data-i18n="modal_success_btn">Tamam</button>
       </div>
     </div>
   </div>
@@ -330,33 +374,33 @@
 <!-- 3. ALDIM MODAL (fotoğraf/link) -->
 <div class="modal-overlay" id="boughtModal">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('boughtModal')">✕</button>
-    <div class="modal-title">Aldım! 🎉</div>
-    <div class="modal-sub">Lütfen adınızı doğrulayın, isterseniz hediye fotoğrafını/linkini paylaşın.</div>
+    <button class="modal-close" onclick="closeModal('boughtModal')" data-i18n="modal_close">✕</button>
+    <div class="modal-title" data-i18n="modal_bought_title">Aldım! 🎉</div>
+    <div class="modal-sub" data-i18n="modal_bought_sub">Lütfen adınızı doğrulayın, isterseniz hediye fotoğrafını/linkini paylaşın.</div>
     <div class="modal-gift-name" id="boughtGiftName"></div>
     <div class="form-group">
-      <label class="form-label">Satın Alan Kişi (Adınız Soyadınız)</label>
-      <input class="form-input" id="boughtBuyerName" type="text" placeholder="Örn: Ahmet Kaya" required />
+      <label class="form-label" data-i18n="lbl_buyer_verify">Satın Alan Kişi (Adınız Soyadınız)</label>
+      <input class="form-input" id="boughtBuyerName" type="text" data-i18n="input_fullname_placeholder" placeholder="Örn: Ahmet Kaya" required />
     </div>
     <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
       <div id="uploadPlaceholder">
         <div style="font-size:32px">📸</div>
-        <p>Fotoğraf yüklemek için tıklayın</p>
+        <p data-i18n="lbl_upload_photo_click">Fotoğraf yüklemek için tıklayın</p>
       </div>
       <img id="photoPreview" style="display:none; max-width:100%; max-height:180px; object-fit:contain; border-radius:8px; margin:0 auto;" />
       <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto(this)" />
     </div>
     <div class="form-group">
-      <label class="form-label">Ya da link paylaşın <span>(opsiyonel)</span></label>
+      <label class="form-label" data-i18n="lbl_or_share_link">Ya da link paylaşın (opsiyonel)</label>
       <input class="form-input" id="boughtLink" type="url" placeholder="https://trendyol.com/..." />
     </div>
     <label class="form-check" style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--pink-dark); cursor: pointer; margin-top: 10px; margin-bottom: 10px;">
       <input type="checkbox" id="boughtAnon" style="width: 16px; height: 16px; margin: 0;" />
-      Sürpriz Hediye 🎁 (İsmimi ebeveynden gizle)
+      <span data-i18n="lbl_surprise_gift">Sürpriz Hediye 🎁 (İsmimi ebeveynden gizle)</span>
     </label>
     <div class="modal-actions">
-      <button class="modal-btn-ghost" onclick="closeModal('boughtModal')">Atla</button>
-      <button class="modal-btn-primary" onclick="submitBought()">Paylaş</button>
+      <button class="modal-btn-ghost" onclick="closeModal('boughtModal')" data-i18n="btn_skip">Atla</button>
+      <button class="modal-btn-primary" onclick="submitBought()" data-i18n="btn_share">Paylaş</button>
     </div>
   </div>
 </div>
@@ -364,36 +408,36 @@
 <!-- 4. YORUM MODAL -->
 <div class="modal-overlay" id="commentModal">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('commentModal')">✕</button>
-    <div class="modal-title">Yorum yaz</div>
+    <button class="modal-close" onclick="closeModal('commentModal')" data-i18n="modal_close">✕</button>
+    <div class="modal-title" data-i18n="modal_comment_title">Yorum yaz</div>
     <div class="modal-gift-name" id="commentGiftName"></div>
     
     <!-- Giriş yapılmamışsa Ad/Soyad ve İletişim sor -->
     <div id="commentGuestFields">
       <div class="form-group">
-        <label class="form-label">Adınız Soyadınız</label>
-        <input class="form-input" id="commentName" type="text" placeholder="Örn: Fatma Teyze" />
+        <label class="form-label" data-i18n="lbl_fullname">Adınız Soyadınız</label>
+        <input class="form-input" id="commentName" type="text" data-i18n="input_fullname_placeholder" placeholder="Örn: Fatma Teyze" />
       </div>
       <div class="form-group">
-        <label class="form-label">E-posta veya Telefon</label>
-        <input class="form-input" id="commentContact" type="text" placeholder="ornek@mail.com veya 05XX XXX XX XX" />
+        <label class="form-label" data-i18n="lbl_contact">E-posta veya Telefon</label>
+        <input class="form-input" id="commentContact" type="text" data-i18n="input_contact_placeholder" placeholder="ornek@mail.com veya 05XX XXX XX XX" />
       </div>
     </div>
 
     <!-- Giriş yapılmışsa gösterilecek bilgi kartı -->
     <div id="commentLoggedInFields" style="display:none; background: var(--pink-light); border: 1px solid var(--pink-border); padding: 12px; border-radius: var(--radius-md); margin-bottom: 1rem; text-align: left;">
-      <div style="font-weight: 600; color: var(--pink-dark); font-size: 13px; margin-bottom: 4px;">Aktif Oturum:</div>
+      <div style="font-weight: 600; color: var(--pink-dark); font-size: 13px; margin-bottom: 4px;" data-i18n="modal_active_session">Aktif Oturum:</div>
       <div id="commentLoggedInUser" style="font-size: 13px; font-weight: 500; color: var(--text);"></div>
-      <div style="font-size: 11px; color: var(--text-sec); margin-top: 4px;">Yorumunuz bu isimle yayınlanacaktır.</div>
+      <div style="font-size: 11px; color: var(--text-sec); margin-top: 4px;" data-i18n="modal_comment_sub_loggedin">Yorumunuz bu isimle yayınlanacaktır.</div>
     </div>
 
     <div class="form-group">
-      <label class="form-label">Yorumunuz</label>
-      <input class="form-input" id="commentText" type="text" placeholder="Nereden aldınız? Çok güzel!" />
+      <label class="form-label" data-i18n="lbl_comment">Yorumunuz</label>
+      <input class="form-input" id="commentText" type="text" data-i18n="input_comment_placeholder" placeholder="Nereden aldınız? Çok güzel!" />
     </div>
     <div class="modal-actions">
-      <button class="modal-btn-ghost" onclick="closeModal('commentModal')">İptal</button>
-      <button class="modal-btn-primary" onclick="submitComment()">Gönder</button>
+      <button class="modal-btn-ghost" onclick="closeModal('commentModal')" data-i18n="btn_cancel">İptal</button>
+      <button class="modal-btn-primary" onclick="submitComment()" data-i18n="btn_msg_submit">Gönder</button>
     </div>
   </div>
 </div>
@@ -401,41 +445,40 @@
 <!-- 5. MANUEl HEDİYE MODAL -->
 <div class="modal-overlay" id="manualModal">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('manualModal')">✕</button>
-    <div class="modal-title">Hediye ekle</div>
-    <div class="modal-sub">Listede olmayan bir hediye aldıysanız buradan ekleyin.</div>
+    <button class="modal-close" onclick="closeModal('manualModal')" data-i18n="modal_close">✕</button>
+    <div class="modal-title" data-i18n="modal_manual_title">Hediye ekle</div>
+    <div class="modal-sub" data-i18n="modal_manual_sub">Listede olmayan bir hediye aldıysanız buradan ekleyin.</div>
     <div class="form-group">
-      <label class="form-label">Hediye adı</label>
-      <input class="form-input" id="manualGiftName" type="text" placeholder="Örn: Uçak oyuncağı" />
+      <label class="form-label" data-i18n="lbl_manual_gift_name">Hediye adı</label>
+      <input class="form-input" id="manualGiftName" type="text" data-i18n="input_manual_placeholder" placeholder="Örn: Uçak oyuncağı" />
     </div>
     <div class="form-group">
-      <label class="form-label">Kategori</label>
+      <label class="form-label" data-i18n="lbl_category">Kategori</label>
       <select class="form-input" id="manualCategory">
-        <option value="Oyuncak">Oyuncak</option>
-        <option value="Kıyafet">Kıyafet</option>
-        <option value="Banyo">Banyo</option>
-        <option value="Uyku">Uyku</option>
-        <option value="Beslenme">Beslenme</option>
-        <option value="Ulaşım">Ulaşım</option>
-        <option value="Para">Para</option>
-        <option value="Diğer">Diğer</option>
+        <option value="Oyuncak" data-i18n="cat_toy">Oyuncak</option>
+        <option value="Kıyafet" data-i18n="cat_clothes">Kıyafet</option>
+        <option value="Banyo" data-i18n="cat_bath">Banyo</option>
+        <option value="Uyku" data-i18n="cat_sleep">Uyku</option>
+        <option value="Beslenme" data-i18n="cat_feed">Beslenme</option>
+        <option value="Ulaşım" data-i18n="cat_transport">Ulaşım</option>
+        <option value="Diğer" data-i18n="cat_other">Diğer</option>
       </select>
     </div>
     <div class="form-group">
-      <label class="form-label">Adınız Soyadınız</label>
-      <input class="form-input" id="manualBuyerName" type="text" placeholder="Örn: Ayşe Kaya" />
+      <label class="form-label" data-i18n="lbl_manual_buyer">Adınız Soyadınız</label>
+      <input class="form-input" id="manualBuyerName" type="text" data-i18n="input_fullname_placeholder" placeholder="Örn: Ayşe Kaya" />
     </div>
     <div class="form-group">
-      <label class="form-label">Telefon <span>(opsiyonel)</span></label>
-      <input class="form-input" id="manualPhone" type="tel" placeholder="05XX XXX XX XX" />
+      <label class="form-label" data-i18n="lbl_phone_optional">Telefon (opsiyonel)</label>
+      <input class="form-input" id="manualPhone" type="tel" data-i18n="input_contact_placeholder" placeholder="05XX XXX XX XX" />
     </div>
     <label class="form-check">
       <input type="checkbox" id="manualAnon" />
-      İsmim anonim görünsün
+      <span data-i18n="lbl_anon_visible">İsmim anonim görünsün</span>
     </label>
     <div class="modal-actions">
-      <button class="modal-btn-ghost" onclick="closeModal('manualModal')">İptal</button>
-      <button class="modal-btn-primary" onclick="submitManual()">Ekle</button>
+      <button class="modal-btn-ghost" onclick="closeModal('manualModal')" data-i18n="btn_cancel">İptal</button>
+      <button class="modal-btn-primary" onclick="submitManual()" data-i18n="btn_confirm">Ekle</button>
     </div>
   </div>
 </div>
