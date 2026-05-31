@@ -23,6 +23,12 @@
     orgSlug = pathParts[1] || "zeynep-dogum-2025";
   }
 
+  // Helper to dynamically get translation value
+  const getTransVal = (key, defaultVal) => {
+    const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
+    return (window.translations && window.translations[activeLang] && window.translations[activeLang][key]) ? window.translations[activeLang][key] : defaultVal;
+  };
+
   window.addEventListener("DOMContentLoaded", () => {
     // Aktif oturum kontrolü ve navbar güncellemesi
     const currentUser = JSON.parse(localStorage.getItem("user") || "null");
@@ -117,7 +123,7 @@
 
       let linkHtml = "";
       if (gift.gift_link) {
-        linkHtml = `<a class="gift-act" href="${gift.gift_link}" target="_blank" style="color:var(--pink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:3px;">🔗 Ürünü İncele</a>`;
+        linkHtml = `<a class="gift-act" href="${gift.gift_link}" target="_blank" style="color:var(--pink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:3px;">🔗 ${getTransVal("gift_inspect_product", "Ürünü İncele")}</a>`;
       }
 
       // Threaded yorum yapısı
@@ -130,8 +136,8 @@
         let parentActions = "";
         if (currentUser && p.user_name === currentUserName) {
           parentActions = `
-            <span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${p.id}, this)">Düzenle</span>
-            <span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${p.id}, this)">Sil</span>
+            <span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${p.id}, this)">${getTransVal("act_edit", "Düzenle")}</span>
+            <span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${p.id}, this)">${getTransVal("act_delete", "Sil")}</span>
           `;
         }
 
@@ -152,7 +158,7 @@
                 <div style="display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 11.5px; color: var(--text-sec);">
                   <span onclick="reactToComment(${p.id}, 'like', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">❤️ <span id="react-like-${p.id}">${p.likes || 0}</span></span>
                   <span onclick="reactToComment(${p.id}, 'laugh', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">😂 <span id="react-laugh-${p.id}">${p.laughs || 0}</span></span>
-                  <span onclick="setReplyCommentState(${p.id}, '${p.user_name}', ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">Cevapla</span>
+                  <span onclick="setReplyCommentState(${p.id}, '${p.user_name}', ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">${getTransVal("act_reply", "Cevapla")}</span>
                 </div>
               </div>
             </div>
@@ -164,8 +170,8 @@
           let childActions = "";
           if (currentUser && r.user_name === currentUserName) {
             childActions = `
-              <span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${r.id}, this)">Düzenle</span>
-              <span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${r.id}, this)">Sil</span>
+              <span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${r.id}, this)">${getTransVal("act_edit", "Düzenle")}</span>
+              <span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${r.id}, this)">${getTransVal("act_delete", "Sil")}</span>
             `;
           }
 
@@ -177,7 +183,7 @@
                   <div style="display: flex; align-items: center; justify-content: space-between; width:100%;">
                     <div style="display: flex; align-items: center; gap: 5px;">
                       <strong style="font-size: 13px; color: var(--text);">${r.user_name}</strong>
-                      <span style="font-size: 10.5px; color: var(--text-ter); font-weight:600;">cevapladı</span>
+                      <span style="font-size: 10.5px; color: var(--text-ter); font-weight:600;">${getTransVal("txt_replied", "cevapladı")}</span>
                     </div>
                     <div class="gc-actions" style="display: flex; gap: 8px; font-size: 11px; color: var(--text-sec);">
                       ${childActions}
@@ -189,7 +195,7 @@
                   <div style="display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 11px; color: var(--text-sec);">
                     <span onclick="reactToComment(${r.id}, 'like', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">❤️ <span id="react-like-${r.id}">${r.likes || 0}</span></span>
                     <span onclick="reactToComment(${r.id}, 'laugh', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">😂 <span id="react-laugh-${r.id}">${r.laughs || 0}</span></span>
-                    <span onclick="setReplyCommentState(${p.id}, '${r.user_name}', ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">Cevapla</span>
+                    <span onclick="setReplyCommentState(${p.id}, '${r.user_name}', ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">${getTransVal("act_reply", "Cevapla")}</span>
                   </div>
                 </div>
               </div>
@@ -198,7 +204,7 @@
         });
       });
 
-      const buyerText = gift.is_anonymous ? "🔒 Anonim" : `🔓 ${gift.buyer_name} aldı`;
+      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "🔒 Anonim") : `🔓 ${gift.buyer_name} ${getTransVal("gift_status_bought_action", "aldı")}`;
       const gcListId = `gc-list-${gift.id}`;
 
       bodyHtml = `
@@ -208,28 +214,28 @@
         </div>
         <div class="gift-acc-footer-actions">
           <button class="gift-act" onclick="toggleLike(this)">♡ <span>0</span></button>
-          <button class="gift-act" onclick="toggleComments(this)">💬 Yorumlar</button>
+          <button class="gift-act" onclick="toggleComments(this)">${getTransVal("act_comments", "💬 Yorumlar")}</button>
           ${linkHtml}
         </div>
         
         <div class="gift-comments" style="margin-top: 12px; background: #fdfafb; border: var(--border); border-radius: 12px; padding: 12px;">
           <div style="font-size: 12.5px; font-weight: 700; color: var(--pink-dark); margin-bottom: 8px; text-align: left; display: flex; align-items: center; gap: 4px;">
-            💬 Yorumlar (${gift.comments ? gift.comments.length : 0})
+            💬 ${getTransVal("act_msg_comments_count", "Yorum")} (${gift.comments ? gift.comments.length : 0})
           </div>
           <div class="gc-list" id="${gcListId}" style="display: flex; flex-direction: column; gap: 4px;">
-            ${commentsHtml || '<div style="font-size: 12.5px; color: var(--text-ter); text-align: center; padding: 10px 0;">Henüz yorum yapılmamış. İlk yorumu siz yazın!</div>'}
+            ${commentsHtml || `<div style="font-size: 12.5px; color: var(--text-ter); text-align: center; padding: 10px 0;">${getTransVal("txt_no_comments", "Henüz yorum yapılmamış. İlk yorumu siz yazın!")}</div>`}
           </div>
           
           <!-- Yorum Giriş Kutusu -->
           <div class="gc-input-box-container" style="margin-top: 12px; border-top: var(--border); padding-top: 10px; text-align: left;">
             <div id="reply-indicator-${gift.id}" style="display: none; align-items: center; justify-content: space-between; background: var(--pink-light); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; font-size: 11.5px; color: var(--pink-dark); font-weight: 700;">
-              <span>@<span id="reply-target-name-${gift.id}">User</span> kullanıcısına cevap veriliyor...</span>
+              <span>@<span id="reply-target-name-${gift.id}">User</span> ${getTransVal("act_reply_indicator", "kullanıcısına cevap veriliyor...")}</span>
               <span onclick="cancelReplyCommentState(${gift.id})" style="cursor: pointer; font-size: 14px; font-weight: 700; color: var(--pink-dark);">✕</span>
             </div>
             
             <div style="display: flex; gap: 8px; align-items: center;">
-              <input type="text" id="gc-input-${gift.id}" placeholder="Yorum yaz..." style="flex: 1; padding: 8px 12px; font-size: 13px; border-radius: var(--radius-md); border: var(--border); background: white; outline: none; box-sizing: border-box; height: 38px; color: var(--text);" />
-              <button type="button" onclick="submitGiftComment(${gift.id})" style="background: var(--pink); color: white; border: none; border-radius: var(--radius-md); padding: 0 16px; font-size: 13px; font-weight: 700; height: 38px; cursor: pointer; transition: all 0.2s;">Gönder</button>
+              <input type="text" id="gc-input-${gift.id}" placeholder="${getTransVal("act_input_comment_placeholder", "Yorum yaz...")}" style="flex: 1; padding: 8px 12px; font-size: 13px; border-radius: var(--radius-md); border: var(--border); background: white; outline: none; box-sizing: border-box; height: 38px; color: var(--text);" />
+              <button type="button" onclick="submitGiftComment(${gift.id})" style="background: var(--pink); color: white; border: none; border-radius: var(--radius-md); padding: 0 16px; font-size: 13px; font-weight: 700; height: 38px; cursor: pointer; transition: all 0.2s;">${getTransVal("btn_msg_submit", "Gönder")}</button>
             </div>
           </div>
         </div>
@@ -242,15 +248,15 @@
       if (isReservedByMe) {
         reminderBubble = `
           <div class="reminder-bubble" style="margin-top:6px;font-size:11px;padding:6px 10px;background:#FFF8E1;border:1px solid #FFE082;border-radius:var(--radius-sm);color:#795548;">
-            ⏰ Lütfen satın aldıktan sonra yandaki <strong>"Aldım!"</strong> butonuna basın.
+            ⏰ ${getTransVal("txt_reminder_please_click", 'Lütfen satın aldıktan sonra yandaki "Aldım!" butonuna basın.')}
           </div>
         `;
         actionBtn = `
-          <button class="buy-btn" style="background:#4CAF50; margin-top: 10px;" onclick="openBoughtModal(${gift.id},'${gift.name}')">Aldım! 🎉</button>
+          <button class="buy-btn" style="background:#4CAF50; margin-top: 10px;" onclick="openBoughtModal(${gift.id},'${gift.name}')">${getTransVal("btn_i_bought_it", "Aldım!")} 🎉</button>
         `;
       }
 
-      const buyerText = gift.is_anonymous ? "🔒 Anonim" : `🔓 ${gift.buyer_name} rezerve etti`;
+      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "🔒 Anonim") : `🔓 ${gift.buyer_name} ${getTransVal("gift_status_reserved_action", "rezerve etti")}`;
 
       bodyHtml = `
         <div class="gift-acc-details-row">
@@ -265,17 +271,17 @@
         const pct = Math.min(100, Math.floor((gift.group_current/gift.group_target)*100));
         bodyHtml = `
           <div class="gift-acc-details-row">
-            <div class="gift-by" style="font-weight: 600; color: var(--pink);">${gift.group_target} kişiden ${gift.group_current} katıldı</div>
+            <div class="gift-by" style="font-weight: 600; color: var(--pink);">${gift.group_current} ${getTransVal("gift_group_of", "kişiden")} ${gift.group_target} ${getTransVal("gift_group_joined", "katıldı")}</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>
-          <button class="buy-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id},'${gift.name}')">Katıl</button>
+          <button class="buy-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id},'${gift.name}')">${getTransVal("btn_join", "Katıl")}</button>
         `;
       } else {
         bodyHtml = `
           <div class="gift-acc-details-row">
-            <div class="gift-by" style="color:var(--text-ter)">Henüz alınmadı</div>
+            <div class="gift-by" style="color:var(--text-ter)">${getTransVal("gift_status_open_action", "Henüz alınmadı")}</div>
           </div>
-          <button class="reserve-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id},'${gift.name}')">Bunu ben alacağım</button>
+          <button class="reserve-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id},'${gift.name}')">${getTransVal("btn_reserve_it", "Bunu ben alacağım")}</button>
         `;
       }
     }
@@ -298,8 +304,8 @@
     let actionButtons = "";
     if (currentUser && msg.user_name === currentUserName) {
       actionButtons = `
-        <button class="gift-act" style="color: var(--pink);" onclick="startEditMessage(${msg.id}, this)">✏️ Düzenle</button>
-        <button class="gift-act" style="color: #E24B4A;" onclick="deleteMessage(${msg.id}, this)">🗑️ Sil</button>
+        <button class="gift-act" style="color: var(--pink);" onclick="startEditMessage(${msg.id}, this)">✏️ ${getTransVal("act_edit", "Düzenle")}</button>
+        <button class="gift-act" style="color: #E24B4A;" onclick="deleteMessage(${msg.id}, this)">🗑️ ${getTransVal("act_delete", "Sil")}</button>
       `;
     }
 
@@ -308,8 +314,8 @@
       let replyActions = "";
       if (currentUser && r.user_name === currentUserName) {
         replyActions = `
-          · <span class="reply-act" onclick="startEditMessage(${r.id}, this)">Düzenle</span>
-          · <span class="reply-act delete" onclick="deleteMessage(${r.id}, this)">Sil</span>
+          · <span class="reply-act" onclick="startEditMessage(${r.id}, this)">${getTransVal("act_edit", "Düzenle")}</span>
+          · <span class="reply-act delete" onclick="deleteMessage(${r.id}, this)">${getTransVal("act_delete", "Sil")}</span>
         `;
       }
       const repInitials = r.user_name.substring(0,2).toUpperCase();
@@ -320,7 +326,7 @@
             <strong>${r.user_name}</strong>
             <div class="msg-text">${r.message}</div>
             <div class="reply-footer-row">
-              <span class="reply-time">şimdi</span> ${replyActions}
+              <span class="reply-time">${getTransVal("txt_just_now", "şimdi")}</span> ${replyActions}
             </div>
           </div>
         </div>
@@ -342,20 +348,21 @@
     const isLocked = msg.is_time_capsule && msg.unlock_date && (new Date(msg.unlock_date) > new Date());
     
     if (isLocked) {
+      const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
       timeCapsuleHtml = `
         <div style="background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CD 100%); border: 1.5px dashed #FFEBAA; border-radius: var(--radius-md); padding: 16px; margin: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;">
           <div style="font-size: 28px;">🔒⏳</div>
-          <div style="font-size: 13.5px; font-weight: 700; color: #856404;">Bu Mesaj Zaman Kapsülü Olarak Kilitlenmiştir!</div>
-          <div style="font-size: 12px; color: #856404; opacity: 0.8;">Çocuğumuz 18 yaşına gelene kadar bu mesaj ve yüklenen tüm medyalar gizli kalacaktır.</div>
+          <div style="font-size: 13.5px; font-weight: 700; color: #856404;">${getTransVal("txt_locked_title", "Bu Mesaj Zaman Kapsülü Olarak Kilitlenmiştir!")}</div>
+          <div style="font-size: 12px; color: #856404; opacity: 0.8;">${getTransVal("txt_locked_desc", "Çocuğumuz 18 yaşına gelene kadar bu mesaj ve yüklenen tüm medyalar gizli kalacaktır.")}</div>
           <div style="font-size: 11px; background: rgba(0,0,0,0.05); padding: 4px 10px; border-radius: 12px; font-weight: 700; margin-top: 4px; color: #856404;">
-            Açılış Tarihi: ${new Date(msg.unlock_date).toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' })}
+            ${getTransVal("txt_unlock_date", "Açılış Tarihi")}: ${new Date(msg.unlock_date).toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", { day:'numeric', month:'long', year:'numeric' })}
           </div>
         </div>
       `;
     } else if (msg.is_time_capsule) {
       timeCapsuleHtml = `
         <div style="font-size: 11px; background: #e2f0d9; color: #385723; padding: 4px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; margin-top: 8px; margin-bottom: 8px;">
-          🔓 Zaman Kapsülü Açıldı!
+          ${getTransVal("txt_unlocked_status", "🔓 Zaman Kapsülü Açıldı!")}
         </div>
       `;
     }
@@ -371,7 +378,7 @@
       
       <div class="gift-acc-footer-actions" style="margin-top: 0; padding-top: 0; border-top: none; gap: 14px;">
         <button class="gift-act" onclick="likeMessage(this,${msg.id})">❤️ <span>${msg.likes||0}</span></button>
-        <button class="gift-act" onclick="toggleCommentSection(${msg.id})">💬 <span>${msgReplies.length}</span> Yorum</button>
+        <button class="gift-act" onclick="toggleCommentSection(${msg.id})">💬 <span>${msgReplies.length}</span> ${getTransVal("act_msg_comments_count", "Yorum")}</button>
         ${actionButtons}
       </div>
       
@@ -383,8 +390,8 @@
         
         <!-- Inline Comment Input Bar -->
         <div class="inline-comment-bar" style="margin-top: 8px;">
-          <input type="text" id="comment-input-${msg.id}" placeholder="Bir yorum yaz..." onkeypress="handleCommentKeyPress(event, ${msg.id})" style="font-size: 12px;" />
-          <button onclick="submitInlineComment(${msg.id})" style="font-size: 12px; padding: 4px 10px;">Gönder</button>
+          <input type="text" id="comment-input-${msg.id}" placeholder="${getTransVal("act_msg_comments_section_title", "Bir yorum yaz...")}" onkeypress="handleCommentKeyPress(event, ${msg.id})" style="font-size: 12px;" />
+          <button onclick="submitInlineComment(${msg.id})" style="font-size: 12px; padding: 4px 10px;">${getTransVal("btn_msg_submit", "Gönder")}</button>
         </div>
       </div>
     `;
@@ -1301,15 +1308,16 @@
     const emojis = { "Doğum":"🍼", "Sünnet":"✂️", "Yaş Günü":"🎂", "Mezuniyet":"🎓" };
     document.getElementById("avatarIcon").textContent = emojis[org.type] || "👶";
 
+    const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
     const d = new Date(org.date);
-    const formattedDate = d.toLocaleDateString("tr-TR", { day:"numeric", month:"long", year:"numeric" });
+    const formattedDate = d.toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", { day:"numeric", month:"long", year:"numeric" });
 
     document.getElementById("subMeta").innerHTML = `📍 ${org.city}<span>·</span>📅 ${formattedDate}<span>·</span>${org.parent_first_name} ${org.parent_last_name}`;
-    document.getElementById("statusBadge").textContent = org.status === "Active" ? "● Aktif" : "● Arşivlendi";
+    document.getElementById("statusBadge").textContent = org.status === "Active" ? (activeLang === "de" ? "● Aktiv" : activeLang === "en" ? "● Active" : "● Aktif") : (activeLang === "de" ? "● Archiviert" : activeLang === "en" ? "● Archived" : "● Arşivlendi");
     document.getElementById("infoChildName").textContent = org.child_name;
-    document.getElementById("infoGender").textContent = org.child_gender === "Kız" ? "Kız 🩷" : org.child_gender === "Erkek" ? "Erkek 💙" : "👶";
+    document.getElementById("infoGender").textContent = org.child_gender === "Kız" ? (activeLang === "tr" ? "Kız 🩷" : activeLang === "de" ? "Mädchen 🩷" : "Girl 🩷") : org.child_gender === "Erkek" ? (activeLang === "tr" ? "Erkek 💙" : activeLang === "de" ? "Junge 💙" : "Boy 💙") : "👶";
     document.getElementById("infoDate").textContent = formattedDate;
-    document.getElementById("infoLocation").textContent = org.hospital_name || org.hospital || "Ev / Salon";
+    document.getElementById("infoLocation").textContent = org.hospital_name || org.hospital || (activeLang === "de" ? "Zuhause / Salon" : activeLang === "en" ? "Home / Venue" : "Ev / Salon");
     document.getElementById("infoParent1").textContent = `${org.parent_first_name} ${org.parent_last_name}`;
     document.getElementById("infoNote").textContent = org.notes || org.family_note || "—";
 
@@ -1337,10 +1345,22 @@
 
     const ageLabel = document.getElementById("infoAgeLabel");
     const ageVal = document.getElementById("infoAgeVal");
-    if (org.type === "Yaş Günü") { ageLabel.textContent = "Kaçıncı Yaş Günü?"; ageVal.textContent = org.age_milestone ? `${org.age_milestone}. Yaş 🎂` : "—"; }
-    else if (org.type === "Sünnet") { ageLabel.textContent = "Sünnet Yaşı"; ageVal.textContent = org.age_milestone ? `${org.age_milestone} Yaş ✂️` : "—"; }
-    else if (org.type === "Doğum") { ageLabel.textContent = "Dönem"; ageVal.textContent = "Yeni Doğan 🍼"; }
-    else { ageLabel.textContent = "Dönem"; ageVal.textContent = org.child_age ? `${org.child_age} Yaş 🎓` : "—"; }
+    if (org.type === "Yaş Günü") { 
+      ageLabel.textContent = getTransVal("info_period_birthday", "Kaçıncı Yaş Günü?"); 
+      ageVal.textContent = org.age_milestone ? `${org.age_milestone}. ${getTransVal("info_val_age", "Yaş")} 🎂` : "—"; 
+    }
+    else if (org.type === "Sünnet") { 
+      ageLabel.textContent = getTransVal("info_period_circumcision", "Sünnet Yaşı"); 
+      ageVal.textContent = org.age_milestone ? `${org.age_milestone} ${getTransVal("info_val_age", "Yaş")} ✂️` : "—"; 
+    }
+    else if (org.type === "Doğum") { 
+      ageLabel.textContent = getTransVal("info_period_birth", "Dönem"); 
+      ageVal.textContent = getTransVal("info_val_newborn", "Yeni Doğan 🍼"); 
+    }
+    else { 
+      ageLabel.textContent = getTransVal("info_period_graduation", "Dönem"); 
+      ageVal.textContent = org.child_age ? `${org.child_age} ${getTransVal("info_val_age", "Yaş")} 🎓` : "—"; 
+    }
 
     const tabGold = document.getElementById("tabGold");
     if (tabGold) {
@@ -1425,13 +1445,13 @@
               <span class="gift-acc-name">${gift.name}</span>
             </div>
             <div class="gift-acc-right">
-              <span class="gift-acc-status-badge status-done">Alındı</span>
+              <span class="gift-acc-status-badge status-done">${getTransVal("status_done", "Alındı")}</span>
               <span class="gift-acc-cat">${gift.category}</span>
               <span class="gift-acc-chevron">▼</span>
             </div>
           </div>
           <div class="gift-acc-body" id="gift-acc-body-${gift.id}" style="display: none;">
-            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">Yükleniyor...</div>
+            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">${getTransVal("header_loading", "Yükleniyor...")}</div>
           </div>
         `;
         boughtList.appendChild(card);
@@ -1444,13 +1464,13 @@
               <span class="gift-acc-name">${gift.name}</span>
             </div>
             <div class="gift-acc-right">
-              <span class="gift-acc-status-badge status-reserved">Alınacak</span>
+              <span class="gift-acc-status-badge status-reserved">${getTransVal("status_reserved", "Alınacak")}</span>
               <span class="gift-acc-cat">${gift.category}</span>
               <span class="gift-acc-chevron">▼</span>
             </div>
           </div>
           <div class="gift-acc-body" id="gift-acc-body-${gift.id}" style="display: none;">
-            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">Yükleniyor...</div>
+            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">${getTransVal("header_loading", "Yükleniyor...")}</div>
           </div>
         `;
         openList.appendChild(card);
@@ -1458,12 +1478,12 @@
         openCount++;
         let headerIcon = "○";
         let headerIconStyle = "background:var(--surface);border:var(--border);";
-        let statusBadge = `<span class="gift-acc-status-badge status-open">Alınabilir</span>`;
+        let statusBadge = `<span class="gift-acc-status-badge status-open">${getTransVal("status_open", "Alınabilir")}</span>`;
 
         if (gift.is_group) {
           headerIcon = "👥";
           headerIconStyle = "background:var(--blue-bg);color:#1E88E5;";
-          statusBadge = `<span class="gift-acc-status-badge status-group">Grup Hediyesi</span>`;
+          statusBadge = `<span class="gift-acc-status-badge status-group">${getTransVal("status_group", "Grup Hediyesi")}</span>`;
         }
 
         card.innerHTML = `
@@ -1479,7 +1499,7 @@
             </div>
           </div>
           <div class="gift-acc-body" id="gift-acc-body-${gift.id}" style="display: none;">
-            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">Yükleniyor...</div>
+            <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">${getTransVal("header_loading", "Yükleniyor...")}</div>
           </div>
         `;
         openList.appendChild(card);
@@ -1509,7 +1529,7 @@
       div.id = `msg-card-${msg.id}`;
 
       const isLocked = msg.is_time_capsule && msg.unlock_date && (new Date(msg.unlock_date) > new Date());
-      const previewText = isLocked ? "⏳ Geleceğe Kilitli Mektup" : msg.message;
+      const previewText = isLocked ? getTransVal("preview_locked_msg", "⏳ Geleceğe Kilitli Mektup") : msg.message;
       const msgReplies = replies.filter(r => r.parent_id === msg.id);
 
       div.innerHTML = `
@@ -1525,7 +1545,7 @@
           </div>
         </div>
         <div class="msg-acc-body" id="msg-acc-body-${msg.id}" style="display: none;">
-          <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">Yükleniyor...</div>
+          <div style="font-size: 13px; text-align: center; color: var(--text-sec); padding: 8px 0;">${getTransVal("header_loading", "Yükleniyor...")}</div>
         </div>
       `;
       list.appendChild(div);

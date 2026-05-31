@@ -415,6 +415,12 @@
   let activeDashboardTab = "lists";
   let myOrganizations = [];
 
+  // Helper to dynamically get translation value
+  const getTransVal = (key, defaultVal) => {
+    const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
+    return (window.translations && window.translations[activeLang] && window.translations[activeLang][key]) ? window.translations[activeLang][key] : defaultVal;
+  };
+
   // Sayfa açıldığında organizasyonları yükle
   window.addEventListener("DOMContentLoaded", () => {
     fetch(`/api/organizations/parent/${user.id}`)
@@ -444,6 +450,7 @@
 
     const emojis = { "Doğum": "🍼", "Sünnet": "✂️", "Yaş Günü": "🎂", "Mezuniyet": "🎓" };
     const classNames = { "Doğum": "theme-dogum", "Sünnet": "theme-sunnet", "Yaş Günü": "theme-yasgunu", "Mezuniyet": "theme-mezuniyet" };
+    const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
 
     orgs.forEach(org => {
       const card = document.createElement("div");
@@ -452,27 +459,45 @@
       const emoji = emojis[org.type] || "👶";
       card.className = `org-card ${themeClass}`;
 
-      const dateStr = new Date(org.date).toLocaleDateString("tr-TR", {
+      const dateStr = new Date(org.date).toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", {
         day: "numeric", month: "long", year: "numeric"
       });
 
       const fullUrl = `${window.location.origin}/${org.parent_slug}/${org.slug}`;
 
+      // Translate organization type
+      let typeTranslated = org.type;
+      if (activeLang === "de") {
+        if (org.type === "Doğum") typeTranslated = "Geburt";
+        else if (org.type === "Yaş Günü") typeTranslated = "Geburtstag";
+        else if (org.type === "Sünnet") typeTranslated = "Beschneidung";
+        else if (org.type === "Mezuniyet") typeTranslated = "Schulabschluss";
+      } else if (activeLang === "en") {
+        if (org.type === "Doğum") typeTranslated = "Birth";
+        else if (org.type === "Yaş Günü") typeTranslated = "Birthday";
+        else if (org.type === "Sünnet") typeTranslated = "Circumcision";
+        else if (org.type === "Mezuniyet") typeTranslated = "Graduation";
+      }
+
+      // Translate registry card title
+      let titleTemplate = getTransVal("dash_registry_title_template", "{name}'in {type} Listesi");
+      let titleText = titleTemplate.replace("{name}", org.child_name).replace("{type}", typeTranslated);
+
       card.innerHTML = `
         <div class="org-header">
           <div class="org-avatar">${emoji}</div>
           <div class="org-title">
-            <h3>${org.child_name}'in ${org.type} Listesi</h3>
+            <h3>${titleText}</h3>
             <p>📍 ${org.city} &nbsp;·&nbsp; 📅 ${dateStr}</p>
           </div>
-          <span class="org-badge">${org.type}</span>
+          <span class="org-badge">${typeTranslated}</span>
         </div>
         <div class="org-footer">
           <div class="url-share" onclick="copyUrl('${fullUrl}', this)">
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/></svg>
-            <span>WhatsApp Linkini Kopyala</span>
+            <span>${getTransVal("dash_copy_whatsapp", "WhatsApp Linkini Kopyala")}</span>
           </div>
-          <a href="/${org.parent_slug}/${org.slug}" class="btn-view">Sayfayı Gör</a>
+          <a href="/${org.parent_slug}/${org.slug}" class="btn-view">${getTransVal("dash_view_page", "Sayfayı Gör")}</a>
         </div>
       `;
       container.appendChild(card);
@@ -483,8 +508,8 @@
     const container = document.getElementById("orgsContainer");
     container.innerHTML = `
       <div class="empty-state">
-        <p>Henüz aktif bir hediye listesi/organizasyon oluşturmadınız.</p>
-        <a href="/create-organization" class="btn-create">[+ İlk Listeni Oluştur]</a>
+        <p>${getTransVal("dash_empty_p", "Henüz aktif bir hediye listesi/organizasyon oluşturmadınız.")}</p>
+        <a href="/create-organization" class="btn-create">${getTransVal("dash_empty_btn", "[+ İlk Listeni Oluştur]")}</a>
       </div>
     `;
   }
@@ -493,7 +518,7 @@
     navigator.clipboard.writeText(url).then(() => {
       const span = element.querySelector("span");
       const originalText = span.textContent;
-      span.textContent = "Kopyalandı! ✓";
+      span.textContent = getTransVal("dash_copied", "Kopyalandı! ✓");
       element.style.background = "var(--pink-light)";
       element.style.color = "var(--pink-dark)";
       setTimeout(() => {
@@ -1164,7 +1189,7 @@
     alert("Önerilen hazır yanıt kopyalandı! 📋✨\nKonuya gidip doğrudan yapıştırarak yanıtlayabilirsiniz.");
   }
 </script>
-  <script src="/js/alerts.js"></script>
-  <script src="/js/i18n.js"></script>
+  <script src="/js/alerts.js?v=2"></script>
+  <script src="/js/i18n.js?v=2"></script>
 </body>
 </html>
