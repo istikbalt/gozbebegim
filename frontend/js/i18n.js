@@ -1311,9 +1311,10 @@
       const termsLink = footerNav.querySelector('[data-i18n="footer_terms"]');
 
       if (selectedLang === "de") {
-        // Hide standard TR/EN specific pages in German mode
-        if (aboutLink) aboutLink.style.display = "none";
-        if (contactLink) contactLink.style.display = "none";
+        // Show About Us and Contact in German mode
+        if (aboutLink) aboutLink.style.display = "";
+        if (contactLink) contactLink.style.display = "";
+        // Hide standard TR/EN specific privacy/terms links (replaced by Datenschutz/Impressum)
         if (privacyLink) privacyLink.style.display = "none";
         if (termsLink) termsLink.style.display = "none";
 
