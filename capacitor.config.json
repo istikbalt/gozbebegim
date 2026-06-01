@@ -1,0 +1,10 @@
+{
+  "appId": "com.gozbebegim.app",
+  "appName": "Gözbebeğim",
+  "webDir": "frontend",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https",
+    "hostname": "localhost"
+  }
+}

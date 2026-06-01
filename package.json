@@ -1,5 +1,11 @@
 {
   "devDependencies": {
+    "@capacitor/cli": "^8.3.4",
     "jsdom": "^29.1.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.3.4",
+    "@capacitor/core": "^8.3.4",
+    "@capacitor/ios": "^8.3.4"
   }
 }
