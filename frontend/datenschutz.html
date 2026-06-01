@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBSFPNVFRN"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-DBSFPNVFRN');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datenschutzerklärung — gözbebeğim.com</title>
+  <meta name="description" content="Datenschutzerklärung von gözbebeğim.com gemäß DSGVO. Informationen zur Verarbeitung Ihrer personenbezogenen Daten." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink: #D4537E;
+      --pink-dark: #993556;
+      --pink-light: #FBEAF0;
+      --pink-border: #F4C0D1;
+      --bg: #fff9fb;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-sec: #5c5c5c;
+      --text-ter: #9a9a9a;
+      --border: 1px solid #ecdde4;
+      --radius: 16px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(212, 83, 126, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --transition: all 0.3s ease;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .decor-blob-1 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(214,83,126,0.05) 0%, rgba(214,83,126,0) 70%);
+      top: -150px;
+      right: -150px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .decor-blob-2 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(29,158,117,0.03) 0%, rgba(29,158,117,0) 70%);
+      bottom: 10%;
+      left: -150px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    header {
+      max-width: 800px;
+      margin: 2.5rem auto 1.5rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo-container {
+      text-decoration: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 22px;
+      color: var(--text);
+    }
+    .logo-container strong {
+      color: var(--pink);
+      font-weight: 800;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--pink);
+      font-weight: 700;
+      font-size: 14.5px;
+      border: 1px solid var(--pink-border);
+      background: #fff;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .back-btn:hover {
+      background: var(--pink-light);
+      transform: translateY(-1px);
+    }
+    main {
+      max-width: 800px;
+      margin: 0 auto 5rem auto;
+      padding: 0 1.5rem;
+    }
+    .hero-section {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .hero-section h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 0.75rem;
+    }
+    .hero-section p {
+      font-size: 15.5px;
+      color: var(--text-sec);
+    }
+    .legal-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+    }
+    .policy-update-date {
+      font-size: 13px;
+      color: var(--text-ter);
+      margin-bottom: 1.5rem;
+      border-bottom: 1px dashed var(--pink-border);
+      padding-bottom: 1rem;
+    }
+    .legal-intro {
+      font-size: 15px;
+      color: var(--text-sec);
+      margin-bottom: 2rem;
+    }
+    .policy-accordion {
+      margin-top: 1.5rem;
+      border: var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .accordion-item {
+      border-bottom: var(--border);
+    }
+    .accordion-item:last-child {
+      border-bottom: none;
+    }
+    .accordion-header {
+      width: 100%;
+      background: #fff;
+      border: none;
+      padding: 18px 24px;
+      text-align: left;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a1a1a;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+      outline: none;
+    }
+    .accordion-header:hover {
+      background: var(--pink-light);
+      color: var(--pink-dark);
+    }
+    .accordion-header::after {
+      content: '▼';
+      font-size: 11px;
+      color: var(--pink);
+      transition: transform 0.3s ease;
+    }
+    .accordion-item.active .accordion-header::after {
+      transform: rotate(180deg);
+    }
+    .accordion-content {
+      background: #fafafa;
+      padding: 0 24px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+    }
+    .accordion-item.active .accordion-content {
+      padding: 20px 24px;
+      max-height: 2000px;
+    }
+    .accordion-content p {
+      font-size: 14.5px;
+      color: var(--text-sec);
+      margin-bottom: 1rem;
+    }
+    .accordion-content p:last-child {
+      margin-bottom: 0;
+    }
+    .accordion-content ul {
+      margin-left: 1.5rem;
+      margin-bottom: 1rem;
+      font-size: 14.5px;
+      color: var(--text-sec);
+    }
+    .accordion-content li {
+      margin-bottom: 0.5rem;
+    }
+    a {
+      color: var(--pink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    footer {
+      text-align: center;
+      padding: 2.5rem 0;
+      border-top: var(--border);
+      font-size: 13.5px;
+      color: var(--text-ter);
+    }
+  </style>
+</head>
+<body>
+  <div class="decor-blob-1"></div>
+  <div class="decor-blob-2"></div>
+
+  <header>
+    <a href="/" class="logo-container">göz<strong>bebeğim</strong>.com</a>
+    <a href="/" class="back-btn">← Startseite</a>
+  </header>
+
+  <main>
+    <div class="hero-section">
+      <h1>Datenschutzerklärung</h1>
+      <p>Der Schutz Ihrer persönlichen Daten und der Erinnerungen Ihres Kindes hat für uns höchste Priorität.</p>
+    </div>
+
+    <div class="legal-card">
+      <div class="policy-update-date">Letzte Aktualisierung: 31. Mai 2026</div>
+
+      <p class="legal-intro">
+        gözbebeğim.com, betrieben von Datominds Solutions Inc. mit Sitz in Toronto, Kanada, nimmt den Schutz Ihrer personenbezogenen Daten sehr ernst. Diese Datenschutzerklärung informiert Sie darüber, welche Daten wir erheben, wie wir sie verwenden und welche Rechte Sie gemäß der Datenschutz-Grundverordnung (DSGVO) haben.
+      </p>
+
+      <div class="policy-accordion">
+
+        <div class="accordion-item active">
+          <button class="accordion-header" onclick="toggleAccordion(this)">1. Verantwortlicher</button>
+          <div class="accordion-content">
+            <p><strong>Datominds Solutions Inc.</strong><br>
+            Toronto, Ontario, Kanada<br>
+            E-Mail: <a href="mailto:info@gozbebegim.com">info@gozbebegim.com</a></p>
+            <p>Bei Fragen zum Datenschutz wenden Sie sich jederzeit an obige E-Mail-Adresse.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">2. Erhobene Daten und Zweck</button>
+          <div class="accordion-content">
+            <p>Wir erheben folgende personenbezogene Daten ausschließlich zur Bereitstellung unserer Plattformdienste:</p>
+            <ul>
+              <li><strong>Kontodaten:</strong> Vorname, Nachname, E-Mail-Adresse und Telefonnummer bei der Registrierung. Diese werden für die Kontosicherheit, Passwortzurücksetzung und Kommunikation verwendet.</li>
+              <li><strong>Veranstaltungsdaten:</strong> Titel, Datum, Ort, Name und Geschlecht des Kindes für erstellte Wunschlisten. Diese Daten dienen der Erstellung personalisierter Geschenklistenvorlagen.</li>
+              <li><strong>Mediendateien:</strong> Fotos und Videos, die auf Veranstaltungsseiten hochgeladen werden. Diese werden sicher auf Amazon S3 (AWS) gespeichert und nur auf der jeweiligen Veranstaltungsseite angezeigt.</li>
+              <li><strong>Kontaktanfragen:</strong> Name, E-Mail und Nachrichteninhalt über das Kontaktformular. Diese Daten werden zur Bearbeitung Ihrer Anfragen in unserer Datenbank gespeichert.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">3. Cookies und Google Analytics</button>
+          <div class="accordion-content">
+            <p>Unsere Plattform verwendet Cookies und ähnliche Technologien zur Verbesserung der Nutzererfahrung und zur Analyse des Nutzerverhaltens:</p>
+            <ul>
+              <li><strong>Sitzungs-Cookies:</strong> Technisch notwendige Cookies, die Ihre Anmeldesitzung aktiv halten.</li>
+              <li><strong>Google Analytics (G-DBSFPNVFRN):</strong> Wir nutzen Google Analytics zur Analyse des Website-Verkehrs. Dabei werden Daten wie IP-Adresse (anonymisiert), Seitenaufrufe und Verweildauer erfasst. Die Daten werden an Google LLC (USA) übermittelt. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse).</li>
+              <li><strong>Sprachpräferenz:</strong> Ihre gewählte Sprache (TR/EN/DE) wird im localStorage Ihres Browsers gespeichert.</li>
+            </ul>
+            <p>Sie können die Verwendung von Cookies in Ihren Browsereinstellungen jederzeit deaktivieren.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">4. Datenspeicherung und Sicherheit</button>
+          <div class="accordion-content">
+            <p>Ihre personenbezogenen Daten werden auf Servern von Amazon Web Services (AWS) in der Region us-east-1 (USA) gespeichert. Die Übertragung erfolgt im Rahmen von Standardvertragsklauseln gemäß Art. 46 DSGVO.</p>
+            <ul>
+              <li><strong>Datenbank:</strong> AWS RDS (relationale Datenbank) mit verschlüsselter Verbindung.</li>
+              <li><strong>Mediendateien:</strong> AWS S3 mit Zugriffskontrollen.</li>
+              <li><strong>Passwörter:</strong> Werden ausschließlich als Hash-Wert gespeichert, niemals im Klartext.</li>
+            </ul>
+            <p>Ihre Daten werden nicht verkauft, vermietet oder zu kommerziellen Zwecken an Dritte weitergegeben. Eine Weitergabe erfolgt nur bei gesetzlicher Verpflichtung.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">5. Affiliate-Links</button>
+          <div class="accordion-content">
+            <p>Auf unserer Plattform können Produktlinks zu Drittanbieter-Shops (z. B. Amazon) erscheinen. Diese können Affiliate-Links enthalten, über die wir beim Kauf eine Provision erhalten – ohne Mehrkosten für Sie.</p>
+            <p>Die verlinkten Shops haben eigene Datenschutzrichtlinien. Wir übernehmen keine Haftung für deren Inhalte oder Datenschutzpraktiken.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">6. Ihre Rechte gemäß DSGVO</button>
+          <div class="accordion-content">
+            <p>Als betroffene Person haben Sie folgende Rechte:</p>
+            <ul>
+              <li><strong>Auskunftsrecht (Art. 15 DSGVO):</strong> Sie können Auskunft über Ihre gespeicherten Daten verlangen.</li>
+              <li><strong>Berichtigungsrecht (Art. 16 DSGVO):</strong> Sie können unrichtige Daten berichtigen lassen.</li>
+              <li><strong>Löschungsrecht (Art. 17 DSGVO):</strong> Sie können die Löschung Ihrer Daten verlangen ("Recht auf Vergessenwerden").</li>
+              <li><strong>Einschränkung (Art. 18 DSGVO):</strong> Sie können die Verarbeitung Ihrer Daten einschränken lassen.</li>
+              <li><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Sie können der Verarbeitung widersprechen.</li>
+              <li><strong>Beschwerderecht:</strong> Sie haben das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren.</li>
+            </ul>
+            <p>Zur Ausübung Ihrer Rechte wenden Sie sich an: <a href="mailto:info@gozbebegim.com">info@gozbebegim.com</a></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 gözbebeğim.com — Alle Rechte vorbehalten. | <a href="/impressum.html">Impressum</a></p>
+  </footer>
+
+  <script>
+    function toggleAccordion(header) {
+      const item = header.parentElement;
+      const isActive = item.classList.contains('active');
+      document.querySelectorAll('.accordion-item').forEach(el => {
+        el.classList.remove('active');
+      });
+      if (!isActive) {
+        item.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>

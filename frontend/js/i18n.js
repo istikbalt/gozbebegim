@@ -1109,7 +1109,7 @@
       dash_empty_p: "Sie haben noch keine aktive Wunschliste erstellt.",
       dash_empty_btn: "[+ Erste Wunschliste erstellen]",
       status_done: "Erhalten",
-      status_reserved: "Rezerve",
+      status_reserved: "Reserviert",
       status_open: "Verfügbar",
       status_group: "Gruppengeschenk",
       preview_locked_msg: "⏳ Zeitkapsel-Brief",
@@ -1189,6 +1189,58 @@
         opt.classList.remove("active");
       }
     });
+
+    // Dynamic German Legal Links Visibility in Footer
+    const footerNav = document.querySelector(".footer-links");
+    if (footerNav) {
+      // Remove any previously injected German legal links
+      const existingDeLinks = footerNav.querySelectorAll(".de-legal-link");
+      existingDeLinks.forEach(el => el.remove());
+
+      const aboutLink = footerNav.querySelector('[data-i18n="footer_about"]');
+      const contactLink = footerNav.querySelector('[data-i18n="footer_contact"]');
+      const privacyLink = footerNav.querySelector('[data-i18n="footer_privacy"]');
+      const termsLink = footerNav.querySelector('[data-i18n="footer_terms"]');
+
+      if (selectedLang === "de") {
+        // Hide standard TR/EN specific pages in German mode
+        if (aboutLink) aboutLink.style.display = "none";
+        if (contactLink) contactLink.style.display = "none";
+        if (privacyLink) privacyLink.style.display = "none";
+        if (termsLink) termsLink.style.display = "none";
+
+        // Dynamically insert Impressum and Datenschutzerklärung links
+        const loginLink = footerNav.querySelector('[data-i18n="footer_login"]');
+        
+        const deDatenschutz = document.createElement("a");
+        deDatenschutz.href = "/datenschutz";
+        deDatenschutz.className = "de-legal-link";
+        deDatenschutz.textContent = "Datenschutzerklärung";
+        deDatenschutz.style.fontWeight = "600";
+        deDatenschutz.style.color = "var(--text-sec)";
+
+        const deImpressum = document.createElement("a");
+        deImpressum.href = "/impressum";
+        deImpressum.className = "de-legal-link";
+        deImpressum.textContent = "Impressum";
+        deImpressum.style.fontWeight = "600";
+        deImpressum.style.color = "var(--text-sec)";
+
+        if (loginLink) {
+          footerNav.insertBefore(deDatenschutz, loginLink);
+          footerNav.insertBefore(deImpressum, loginLink);
+        } else {
+          footerNav.appendChild(deDatenschutz);
+          footerNav.appendChild(deImpressum);
+        }
+      } else {
+        // Show standard legal links in Turkish/English mode
+        if (aboutLink) aboutLink.style.display = "";
+        if (contactLink) contactLink.style.display = "";
+        if (privacyLink) privacyLink.style.display = "";
+        if (termsLink) termsLink.style.display = "";
+      }
+    }
 
     // Notify other components (like profil.js) that language has changed dynamically
     const event = new CustomEvent("languageChanged", { detail: { lang: selectedLang, dict: dict } });

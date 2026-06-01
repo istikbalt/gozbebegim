@@ -1955,4 +1955,10 @@
   window.toggleLike = toggleLike;
   window.toggleComments = toggleComments;
   window.copyUrl = copyUrl;
+
+  // Sayfa yüklendikten sonra aktif dili tekrar uygula (race condition fix)
+  if (window.translatePage) {
+    const savedLang = localStorage.getItem("preferred_language") || "tr";
+    window.translatePage(savedLang);
+  }
 })();

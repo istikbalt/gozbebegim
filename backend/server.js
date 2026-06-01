@@ -43,7 +43,9 @@ const cleanRoutes = [
   "/dashboard", "/tr/dashboard", "/en/dashboard", "/de/dashboard",
   "/create-organization", "/tr/create-organization", "/en/create-organization", "/de/create-organization",
   "/hakkimizda", "/tr/hakkimizda", "/en/hakkimizda", "/de/hakkimizda",
-  "/iletisim", "/tr/iletisim", "/en/iletisim", "/de/iletisim"
+  "/iletisim", "/tr/iletisim", "/en/iletisim", "/de/iletisim",
+  "/impressum", "/tr/impressum", "/en/impressum", "/de/impressum",
+  "/datenschutz", "/tr/datenschutz", "/en/datenschutz", "/de/datenschutz"
 ];
 
 app.get(cleanRoutes, (req, res) => {
@@ -56,6 +58,8 @@ app.get(cleanRoutes, (req, res) => {
   else if (cleanPath.startsWith("/create-organization")) fileName = "create-organization.html";
   else if (cleanPath.startsWith("/hakkimizda")) fileName = "hakkimizda.html";
   else if (cleanPath.startsWith("/iletisim")) fileName = "iletisim.html";
+  else if (cleanPath.startsWith("/impressum")) fileName = "impressum.html";
+  else if (cleanPath.startsWith("/datenschutz")) fileName = "datenschutz.html";
   
   res.sendFile(path.join(__dirname, "..", "frontend", fileName));
 });
