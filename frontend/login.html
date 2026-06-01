@@ -192,7 +192,7 @@
   <script>
     // Zaten giriş yapılmışsa doğrudan yönlendir
     if (localStorage.getItem("user")) {
-      window.location.href = "/dashboard";
+      window.location.href = window.getRouteLink("/dashboard");
     }
 
     // Helper to dynamically get translation value
@@ -219,7 +219,7 @@
         if (data.success) {
           // Kullanıcıyı local storage'a kaydet
           localStorage.setItem("user", JSON.stringify(data.user));
-          window.location.href = "/dashboard";
+          window.location.href = window.getRouteLink("/dashboard");
         } else {
           errBox.textContent = data.error || getTransVal("login_err_failed", "Giriş başarısız.");
           errBox.style.display = "block";

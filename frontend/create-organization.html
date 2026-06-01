@@ -319,7 +319,7 @@
   // Auth Kontrolü
   const userData = localStorage.getItem("user");
   if (!userData) {
-    window.location.href = "/login";
+    window.location.href = window.getRouteLink("/login");
   }
   const user = JSON.parse(userData);
 
@@ -490,7 +490,7 @@
     .then(data => {
       if (data.success) {
         alert("Hayırlı olsun! Organizasyon oluşturuldu ve ihtiyaç listeniz yaşa göre hazırlandı. 🎉");
-        window.location.href = "/dashboard";
+        window.location.href = window.getRouteLink("/dashboard");
       } else {
         alert(data.error || "Bir hata oluştu.");
       }

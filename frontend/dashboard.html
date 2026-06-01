@@ -399,7 +399,7 @@
   // Auth Kontrolü
   const userData = localStorage.getItem("user");
   if (!userData) {
-    window.location.href = "/login";
+    window.location.href = window.getRouteLink("/login");
   }
   const user = JSON.parse(userData);
 
@@ -1094,7 +1094,7 @@
 
   function logout() {
     localStorage.removeItem("user");
-    window.location.href = "/";
+    window.location.href = window.getRouteLink("/");
   }
 
   function loadSocialLeads() {

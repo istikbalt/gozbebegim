@@ -42,7 +42,7 @@
     const navLink = document.getElementById("navAuthLink");
     if (currentUser && navLink) {
       navLink.textContent = "Hesabım";
-      navLink.href = "/dashboard";
+      navLink.href = window.getRouteLink("/dashboard");
     }
 
     fetch(`/api/organizations/slug/${parentSlug}/${orgSlug}`)

@@ -37,9 +37,38 @@
     return `/${parentSlug}/${orgSlug}`;
   };
 
+  // Export helper to map clean routes to .html files for native apps
+  window.getRouteLink = function(path) {
+    if (isApp) {
+      if (path === "/" || path === "") {
+        return "/index.html";
+      }
+      const cleanPath = path.startsWith("/") ? path.slice(1) : path;
+      if (['login', 'signup', 'dashboard', 'create-organization', 'hakkimizda', 'iletisim', 'forgot-password'].includes(cleanPath)) {
+        return `/${cleanPath}.html`;
+      }
+    }
+    return path;
+  };
+
   // Export base URL info globally for debugging if needed
   window.GozbebegimAppConfig = {
     isApp: isApp,
     apiBase: API_BASE_URL
   };
+
+  // Intercept all link clicks globally to translate clean routes on the fly for native mobile/desktop apps
+  document.addEventListener("click", function(e) {
+    if (isApp) {
+      const anchor = e.target.closest("a");
+      if (anchor) {
+        const href = anchor.getAttribute("href");
+        // Only intercept clean relative route paths
+        if (href && (href.startsWith("/") || href === "")) {
+          e.preventDefault();
+          window.location.href = window.getRouteLink(href);
+        }
+      }
+    }
+  }, true);
 })();

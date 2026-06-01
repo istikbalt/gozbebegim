@@ -243,7 +243,7 @@
           localStorage.setItem("user", JSON.stringify(data.user));
           alert(getTransVal("signup_alert_success", "Tebrikler! Hesabınız başarıyla oluşturuldu. 🎉\nPanonuza yönlendiriliyorsunuz..."));
           setTimeout(() => {
-            window.location.href = "/dashboard";
+            window.location.href = window.getRouteLink("/dashboard");
           }, 2200);
         } else {
           errBox.textContent = data.error || getTransVal("signup_err_generic", "Bir hata oluştu.");
