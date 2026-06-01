@@ -337,7 +337,8 @@
       background: rgba(255, 249, 251, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: var(--border);
-      height: 60px;
+      height: calc(60px + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
       display: flex; align-items: center; justify-content: space-between;
     }
     .brand {
@@ -1302,8 +1303,8 @@
 
             item.className = `search-result-item ${themeClass}`;
             
-            // Pretty URL redirection
-            item.href = `/${org.parent_slug}/${org.slug}`;
+            // Dynamic routing for web versus native applications
+            item.href = window.getProfileLink(org.parent_slug, org.slug);
 
             const parentName = `${org.parent_first_name || ''} ${org.parent_last_name || ''}`.trim();
             

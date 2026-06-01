@@ -11,17 +11,24 @@
   let allMessagesData = [];
   let selectedTakiType = "Ceyrek Altin";
 
-  const pathParts = window.location.pathname.split("/").filter(p => p);
-  let parentSlug = "ayse-demir";
-  let orgSlug = "zeynep-dogum-2025";
+  const urlParams = new URLSearchParams(window.location.search);
+  let parentSlug = urlParams.get("parent");
+  let orgSlug = urlParams.get("org");
 
-  if (pathParts[0] === "de" || pathParts[0] === "en" || pathParts[0] === "tr") {
-    parentSlug = pathParts[1] || "ayse-demir";
-    orgSlug = pathParts[2] || "zeynep-dogum-2025";
-  } else {
-    parentSlug = pathParts[0] || "ayse-demir";
-    orgSlug = pathParts[1] || "zeynep-dogum-2025";
+  if (!parentSlug || !orgSlug) {
+    const pathParts = window.location.pathname.split("/").filter(p => p);
+    if (pathParts[0] === "de" || pathParts[0] === "en" || pathParts[0] === "tr") {
+      parentSlug = pathParts[1] || "ayse-demir";
+      orgSlug = pathParts[2] || "zeynep-dogum-2025";
+    } else {
+      parentSlug = pathParts[0] || "ayse-demir";
+      orgSlug = pathParts[1] || "zeynep-dogum-2025";
+    }
   }
+
+  // Fallback defaults
+  parentSlug = parentSlug || "ayse-demir";
+  orgSlug = orgSlug || "zeynep-dogum-2025";
 
   // Helper to dynamically get translation value
   const getTransVal = (key, defaultVal) => {

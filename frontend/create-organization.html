@@ -41,7 +41,8 @@
       backdrop-filter: blur(12px);
       border-bottom: var(--border);
       padding: 0 1.5rem;
-      height: 52px;
+      height: calc(52px + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
       display: flex; align-items: center; justify-content: space-between;
       transition: background-color 0.4s ease, border-bottom 0.4s ease;
     }

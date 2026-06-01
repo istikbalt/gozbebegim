@@ -29,6 +29,14 @@
     return originalFetch(input, init);
   };
 
+  // Export helper to resolve dynamic routing for mobile and desktop apps versus pretty web URLs
+  window.getProfileLink = function(parentSlug, orgSlug) {
+    if (isApp) {
+      return `/profil.html?parent=${parentSlug}&org=${orgSlug}`;
+    }
+    return `/${parentSlug}/${orgSlug}`;
+  };
+
   // Export base URL info globally for debugging if needed
   window.GozbebegimAppConfig = {
     isApp: isApp,

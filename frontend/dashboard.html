@@ -38,7 +38,8 @@
       backdrop-filter: blur(12px);
       border-bottom: var(--border);
       padding: 0 1.5rem;
-      height: 52px;
+      height: calc(52px + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
       display: flex; align-items: center; justify-content: space-between;
     }
     .nav-brand {
@@ -463,7 +464,7 @@
         day: "numeric", month: "long", year: "numeric"
       });
 
-      const fullUrl = `${window.location.origin}/${org.parent_slug}/${org.slug}`;
+      const fullUrl = `${window.location.origin}${window.getProfileLink(org.parent_slug, org.slug)}`;
 
       // Translate organization type
       let typeTranslated = org.type;
@@ -497,7 +498,7 @@
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/></svg>
             <span>${getTransVal("dash_copy_whatsapp", "WhatsApp Linkini Kopyala")}</span>
           </div>
-          <a href="/${org.parent_slug}/${org.slug}" class="btn-view">${getTransVal("dash_view_page", "Sayfayı Gör")}</a>
+          <a href="${window.getProfileLink(org.parent_slug, org.slug)}" class="btn-view">${getTransVal("dash_view_page", "Sayfayı Gör")}</a>
         </div>
       `;
       container.appendChild(card);
@@ -594,7 +595,7 @@
                 <span class="org-badge">${org.type}</span>
               </div>
               <div class="org-footer" style="justify-content: flex-end;">
-                <a href="/${org.parent_slug}/${org.slug}" class="btn-view">Hediyeleri Gör &rarr;</a>
+                <a href="${window.getProfileLink(org.parent_slug, org.slug)}" class="btn-view">Hediyeleri Gör &rarr;</a>
               </div>
             `;
             resultsContainer.appendChild(card);
@@ -1080,7 +1081,7 @@
             </div>
             <div style="text-align: right; display: flex; flex-direction: column; gap: 3px; align-items: flex-end;">
               <span style="font-size: 12px; font-weight: 700; color: var(--pink);">${formattedDate}</span>
-              <a href="/${e.parent_slug}/${e.slug}" style="font-size: 10px; font-weight: 700; color: var(--pink-dark); text-decoration: none; background: var(--pink-light); padding: 3px 8px; border-radius: 10px;">Listeyi Gör &rarr;</a>
+              <a href="${window.getProfileLink(e.parent_slug, e.slug)}" style="font-size: 10px; font-weight: 700; color: var(--pink-dark); text-decoration: none; background: var(--pink-light); padding: 3px 8px; border-radius: 10px;">Listeyi Gör &rarr;</a>
             </div>
           `;
           container.appendChild(item);
