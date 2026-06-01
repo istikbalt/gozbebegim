@@ -233,68 +233,73 @@
       text-decoration: underline;
     }
   </style>
+  <script src="/js/i18n.js?v=2"></script>
 </head>
 <body>
   <div class="decor-blob-1"></div>
   
   <header>
     <a class="logo-container" href="/">göz<strong>bebeğim</strong>.com</a>
-    <a class="back-btn" href="/">← Ana Sayfa</a>
+    <a class="back-btn" href="/" data-i18n="back_btn">← Ana Sayfa</a>
   </header>
   
   <main>
     <div class="hero-section">
-      <h1>Bizimle İletişime Geçin</h1>
-      <p>Önerileriniz, destek talepleriniz veya iş birlikleriniz için yanınızdayız.</p>
+      <h1 data-i18n="contact_title">Bizimle İletişime Geçin</h1>
+      <p data-i18n="contact_hero_sub">Önerileriniz, destek talepleriniz veya iş birlikleriniz için yanınızdayız.</p>
     </div>
     
     <div class="grid-container">
       <div class="info-card">
         <div class="info-item">
-          <div class="info-title">E-posta Adresimiz</div>
+          <div class="info-title" data-i18n="contact_box_email">E-posta Adresimiz</div>
           <div class="info-value">
             <a href="mailto:info@gozbebegim.com">info@gozbebegim.com</a>
           </div>
         </div>
         <div class="info-item">
-          <div class="info-title">Çalışma Saatlerimiz</div>
-          <div class="info-value">Hafta içi: 09:00 - 18:00<br>Hafta sonu: 10:00 - 16:00</div>
+          <div class="info-title" data-i18n="contact_box_hours">Çalışma Saatlerimiz</div>
+          <div class="info-value" data-i18n="contact_box_hours_val">Hafta içi: 09:00 - 18:00<br>Hafta sonu: 10:00 - 16:00</div>
         </div>
         <div class="info-item">
-          <div class="info-title">Teknik Destek</div>
-          <div class="info-value">Platformla ilgili tüm teknik sorunlarınızı sağdaki formu doldurarak veya doğrudan mail üzerinden bize iletebilirsiniz. En geç 24 saat içinde geri dönüş sağlıyoruz.</div>
+          <div class="info-title" data-i18n="contact_box_support">Teknik Destek</div>
+          <div class="info-value" data-i18n="contact_box_support_val">Platformla ilgili tüm teknik sorunlarınızı sağdaki formu doldurarak veya doğrudan mail üzerinden bize iletebilirsiniz. En geç 24 saat içinde geri dönüş sağlıyoruz.</div>
         </div>
       </div>
       
       <div class="form-card">
         <form id="contactPageForm">
           <div class="form-group">
-            <label class="form-label">Adınız Soyadınız</label>
-            <input type="text" id="contactName" class="form-input" placeholder="Örn: Ahmet Yılmaz" required />
+            <label class="form-label" data-i18n="contact_label_name">Adınız Soyadınız</label>
+            <input type="text" id="contactName" class="form-input" data-i18n="contact_placeholder_name" placeholder="Örn: Ahmet Yılmaz" required />
           </div>
           
           <div class="form-group">
-            <label class="form-label">E-posta Adresiniz</label>
-            <input type="email" id="contactEmail" class="form-input" placeholder="Örn: ahmet@mail.com" required />
+            <label class="form-label" data-i18n="contact_label_email">E-posta Adresiniz</label>
+            <input type="email" id="contactEmail" class="form-input" data-i18n="contact_placeholder_email" placeholder="Örn: ahmet@mail.com" required />
           </div>
           
           <div class="form-group">
-            <label class="form-label">Konu</label>
-            <input type="text" id="contactSubject" class="form-input" placeholder="Örn: Destek Talebi / Öneri" required />
+            <label class="form-label" data-i18n="contact_label_subject">Konu</label>
+            <input type="text" id="contactSubject" class="form-input" data-i18n="contact_placeholder_subject" placeholder="Örn: Destek Talebi / Öneri" required />
           </div>
           
           <div class="form-group">
-            <label class="form-label">Mesajınız</label>
-            <textarea id="contactMessage" class="form-input" placeholder="Mesajınızı buraya ayrıntılı olarak yazın..." required></textarea>
+            <label class="form-label" data-i18n="contact_label_message">Mesajınız</label>
+            <textarea id="contactMessage" class="form-input" data-i18n="contact_placeholder_message" placeholder="Mesajınızı buraya ayrıntılı olarak yazın..." required></textarea>
           </div>
           
-          <button type="submit" class="submit-btn" id="contactSubmitBtn">Mesaj Gönder</button>
+          <button type="submit" class="submit-btn" id="contactSubmitBtn" data-i18n="contact_btn_submit">Mesaj Gönder</button>
         </form>
       </div>
     </div>
     
-    <footer>
-      <p>© 2026 gözbebeğim.com — Tüm hakları saklıdır. &nbsp;·&nbsp; <a href="/gizlilik-politikasi.html">Gizlilik Politikası</a> &nbsp;·&nbsp; <a href="/hakkimizda">Hakkımızda</a></p>
+    <footer class="footer-links">
+      <p data-i18n="footer_rights">© 2026 gözbebeğim.com — Tüm hakları saklıdır.</p>
+      <div style="margin-top: 10px; display: flex; justify-content: center; gap: 15px;">
+        <a href="/gizlilik-politikasi.html" data-i18n="footer_privacy">Gizlilik Politikası</a>
+        <a href="/hakkimizda" data-i18n="footer_about">Hakkımızda</a>
+      </div>
     </footer>
   </main>
 
@@ -303,6 +308,9 @@
     document.getElementById("contactPageForm").addEventListener("submit", function(e) {
       e.preventDefault();
       
+      const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
+      const getVal = (key, def) => (window.translations && window.translations[activeLang] && window.translations[activeLang][key]) ? window.translations[activeLang][key] : def;
+
       const submitBtn = document.getElementById("contactSubmitBtn");
       const name = document.getElementById("contactName").value.trim();
       const email = document.getElementById("contactEmail").value.trim();
@@ -310,12 +318,12 @@
       const message = document.getElementById("contactMessage").value.trim();
       
       if (!name || !email || !message) {
-        alert("Lütfen tüm zorunlu alanları doldurun.");
+        alert(activeLang === "de" ? "Bitte füllen Sie alle Pflichtfelder aus." : activeLang === "en" ? "Please fill in all required fields." : "Lütfen tüm zorunlu alanları doldurun.");
         return;
       }
       
       submitBtn.disabled = true;
-      submitBtn.textContent = "Gönderiliyor...";
+      submitBtn.textContent = getVal("contact_submitting", "Gönderiliyor...");
       
       fetch('/api/messages/contact-form', {
         method: 'POST',
@@ -325,19 +333,19 @@
       .then(res => res.json())
       .then(data => {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Mesaj Gönder";
+        submitBtn.textContent = getVal("contact_btn_submit", "Mesaj Gönder");
         
         if (data.success) {
           alert(data.message); // Will trigger alerts.js gorgeous success alert with confetti!
           document.getElementById("contactPageForm").reset();
         } else {
-          alert(data.error || "Mesajınız gönderilemedi.");
+          alert(data.error || (activeLang === "de" ? "Fehler beim Senden der Nachricht." : activeLang === "en" ? "Failed to send message." : "Mesajınız gönderilemedi."));
         }
       })
       .catch(err => {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Mesaj Gönder";
-        alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
+        submitBtn.textContent = getVal("contact_btn_submit", "Mesaj Gönder");
+        alert(getVal("alert_connection_error", "Bağlantı hatası oluştu. Lütfen tekrar deneyin."));
       });
     });
   </script>

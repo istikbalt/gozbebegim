@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBSFPNVFRN"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-DBSFPNVFRN');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — gözbebeğim.com</title>
+  <meta name="description" content="Privacy Policy of gözbebeğim.com. Information on how we collect, use, and protect your personal data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink: #D4537E;
+      --pink-dark: #993556;
+      --pink-light: #FBEAF0;
+      --pink-border: #F4C0D1;
+      --bg: #fff9fb;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-sec: #5c5c5c;
+      --text-ter: #9a9a9a;
+      --border: 1px solid #ecdde4;
+      --radius: 16px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(212, 83, 126, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --transition: all 0.3s ease;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .decor-blob-1 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(214,83,126,0.05) 0%, rgba(214,83,126,0) 70%);
+      top: -150px;
+      right: -150px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .decor-blob-2 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(29,158,117,0.03) 0%, rgba(29,158,117,0) 70%);
+      bottom: 10%;
+      left: -150px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    header {
+      max-width: 800px;
+      margin: 2.5rem auto 1.5rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo-container {
+      text-decoration: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 22px;
+      color: var(--text);
+    }
+    .logo-container strong {
+      color: var(--pink);
+      font-weight: 800;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--pink);
+      font-weight: 700;
+      font-size: 14.5px;
+      border: 1px solid var(--pink-border);
+      background: #fff;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .back-btn:hover {
+      background: var(--pink-light);
+      transform: translateY(-1px);
+    }
+    main {
+      max-width: 800px;
+      margin: 0 auto 5rem auto;
+      padding: 0 1.5rem;
+    }
+    .hero-section {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .hero-section h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 0.75rem;
+    }
+    .hero-section p {
+      font-size: 15.5px;
+      color: var(--text-sec);
+    }
+    .legal-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+    }
+    .policy-update-date {
+      font-size: 13px;
+      color: var(--text-ter);
+      margin-bottom: 1.5rem;
+      border-bottom: 1px dashed var(--pink-border);
+      padding-bottom: 1rem;
+    }
+    .legal-intro {
+      font-size: 15px;
+      color: var(--text-sec);
+      margin-bottom: 2rem;
+    }
+    .policy-accordion {
+      margin-top: 1.5rem;
+      border: var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .accordion-item {
+      border-bottom: var(--border);
+    }
+    .accordion-item:last-child {
+      border-bottom: none;
+    }
+    .accordion-header {
+      width: 100%;
+      background: #fff;
+      border: none;
+      padding: 18px 24px;
+      text-align: left;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a1a1a;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+      outline: none;
+    }
+    .accordion-header:hover {
+      background: var(--pink-light);
+      color: var(--pink-dark);
+    }
+    .accordion-header::after {
+      content: '▼';
+      font-size: 11px;
+      color: var(--pink);
+      transition: transform 0.3s ease;
+    }
+    .accordion-item.active .accordion-header::after {
+      transform: rotate(180deg);
+    }
+    .accordion-content {
+      background: #fafafa;
+      padding: 0 24px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+    }
+    .accordion-item.active .accordion-content {
+      padding: 20px 24px;
+      max-height: 2000px;
+    }
+    .accordion-content p {
+      font-size: 14.5px;
+      color: var(--text-sec);
+      margin-bottom: 1rem;
+    }
+    .accordion-content p:last-child {
+      margin-bottom: 0;
+    }
+    .accordion-content ul {
+      margin-left: 1.5rem;
+      margin-bottom: 1rem;
+      font-size: 14.5px;
+      color: var(--text-sec);
+    }
+    .accordion-content li {
+      margin-bottom: 0.5rem;
+    }
+    a {
+      color: var(--pink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    footer {
+      text-align: center;
+      padding: 2.5rem 0;
+      border-top: var(--border);
+      font-size: 13.5px;
+      color: var(--text-ter);
+    }
+  </style>
+</head>
+<body>
+  <div class="decor-blob-1"></div>
+  <div class="decor-blob-2"></div>
+
+  <header>
+    <a href="/" class="logo-container">göz<strong>bebeğim</strong>.com</a>
+    <a href="/" class="back-btn">← Homepage</a>
+  </header>
+
+  <main>
+    <div class="hero-section">
+      <h1>Privacy Policy</h1>
+      <p>Protecting your personal data and your child's memories is our highest priority.</p>
+    </div>
+
+    <div class="legal-card">
+      <div class="policy-update-date">Last Updated: May 31, 2026</div>
+
+      <p class="legal-intro">
+        gözbebeğim.com, operated by Datominds Solutions Inc., based in Toronto, Canada, takes the protection of your personal data very seriously. This Privacy Policy informs you about what data we collect, how we use it, and your rights regarding your personal information.
+      </p>
+
+      <div class="policy-accordion">
+
+        <div class="accordion-item active">
+          <button class="accordion-header" onclick="toggleAccordion(this)">1. Data Controller</button>
+          <div class="accordion-content">
+            <p><strong>Datominds Solutions Inc.</strong><br>
+            Toronto, Ontario, Canada<br>
+            Email: <a href="mailto:info@gozbebegim.com">info@gozbebegim.com</a></p>
+            <p>For any privacy-related questions, please feel free to reach out to us at the email above.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">2. Data We Collect and Purpose</button>
+          <div class="accordion-content">
+            <p>We collect the following personal data solely to provide our platform services:</p>
+            <ul>
+              <li><strong>Account Info:</strong> First name, last name, email address, and phone number upon registration. These are used for security, password reset, and service updates.</li>
+              <li><strong>Registry/Event Info:</strong> Title, date, location, name, and gender of the child for created wishlists. This data is used to generate personalized registry pages.</li>
+              <li><strong>Media Files:</strong> Photos and videos uploaded to registries. These are securely hosted on Amazon S3 (AWS) and only displayed on your specific registry pages.</li>
+              <li><strong>Contact Inquiries:</strong> Name, email, and message content sent via our contact form. This is saved in our database to resolve support tickets.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">3. Cookies and Analytics</button>
+          <div class="accordion-content">
+            <p>Our platform uses cookies and similar technologies to improve user experience:</p>
+            <ul>
+              <li><strong>Session Cookies:</strong> Strictly necessary cookies to keep you securely logged in.</li>
+              <li><strong>Google Analytics (G-DBSFPNVFRN):</strong> We use Google Analytics to analyze traffic. It collects anonymized IP addresses, page views, and session times. The data is processed by Google LLC (USA).</li>
+              <li><strong>Language Preferences:</strong> Your selected language (TR/EN/DE) is saved locally in your browser's localStorage.</li>
+            </ul>
+            <p>You can manage and disable cookies at any time via your browser settings.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">4. Data Storage and Security</button>
+          <div class="accordion-content">
+            <p>Your personal data is securely hosted on Amazon Web Services (AWS) servers in the us-east-1 region (USA).</p>
+            <ul>
+              <li><strong>Database:</strong> AWS RDS (relational database) with encrypted connections.</li>
+              <li><strong>Media Storage:</strong> Secure AWS S3 buckets with strict access policies.</li>
+              <li><strong>Passwords:</strong> Strictly cryptographically hashed, never stored in plain text.</li>
+            </ul>
+            <p>We do not sell, rent, or trade your personal data with third parties for commercial purposes.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">5. Affiliate Links</button>
+          <div class="accordion-content">
+            <p>Our platform may display product links to third-party stores (e.g., Amazon, Trendyol). Some of these may contain affiliate parameters, meaning we earn a small commission upon your purchase at no extra cost to you.</p>
+            <p>We have no control over the content or privacy practices of these external websites.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">6. Your Rights</button>
+          <div class="accordion-content">
+            <p>You have the following rights regarding your personal data:</p>
+            <ul>
+              <li><strong>Right to Access:</strong> Request a copy of the data we hold about you.</li>
+              <li><strong>Right to Rectification:</strong> Request correction of inaccurate information.</li>
+              <li><strong>Right to Erasure:</strong> Request the deletion of your account and personal data.</li>
+              <li><strong>Right to Restrict:</strong> Limit how we process your information.</li>
+            </ul>
+            <p>To exercise any of these rights, contact us at: <a href="mailto:info@gozbebegim.com">info@gozbebegim.com</a></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 gözbebeğim.com — All rights reserved.</p>
+  </footer>
+
+  <script>
+    function toggleAccordion(header) {
+      const item = header.parentElement;
+      const isActive = item.classList.contains('active');
+      document.querySelectorAll('.accordion-item').forEach(el => {
+        el.classList.remove('active');
+      });
+      if (!isActive) {
+        item.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -45,7 +45,9 @@ const cleanRoutes = [
   "/hakkimizda", "/tr/hakkimizda", "/en/hakkimizda", "/de/hakkimizda",
   "/iletisim", "/tr/iletisim", "/en/iletisim", "/de/iletisim",
   "/impressum", "/tr/impressum", "/en/impressum", "/de/impressum",
-  "/datenschutz", "/tr/datenschutz", "/en/datenschutz", "/de/datenschutz"
+  "/datenschutz", "/tr/datenschutz", "/en/datenschutz", "/de/datenschutz",
+  "/privacy-policy", "/tr/privacy-policy", "/en/privacy-policy", "/de/privacy-policy",
+  "/terms-of-service", "/tr/terms-of-service", "/en/terms-of-service", "/de/terms-of-service"
 ];
 
 app.get(cleanRoutes, (req, res) => {
@@ -60,6 +62,8 @@ app.get(cleanRoutes, (req, res) => {
   else if (cleanPath.startsWith("/iletisim")) fileName = "iletisim.html";
   else if (cleanPath.startsWith("/impressum")) fileName = "impressum.html";
   else if (cleanPath.startsWith("/datenschutz")) fileName = "datenschutz.html";
+  else if (cleanPath.startsWith("/privacy-policy")) fileName = "privacy-policy.html";
+  else if (cleanPath.startsWith("/terms-of-service")) fileName = "terms-of-service.html";
   
   res.sendFile(path.join(__dirname, "..", "frontend", fileName));
 });

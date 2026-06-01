@@ -378,7 +378,43 @@
       txt_locked_title: "Bu Mesaj Zaman Kapsülü Olarak Kilitlenmiştir!",
       txt_locked_desc: "Çocuğumuz 18 yaşına gelene kadar bu mesaj ve yüklenen tüm medyalar gizli kalacaktır.",
       txt_unlock_date: "Açılış Tarihi",
-      txt_unlocked_status: "🔓 Zaman Kapsülü Açıldı!"
+      txt_unlocked_status: "🔓 Zaman Kapsülü Açıldı!",
+
+      // About Us Page
+      about_title: "Hakkımızda",
+      about_hero_sub: "Çocuklarımızın en mutlu günlerini, ömür boyu saklanacak dijital anılarla süslüyoruz.",
+      about_sec1_title: "Biz Kimiz?",
+      about_sec1_p: "<strong>gözbebeğim.com</strong>, ebeveynlerin bebek bekleyişi (baby shower), doğum, yaş günü, sünnet ve mezuniyet gibi çocuklarının hayatındaki en kıymetli dönüm noktalarını sevdikleriyle birlikte en heyecanlı, akıcı ve organize şekilde kutlamalarını sağlamak amacıyla hayata geçirilmiş modern bir <strong>sosyal baby registry ve aile dijital anı</strong> platformudur.",
+      about_highlight: "Amacımız, çocukların en özel anlarında duyulan heyecanı ve sevgiyi dijital dünyanın sınırlarını aşan, pürüzsüz ve samimi bir deneyime dönüştürmektir.",
+      about_sec2_title: "Neden Varız?",
+      about_sec2_p1: "Geleneksel bebek ve çocuk kutlamalarında karşılaşılan en büyük zorluklar; hediye alımlarında mükerrerlik yaşanması (aynı oyuncağın veya kıyafetin birden fazla kez alınması), beden ve ihtiyaç karmaşası ve sevdiklerimizin uzakta olması sebebiyle bu heyecana tam olarak katılamamasıdır.",
+      about_sec2_p2: "Gözbebeğim olarak bu zorlukları ortadan kaldıran çözümler üretiyoruz:",
+      about_li1: "<strong>Akıllı Hediye Listeleri:</strong> Ebeveynler çocuklarının tam ihtiyaçlarını (kategori, marka, hatta ürün linkiyle) tek bir sayfada listeler. Misafirler kimin neyi aldığını sürpriz modunda (ebeveynden gizli) görerek mükerrer alımları engeller.",
+      about_li2: "<strong>Dijital Anı Duvarı ve Zaman Kapsülü:</strong> Misafirler yalnızca hediye göndermekle kalmaz; çocuklara özel sesli mesaj, tebrik videosu veya anı fotoğrafları bırakabilirler. Dilerlerse bu mesajları 18 Yaş Zaman Kapsülü seçeneğiyle kilitleyebilir, çocuğun reşit olduğu gün açılmasını sağlayabilirler.",
+      about_li3: "<strong>Türkiye Altın / EFT Takı Köşesi:</strong> Uzaktaki akrabalarınızın ve sevdiklerinizin takı geleneğimizi dijital olarak (IBAN veya takı havuzuyla) kolayca sürdürebilmesine imkan tanıyoruz.",
+      about_sec3_title: "Vizyon ve Değerlerimiz",
+      about_sec3_p1: "Biz, her çocuğun büyüme yolculuğunun eşsiz bir hikaye olduğuna inanıyoruz. Teknolojinin soğuk yüzünü bir kenara bırakarak, sevginin ve topluluk bağlarının gücünü modern arayüzler ve kusursuz bir kullanıcı deneyimi ile birleştiriyoruz.",
+      about_sec3_p2: "Platformumuzda paylaşılan tüm veriler, çocuklarınızın fotoğrafları ve sevdiklerinizin mesajları, en yüksek siber güvenlik standartlarında ve veri koruma ilkelerimiz doğrultusunda güvenle saklanmaktadır.",
+      about_sec3_p3: "Gözbebeğim ailesi olarak, bu mutlu yolculuğunuzun bir parçası olmaktan gurur duyuyoruz.",
+
+      // Contact Page
+      contact_title: "Bizimle İletişime Geçin",
+      contact_hero_sub: "Önerileriniz, destek talepleriniz veya iş birlikleriniz için yanınızdayız.",
+      contact_box_email: "E-posta Adresimiz",
+      contact_box_hours: "Çalışma Saatlerimiz",
+      contact_box_hours_val: "Hafta içi: 09:00 - 18:00<br>Hafta sonu: 10:00 - 16:00",
+      contact_box_support: "Teknik Destek",
+      contact_box_support_val: "Platformla ilgili tüm teknik sorunlarınızı sağdaki formu doldurarak veya doğrudan mail üzerinden bize iletebilirsiniz. En geç 24 saat içinde geri dönüş sağlıyoruz.",
+      contact_label_name: "Adınız Soyadınız",
+      contact_placeholder_name: "Örn: Ahmet Yılmaz",
+      contact_label_email: "E-posta Adresiniz",
+      contact_placeholder_email: "Örn: ahmet@mail.com",
+      contact_label_subject: "Konu",
+      contact_placeholder_subject: "Örn: Destek Talebi / Öneri",
+      contact_label_message: "Mesajınız",
+      contact_placeholder_message: "Mesajınızı buraya ayrıntılı olarak yazın...",
+      contact_btn_submit: "Mesaj Gönder",
+      back_btn: "← Ana Sayfa"
     },
     en: {
       nav_brand_span: "bebeğim",
@@ -758,7 +794,43 @@
       txt_locked_title: "This Message is Locked as a Time Capsule!",
       txt_locked_desc: "This message and all uploaded media will remain hidden until our child turns 18.",
       txt_unlock_date: "Unlock Date",
-      txt_unlocked_status: "🔓 Time Capsule Unlocked!"
+      txt_unlocked_status: "🔓 Time Capsule Unlocked!",
+
+      // About Us Page
+      about_title: "About Us",
+      about_hero_sub: "We decorate our children's happiest days with digital memories to be kept for a lifetime.",
+      about_sec1_title: "Who Are We?",
+      about_sec1_p: "<strong>gözbebeğim.com</strong> is a modern <strong>social baby registry and digital family memory</strong> platform, launched to enable parents to celebrate the most precious milestones in their children's lives—such as baby showers, births, birthdays, circumcisions, and graduations—together with their loved ones in the most exciting, seamless, and organized way.",
+      about_highlight: "Our goal is to transform the excitement and love felt in children's most special moments into a seamless and warm experience that transcends the boundaries of the digital world.",
+      about_sec2_title: "Why Do We Exist?",
+      about_sec2_p1: "The biggest challenges faced in traditional baby and children's celebrations are duplicate gift purchases (the same toy or clothing bought multiple times), size and need confusion, and the inability of distant loved ones to fully participate in this excitement.",
+      about_sec2_p2: "As Gözbebeğim, we create solutions that eliminate these challenges:",
+      about_li1: "<strong>Smart Wishlists:</strong> Parents list their exact needs (by category, brand, or direct product link) on a single page. Guests see what has been reserved in surprise mode (hidden from parents), preventing duplicate purchases.",
+      about_li2: "<strong>Digital Memory Wall & Time Capsule:</strong> Guests can leave audio messages, congrats videos, or memory photos. If they choose, they can lock these messages with the 18th Birthday Time Capsule option, to be opened on the day the child turns 18.",
+      about_li3: "<strong>Cash Gifting Corner:</strong> We enable your distant relatives and loved ones to easily continue our gifting traditions digitally via IBAN or dedicated gifting pools.",
+      about_sec3_title: "Vision & Values",
+      about_sec3_p1: "We believe that every child's growth journey is a unique story. Putting aside the cold face of technology, we combine the power of love and community bonds with modern interfaces and a seamless user experience.",
+      about_sec3_p2: "All data shared on our platform, your children's photos, and your loved ones' messages are securely stored under the highest cybersecurity standards and our data protection principles.",
+      about_sec3_p3: "As the Gözbebeğim family, we are proud to be a part of your happy journey.",
+
+      // Contact Page
+      contact_title: "Contact Us",
+      contact_hero_sub: "We are here for your suggestions, support requests, or collaborations.",
+      contact_box_email: "Our Email Address",
+      contact_box_hours: "Working Hours",
+      contact_box_hours_val: "Weekdays: 09:00 - 18:00<br>Weekends: 10:00 - 16:00",
+      contact_box_support: "Technical Support",
+      contact_box_support_val: "You can report all your technical issues regarding the platform by filling out the form on the right or directly via email. We respond within 24 hours at the latest.",
+      contact_label_name: "Your Name",
+      contact_placeholder_name: "E.g., John Doe",
+      contact_label_email: "Your Email Address",
+      contact_placeholder_email: "E.g., john@mail.com",
+      contact_label_subject: "Subject",
+      contact_placeholder_subject: "E.g., Support Request / Suggestion",
+      contact_label_message: "Your Message",
+      contact_placeholder_message: "Write your message here in detail...",
+      contact_btn_submit: "Send Message",
+      back_btn: "← Homepage"
     },
     de: {
       nav_brand_span: "bebeğim",
@@ -1138,7 +1210,43 @@
       txt_locked_title: "Diese Nachricht ist als Zeitkapsel gesperrt!",
       txt_locked_desc: "Diese Nachricht und alle hochgeladenen Medien bleiben verborgen, bis unser Kind 18 Jahre alt wird.",
       txt_unlock_date: "Freigabedatum",
-      txt_unlocked_status: "🔓 Zeitkapsel geöffnet!"
+      txt_unlocked_status: "🔓 Zeitkapsel geöffnet!",
+
+      // About Us Page
+      about_title: "Über uns",
+      about_hero_sub: "Wir verschönern die glücklichsten Tage unserer Kinder mit digitalen Erinnerungen, die ein Leben lang halten.",
+      about_sec1_title: "Wer sind wir?",
+      about_sec1_p: "<strong>gözbebeğim.com</strong> ist eine moderne Plattform für <strong>soziale Baby-Wunschlisten und digitale Familien-Erinnerungen</strong>. Sie wurde ins Leben gerufen, um Eltern dabei zu helfen, die wertvollsten Meilensteine im Leben ihrer Kinder – wie Babypartys, Geburten, Geburtstage, Beschneidungen und Schulabschlüsse – gemeinsam mit ihren Liebsten auf die aufregendste, nahtloseste und organisierteste Weise zu feiern.",
+      about_highlight: "Unser Ziel ist es, die Aufregung und Liebe in den besonderen Momenten der Kinder in ein reibungsloses und herzliches Erlebnis zu verwandeln, das die Grenzen der digitalen Welt überschreitet.",
+      about_sec2_title: "Warum gibt es uns?",
+      about_sec2_p1: "Die größten Herausforderungen bei traditionellen Baby- und Kinderfeiern sind doppelte Geschenkkäufe (dasselbe Spielzeug oder Kleidungsstück wird mehrfach gekauft), Verwirrung über Größen und Bedürfnisse sowie die Unfähigkeit weit entfernter Angehöriger, voll an dieser Freude teilzuhaben.",
+      about_sec2_p2: "Wir bei Gözbebeğim schaffen Lösungen, die diese Herausforderungen beseitigen:",
+      about_li1: "<strong>Intelligente Wunschlisten:</strong> Eltern listen ihre genauen Bedürfnisse (nach Kategorie, Marke oder direktem Produktlink) auf einer einzigen Seite auf. Gäste sehen im Überraschungsmodus (vor den Eltern verborgen), was reserviert wurde, und verhindern so doppelte Käufe.",
+      about_li2: "<strong>Digitale Erinnerungswand & Zeitkapsel:</strong> Gäste können Sprachnachrichten, Glückwunschvideos oder Erinnerungsfotos hinterlassen. Auf Wunsch können sie diese Nachrichten mit der Option 'Zeitkapsel zum 18. Geburtstag' sperren, die erst am 18. Geburtstag des Kindes geöffnet wird.",
+      about_li3: "<strong>Geldgeschenke & SEPA:</strong> Wir ermöglichen es Ihren weit entfernten Verwandten und Liebsten, unsere Geschenktraditionen ganz einfach digital per IBAN oder Geldgeschenk-Pools fortzuführen.",
+      about_sec3_title: "Vision & Werte",
+      about_sec3_p1: "Wir glauben, dass die Wachstumsreise jedes Kindes eine einzigartige Geschichte ist. Wir lassen die kalte Seite der Technologie beiseite und verbinden die Kraft der Liebe und der Gemeinschaft mit modernen Schnittstellen und einer nahtlosen Benutzererfahrung.",
+      about_sec3_p2: "Alle auf unserer Plattform geteilten Daten, die Fotos Ihrer Kinder und die Nachrichten Ihrer Liebsten werden unter den höchsten Cybersicherheitsstandards und unseren Datenschutzprinzipien sicher gespeichert.",
+      about_sec3_p3: "Als Gözbebeğim-Familie sind wir stolz darauf, Teil Ihrer glücklichen Reise zu sein.",
+
+      // Contact Page
+      contact_title: "Kontaktieren Sie uns",
+      contact_hero_sub: "Wir sind für Ihre Anregungen, Supportanfragen oder Kooperationen da.",
+      contact_box_email: "Unsere E-Mail-Adresse",
+      contact_box_hours: "Unsere Arbeitszeiten",
+      contact_box_hours_val: "Wochentags: 09:00 - 18:00<br>Wochenende: 10:00 - 16:00",
+      contact_box_support: "Technischer Support",
+      contact_box_support_val: "Sie können alle technischen Probleme bezüglich der Plattform über das Formular rechts oder direkt per E-Mail melden. Wir antworten spätestens innerhalb von 24 voraus.",
+      contact_label_name: "Ihr Name",
+      contact_placeholder_name: "Z.B. Max Mustermann",
+      contact_label_email: "Ihre E-Mail-Adresse",
+      contact_placeholder_email: "Z.B. max@mail.de",
+      contact_label_subject: "Betreff",
+      contact_placeholder_subject: "Z.B. Supportanfrage / Vorschlag",
+      contact_label_message: "Ihre Nachricht",
+      contact_placeholder_message: "Schreiben Sie Ihre Nachricht hier ausführlich...",
+      contact_btn_submit: "Nachricht senden",
+      back_btn: "← Startseite"
     }
   };
 
@@ -1237,8 +1345,14 @@
         // Show standard legal links in Turkish/English mode
         if (aboutLink) aboutLink.style.display = "";
         if (contactLink) contactLink.style.display = "";
-        if (privacyLink) privacyLink.style.display = "";
-        if (termsLink) termsLink.style.display = "";
+        if (privacyLink) {
+          privacyLink.style.display = "";
+          privacyLink.href = selectedLang === "en" ? "/privacy-policy" : "/gizlilik-politikasi.html";
+        }
+        if (termsLink) {
+          termsLink.style.display = "";
+          termsLink.href = selectedLang === "en" ? "/terms-of-service" : "/kullanim-kosullari.html";
+        }
       }
     }
 

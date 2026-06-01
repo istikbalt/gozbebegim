@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBSFPNVFRN"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-DBSFPNVFRN');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — gözbebeğim.com</title>
+  <meta name="description" content="Terms of Service of gözbebeğim.com. Conditions for using our children's wishlist registry platform." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink: #D4537E;
+      --pink-dark: #993556;
+      --pink-light: #FBEAF0;
+      --pink-border: #F4C0D1;
+      --bg: #fff9fb;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-sec: #5c5c5c;
+      --text-ter: #9a9a9a;
+      --border: 1px solid #ecdde4;
+      --radius: 16px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(212, 83, 126, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --transition: all 0.3s ease;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .decor-blob-1 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(214,83,126,0.05) 0%, rgba(214,83,126,0) 70%);
+      top: -150px;
+      right: -150px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .decor-blob-2 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(29,158,117,0.03) 0%, rgba(29,158,117,0) 70%);
+      bottom: 10%;
+      left: -150px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    header {
+      max-width: 800px;
+      margin: 2.5rem auto 1.5rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo-container {
+      text-decoration: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 22px;
+      color: var(--text);
+    }
+    .logo-container strong {
+      color: var(--pink);
+      font-weight: 800;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--pink);
+      font-weight: 700;
+      font-size: 14.5px;
+      border: 1px solid var(--pink-border);
+      background: #fff;
+      padding: 8px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .back-btn:hover {
+      background: var(--pink-light);
+      transform: translateY(-1px);
+    }
+    main {
+      max-width: 800px;
+      margin: 0 auto 5rem auto;
+      padding: 0 1.5rem;
+    }
+    .hero-section {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .hero-section h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 0.75rem;
+    }
+    .hero-section p {
+      font-size: 15.5px;
+      color: var(--text-sec);
+    }
+    .legal-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+    }
+    .policy-update-date {
+      font-size: 13px;
+      color: var(--text-ter);
+      margin-bottom: 1.5rem;
+      border-bottom: 1px dashed var(--pink-border);
+      padding-bottom: 1rem;
+    }
+    .legal-intro {
+      font-size: 15px;
+      color: var(--text-sec);
+      margin-bottom: 2rem;
+    }
+    .policy-accordion {
+      margin-top: 1.5rem;
+      border: var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .accordion-item {
+      border-bottom: var(--border);
+    }
+    .accordion-item:last-child {
+      border-bottom: none;
+    }
+    .accordion-header {
+      width: 100%;
+      background: #fff;
+      border: none;
+      padding: 18px 24px;
+      text-align: left;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a1a1a;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+      outline: none;
+    }
+    .accordion-header:hover {
+      background: var(--pink-light);
+      color: var(--pink-dark);
+    }
+    .accordion-header::after {
+      content: '▼';
+      font-size: 11px;
+      color: var(--pink);
+      transition: transform 0.3s ease;
+    }
+    .accordion-item.active .accordion-header::after {
+      transform: rotate(180deg);
+    }
+    .accordion-content {
+      background: #fafafa;
+      padding: 0 24px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+    }
+    .accordion-item.active .accordion-content {
+      padding: 20px 24px;
+      max-height: 2000px;
+    }
+    .accordion-content p {
+      font-size: 14.5px;
+      color: var(--text-sec);
+      margin-bottom: 1rem;
+    }
+    .accordion-content p:last-child {
+      margin-bottom: 0;
+    }
+    .accordion-content ul {
+      margin-left: 1.5rem;
+      margin-bottom: 1rem;
+      font-size: 14.5px;
+      color: var(--text-sec);
+    }
+    .accordion-content li {
+      margin-bottom: 0.5rem;
+    }
+    a {
+      color: var(--pink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    footer {
+      text-align: center;
+      padding: 2.5rem 0;
+      border-top: var(--border);
+      font-size: 13.5px;
+      color: var(--text-ter);
+    }
+  </style>
+</head>
+<body>
+  <div class="decor-blob-1"></div>
+  <div class="decor-blob-2"></div>
+
+  <header>
+    <a href="/" class="logo-container">göz<strong>bebeğim</strong>.com</a>
+    <a href="/" class="back-btn">← Homepage</a>
+  </header>
+
+  <main>
+    <div class="hero-section">
+      <h1>Terms of Service</h1>
+      <p>Please read these terms carefully before creating or using a wishlist registry.</p>
+    </div>
+
+    <div class="legal-card">
+      <div class="policy-update-date">Last Updated: May 31, 2026</div>
+
+      <p class="legal-intro">
+        These Terms of Service govern your access to and use of gözbebeğim.com, operated by Datominds Solutions Inc., based in Toronto, Canada. By using our website and services, you agree to comply with and be bound by these terms.
+      </p>
+
+      <div class="policy-accordion">
+
+        <div class="accordion-item active">
+          <button class="accordion-header" onclick="toggleAccordion(this)">1. Service Description</button>
+          <div class="accordion-content">
+            <p>gözbebeğim.com is a digital wishlist registry platform for children's special events. Parents can create wishlists for births, birthdays, circumcisions, and graduations, and share them with loved ones. Guests can reserve and mark off gifts in real-time to avoid duplicate purchases.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">2. User Accounts and Content</button>
+          <div class="accordion-content">
+            <p>When you create an account, you must provide accurate, complete, and current information. You are solely responsible for protecting your password and all activities under your account.</p>
+            <p>You retain ownership of any media, descriptions, and comments you publish on the platform. However, by uploading content, you grant us a worldwide, non-exclusive license to host and display it to facilitate your wishlist sharing.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">3. Gifting and SEPA Transactions</button>
+          <div class="accordion-content">
+            <p>gözbebeğim.com does not act as a financial mediator or payment gateway for standard bank wire/SEPA cash gifts. The platform merely displays the parent's IBAN to facilitate direct peer-to-peer transfers between guests and parents.</p>
+            <p>We are not responsible for any transaction disputes, incorrect IBAN entries, or failed bank transfers. All financial communications must be resolved directly between the involved parties.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">4. Acceptable Use Policy</button>
+          <div class="accordion-content">
+            <p>You agree not to use the service for any illegal purposes or to post harmful, abusive, harassing, or copyright-infringing material. We reserve the right to suspend accounts or delete wishlists that violate these standards.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">5. Limitation of Liability</button>
+          <div class="accordion-content">
+            <p>gözbebeğim.com is provided "as is" and "as available". Datominds Solutions Inc. shall not be liable for any indirect, incidental, special, or consequential damages resulting from the use of our services, data loss, or server interruptions.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 gözbebeğim.com — All rights reserved.</p>
+  </footer>
+
+  <script>
+    function toggleAccordion(header) {
+      const item = header.parentElement;
+      const isActive = item.classList.contains('active');
+      document.querySelectorAll('.accordion-item').forEach(el => {
+        el.classList.remove('active');
+      });
+      if (!isActive) {
+        item.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
