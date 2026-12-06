@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /create-organization
+Disallow: /forgot-password
+
+Sitemap: https://gozbebegim.com/sitemap.xml

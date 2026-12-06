@@ -8,7 +8,7 @@
       nav_signup: "Kayıt Ol",
       
       // Ticker
-      ticker_text: "🚀 Sayfamız şu anda geliştirme aşamasındadır. 💝 Sayfamızın kullanımı tamamen ücretsizdir!",
+      ticker_text: "💝 Bebeğinizin hediye listesini 1 dakikada ücretsiz oluşturun, WhatsApp'ta paylaşın — aynı hediye iki kez alınmasın!",
 
       // Landing Hero
       hero_badge: "🎉 Türkiye'nin ilk çocuk hediye listesi platformu",
@@ -424,7 +424,7 @@
       nav_signup: "Sign Up",
       
       // Ticker
-      ticker_text: "🚀 Our site is currently under development. 💝 Using our website is completely free!",
+      ticker_text: "💝 Create your free baby & kids gift registry in 1 minute and share on WhatsApp — no more duplicate gifts!",
 
       // Landing Hero
       hero_badge: "🎉 The first children's gift registry platform",
@@ -840,7 +840,7 @@
       nav_signup: "Registrieren",
       
       // Ticker
-      ticker_text: "🚀 Unsere Seite befindet sich derzeit in der Entwicklung. 💝 Die Nutzung der Website ist absolut kostenlos!",
+      ticker_text: "💝 Erstelle deine kostenlose Baby- & Kinder-Wunschliste in 1 Minute und teile sie per WhatsApp — keine doppelten Geschenke mehr!",
 
       // Landing Hero
       hero_badge: "🎉 Deutschlands erstes Geschenkliste-Portal für Kinder",

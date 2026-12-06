@@ -1,6 +1,69 @@
 const express = require("express");
+const crypto = require("crypto");
 const router = express.Router();
 const pool = require("../database/db");
+
+// Strong password hashing using Node.js built-in scrypt
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(String(password), salt, 64).toString("hex");
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || typeof storedHash !== "string") return { valid: false, needsRehash: false };
+
+  if (storedHash.startsWith("scrypt$")) {
+    const parts = storedHash.split("$");
+    if (parts.length !== 3) return { valid: false, needsRehash: false };
+    const [, salt, hexHash] = parts;
+    const derived = crypto.scryptSync(String(password), salt, 64);
+    const storedBuf = Buffer.from(hexHash, "hex");
+    if (derived.length !== storedBuf.length) return { valid: false, needsRehash: false };
+    return { valid: crypto.timingSafeEqual(derived, storedBuf), needsRehash: false };
+  }
+
+  // Legacy plaintext compatibility (auto-upgrades to scrypt on login)
+  const a = Buffer.from(String(password));
+  const b = Buffer.from(storedHash);
+  const valid = a.length === b.length && crypto.timingSafeEqual(a, b);
+  return { valid, needsRehash: valid };
+}
+
+// Optional transactional email via Resend (free 3,000 emails/mo when RESEND_API_KEY is set)
+async function sendResetEmail(toEmail, firstName, resetCode) {
+  if (!process.env.RESEND_API_KEY || !toEmail) return false;
+  try {
+    const fromEmail = process.env.RESEND_FROM_EMAIL || "Gözbebeğim <info@gozbebegim.com>";
+    const resp = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [toEmail],
+        subject: "Gözbebeğim Şifre Sıfırlama Kodunuz",
+        html: `
+          <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #f4c0d1; border-radius: 14px; padding: 24px; background: #fff;">
+            <h2 style="color: #D4537E; margin-top: 0;">gözbebeğim.com</h2>
+            <p>Merhaba <strong>${firstName || ""}</strong>,</p>
+            <p>Şifrenizi sıfırlamak için 6 haneli güvenlik kodunuz (15 dakika geçerlidir):</p>
+            <div style="font-size: 28px; font-weight: 700; letter-spacing: 6px; text-align: center; padding: 14px; background: #FBEAF0; color: #993556; border-radius: 10px; margin: 18px 0;">
+              ${resetCode}
+            </div>
+            <p style="font-size: 13px; color: #666;">Bu talebi siz oluşturmadıysanız bu e-postayı güvenle yoksayabilirsiniz.</p>
+          </div>
+        `
+      })
+    });
+    return resp.ok;
+  } catch (err) {
+    console.error("[Auth] Resend email error:", err.message);
+    return false;
+  }
+}
 
 // POST /api/auth/signup - Ebeveyn & Üye Kayıt
 router.post("/signup", async (req, res) => {
@@ -8,6 +71,10 @@ router.post("/signup", async (req, res) => {
 
   if (!password || !first_name || !last_name) {
     return res.status(400).json({ success: false, error: "Şifre, ad ve soyad alanları zorunludur." });
+  }
+
+  if (String(password).length < 6) {
+    return res.status(400).json({ success: false, error: "Şifreniz en az 6 karakter olmalıdır." });
   }
 
   if (!phone_number && !email) {
@@ -31,10 +98,10 @@ router.post("/signup", async (req, res) => {
       }
     }
 
-    // Basitlik ve diwanet benzerliği adına şifreyi şimdilik düz saklıyoruz
+    const passwordHash = hashPassword(password);
     const [result] = await pool.query(
       "INSERT INTO users (phone_number, email, password_hash, first_name, last_name) VALUES (?, ?, ?, ?, ?)",
-      [phone_number || null, email || null, password, first_name, last_name]
+      [phone_number || null, email || null, passwordHash, first_name, last_name]
     );
 
     res.status(201).json({
@@ -71,11 +138,25 @@ router.post("/login", async (req, res) => {
       [identifier, identifier]
     );
 
-    if (users.length === 0 || users[0].password_hash !== password) {
+    if (users.length === 0) {
       return res.status(401).json({ success: false, error: "Hatalı giriş bilgileri veya şifre." });
     }
 
     const user = users[0];
+    const check = verifyPassword(password, user.password_hash);
+    if (!check.valid) {
+      return res.status(401).json({ success: false, error: "Hatalı giriş bilgileri veya şifre." });
+    }
+
+    // Legacy plaintext password auto-upgrade
+    if (check.needsRehash) {
+      try {
+        await pool.query("UPDATE users SET password_hash = ? WHERE id = ?", [hashPassword(password), user.id]);
+      } catch (rehashErr) {
+        console.error("Password rehash warning:", rehashErr.message);
+      }
+    }
+
     res.json({
       success: true,
       message: "Giriş başarılı.",
@@ -93,7 +174,7 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// POST /api/auth/guest-signup - frictionless guest signup
+// POST /api/auth/guest-signup - güvenli misafir kayıt (mevcut hesaba şifresiz girişi engeller)
 router.post("/guest-signup", async (req, res) => {
   const { first_name, last_name, phone_number, email } = req.body;
 
@@ -106,49 +187,33 @@ router.post("/guest-signup", async (req, res) => {
   }
 
   try {
-    let existingUser = null;
-
-    // Telefon numarası kayıtlı mı kontrolü
+    // Mevcut kullanıcı kontrolü: şifre olmadan başka bir hesaba girişe izin verme
     if (phone_number) {
-      const [users] = await pool.query(
-        "SELECT id, phone_number, email, first_name, last_name FROM users WHERE phone_number = ?",
-        [phone_number]
-      );
+      const [users] = await pool.query("SELECT id FROM users WHERE phone_number = ?", [phone_number]);
       if (users.length > 0) {
-        existingUser = users[0];
+        return res.status(409).json({
+          success: false,
+          error: "Bu telefon numarası ile kayıtlı bir hesabınız var. Güvenliğiniz için lütfen giriş yapın."
+        });
       }
     }
 
-    // E-posta kayıtlı mı kontrolü
-    if (!existingUser && email) {
-      const [users] = await pool.query(
-        "SELECT id, phone_number, email, first_name, last_name FROM users WHERE email = ?",
-        [email]
-      );
+    if (email) {
+      const [users] = await pool.query("SELECT id FROM users WHERE email = ?", [email]);
       if (users.length > 0) {
-        existingUser = users[0];
+        return res.status(409).json({
+          success: false,
+          error: "Bu e-posta adresi ile kayıtlı bir hesabınız var. Güvenliğiniz için lütfen giriş yapın."
+        });
       }
     }
 
-    if (existingUser) {
-      return res.status(200).json({
-        success: true,
-        message: "Mevcut kayıtlı hesabınız tespit edildi ve giriş yapıldı.",
-        user: {
-          id: existingUser.id,
-          phone_number: existingUser.phone_number,
-          email: existingUser.email,
-          first_name: existingUser.first_name,
-          last_name: existingUser.last_name
-        }
-      });
-    }
-
-    // Eğer kullanıcı yoksa yeni bir geçici şifreli gerçek hesap açıyoruz
-    const tempPassword = Math.random().toString(36).slice(-8); // 8 karakterli rastgele şifre
+    // Yeni misafir kullanıcı için güvenli rastgele şifre hash'i oluştur
+    const tempPassword = crypto.randomBytes(12).toString("hex");
+    const passwordHash = hashPassword(tempPassword);
     const [result] = await pool.query(
       "INSERT INTO users (phone_number, email, password_hash, first_name, last_name) VALUES (?, ?, ?, ?, ?)",
-      [phone_number || null, email || null, tempPassword, first_name, last_name]
+      [phone_number || null, email || null, passwordHash, first_name, last_name]
     );
 
     res.status(201).json({
@@ -182,7 +247,7 @@ router.get("/children/:parentId", async (req, res) => {
   }
 });
 
-// POST /api/auth/forgot-password - Şifre Sıfırlama Kodu Talebi
+// POST /api/auth/forgot-password - Güvenli Şifre Sıfırlama Kodu Talebi
 router.post("/forgot-password", async (req, res) => {
   const { emailOrPhone } = req.body;
 
@@ -196,26 +261,25 @@ router.post("/forgot-password", async (req, res) => {
       [emailOrPhone, emailOrPhone]
     );
 
-    if (users.length === 0) {
-      return res.status(404).json({ success: false, error: "Girdiğiniz e-posta veya telefon numarasıyla kayıtlı bir kullanıcı bulunamadı." });
+    if (users.length > 0) {
+      const user = users[0];
+      const resetCode = String(crypto.randomInt(100000, 1000000));
+      const resetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 dakika geçerli
+
+      await pool.query(
+        "UPDATE users SET reset_code = ?, reset_expires = ? WHERE id = ?",
+        [resetCode, resetExpires, user.id]
+      );
+
+      if (user.email) {
+        await sendResetEmail(user.email, user.first_name, resetCode);
+      }
     }
 
-    const user = users[0];
-    // 6 haneli güvenli sıfırlama kodu üret
-    const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
-    const resetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 dakika geçerli
-
-    await pool.query(
-      "UPDATE users SET reset_code = ?, reset_expires = ? WHERE id = ?",
-      [resetCode, resetExpires, user.id]
-    );
-
-    console.log(`[PASSWORD RESET] Generated code for user ${user.id} (${emailOrPhone}): ${resetCode}`);
-
+    // Hesap varlığını dışarı sızdırmadan ve kodu asla HTTP yanıtında dönmeden yanıt ver
     res.json({
       success: true,
-      message: "Şifre sıfırlama kodunuz başarıyla oluşturuldu. 🎉",
-      debug_code: resetCode // Test kolaylığı açısından ekranda doğrudan gösterilecek
+      message: "Kayıtlı bir hesap bulunduysa şifre sıfırlama kodu e-posta adresinize gönderildi."
     });
   } catch (error) {
     console.error("Forgot password request error:", error);
@@ -231,6 +295,10 @@ router.post("/reset-password", async (req, res) => {
     return res.status(400).json({ success: false, error: "Lütfen tüm alanları doldurun." });
   }
 
+  if (String(newPassword).length < 6) {
+    return res.status(400).json({ success: false, error: "Yeni şifreniz en az 6 karakter olmalıdır." });
+  }
+
   try {
     const [users] = await pool.query(
       "SELECT id, reset_code, reset_expires FROM users WHERE email = ? OR phone_number = ?",
@@ -238,7 +306,7 @@ router.post("/reset-password", async (req, res) => {
     );
 
     if (users.length === 0) {
-      return res.status(404).json({ success: false, error: "Kullanıcı bulunamadı." });
+      return res.status(400).json({ success: false, error: "Sıfırlama kodu geçersiz veya süresi dolmuş." });
     }
 
     const user = users[0];
@@ -251,10 +319,10 @@ router.post("/reset-password", async (req, res) => {
       return res.status(400).json({ success: false, error: "Sıfırlama kodunun süresi dolmuş. Lütfen tekrar kod talep edin." });
     }
 
-    // Şifreyi güncelle ve sıfırlama kodlarını temizle
+    const newPasswordHash = hashPassword(newPassword);
     await pool.query(
       "UPDATE users SET password_hash = ?, reset_code = NULL, reset_expires = NULL WHERE id = ?",
-      [newPassword, user.id]
+      [newPasswordHash, user.id]
     );
 
     res.json({

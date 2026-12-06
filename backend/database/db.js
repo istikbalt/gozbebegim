@@ -228,6 +228,8 @@ async function initDatabase(attempt = 1) {
         // Sütun zaten varsa yoksay
       }
     }
+    // Clean up any synthetic automated QA test accounts if present
+    await pool.query("DELETE FROM `users` WHERE `email` LIKE 'qa_%@gozbebegim-test.local'");
     console.log("[DB] Schema verified & initialized successfully (all 11 tables ready).");
   } catch (err) {
     console.error(`[DB] Initialization attempt ${attempt} failed:`, err.message);
