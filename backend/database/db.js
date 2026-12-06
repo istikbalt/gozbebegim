@@ -1,110 +1,244 @@
 const mysql = require("mysql2/promise");
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  port: Number(process.env.DB_PORT || 3306),
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  ssl: { rejectUnauthorized: false }
-});
+function buildDbConfig() {
+  const connectionUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
+  let host = process.env.MYSQLHOST || process.env.DB_HOST || "127.0.0.1";
+  let user = process.env.MYSQLUSER || process.env.DB_USER || "root";
+  let password = process.env.MYSQLPASSWORD || process.env.DB_PASSWORD || "";
+  let database = process.env.MYSQLDATABASE || process.env.DB_NAME || "gozbebegim";
+  let port = Number(process.env.MYSQLPORT || process.env.DB_PORT || 3306);
 
-// Otomatik şema güncellemesi (AWS RDS uyumlu)
-(async () => {
-  try {
-    await pool.query("ALTER TABLE `gifts` ADD COLUMN `gift_photo` LONGTEXT DEFAULT NULL");
-    console.log("Database updated: added 'gift_photo' column to 'gifts' table.");
-  } catch (err) {
-    // Sütun zaten varsa hata yoksayılır
+  if (connectionUrl) {
+    try {
+      const parsed = new URL(connectionUrl);
+      host = parsed.hostname || host;
+      port = Number(parsed.port || port);
+      user = decodeURIComponent(parsed.username || user);
+      password = decodeURIComponent(parsed.password || password);
+      const parsedDb = parsed.pathname ? parsed.pathname.replace(/^\//, "") : "";
+      if (parsedDb) database = parsedDb;
+    } catch (err) {
+      console.error("[DB] Failed to parse MYSQL_URL/DATABASE_URL:", err.message);
+    }
   }
 
-  try {
-    await pool.query("ALTER TABLE `gifts` ADD COLUMN `gift_link` TEXT DEFAULT NULL");
-    console.log("Database updated: added 'gift_link' column to 'gifts' table.");
-  } catch (err) {
-    // Sütun zaten varsa hata yoksayılır
+  const requiresSsl =
+    process.env.DB_SSL === "true" ||
+    /rds\.amazonaws\.com|tidbcloud\.com|aivencloud\.com|psdb\.cloud/i.test(host);
+
+  const config = {
+    host,
+    user,
+    password,
+    database,
+    port,
+    charset: "utf8mb4",
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+  };
+
+  if (requiresSsl) {
+    config.ssl = { rejectUnauthorized: false };
   }
 
-  try {
-    await pool.query("ALTER TABLE `users` ADD COLUMN `email` VARCHAR(255) DEFAULT NULL UNIQUE");
-    console.log("Database updated: added 'email' column to 'users' table.");
-  } catch (err) {
-    // Sütun veya kısıt zaten varsa hata yoksayılır
-  }
+  return config;
+}
+
+const pool = mysql.createPool(buildDbConfig());
+
+async function initDatabase(attempt = 1) {
+  const tableStatements = [
+    `CREATE TABLE IF NOT EXISTS \`users\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`phone_number\` VARCHAR(15) DEFAULT NULL UNIQUE,
+      \`email\` VARCHAR(255) DEFAULT NULL UNIQUE,
+      \`password_hash\` VARCHAR(255) NOT NULL,
+      \`first_name\` VARCHAR(100) NOT NULL,
+      \`last_name\` VARCHAR(100) NOT NULL,
+      \`reset_code\` VARCHAR(10) DEFAULT NULL,
+      \`reset_expires\` TIMESTAMP NULL DEFAULT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      \`updated_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`children\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`parent_id\` INT NOT NULL,
+      \`name\` VARCHAR(100) NOT NULL,
+      \`gender\` ENUM('Kız', 'Erkek', 'Bilinmiyor') DEFAULT 'Bilinmiyor',
+      \`age\` INT DEFAULT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      \`updated_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      FOREIGN KEY (\`parent_id\`) REFERENCES \`users\`(\`id\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`organizations\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`parent_id\` INT NOT NULL,
+      \`child_id\` INT NOT NULL,
+      \`type\` ENUM('Doğum', 'Yaş Günü', 'Sünnet', 'Mezuniyet') NOT NULL,
+      \`slug\` VARCHAR(255) NOT NULL,
+      \`parent_slug\` VARCHAR(255) NOT NULL,
+      \`title\` VARCHAR(255) NOT NULL,
+      \`date\` DATE NOT NULL,
+      \`city\` VARCHAR(100) NOT NULL,
+      \`hospital\` VARCHAR(255) DEFAULT NULL,
+      \`notes\` TEXT DEFAULT NULL,
+      \`age_milestone\` INT DEFAULT NULL,
+      \`status\` ENUM('Active', 'Archived', 'Private') DEFAULT 'Active',
+      \`surprise_mode\` TINYINT(1) DEFAULT 0,
+      \`hospital_name\` VARCHAR(255) DEFAULT NULL,
+      \`hospital_room\` VARCHAR(50) DEFAULT NULL,
+      \`visit_hours\` VARCHAR(100) DEFAULT NULL,
+      \`maps_link\` VARCHAR(500) DEFAULT NULL,
+      \`flower_link\` VARCHAR(500) DEFAULT NULL,
+      \`lang\` VARCHAR(5) DEFAULT 'tr',
+      \`iban\` VARCHAR(50) DEFAULT NULL,
+      \`iban_name\` VARCHAR(255) DEFAULT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      \`updated_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY \`unique_slugs\` (\`parent_slug\`, \`slug\`),
+      FOREIGN KEY (\`parent_id\`) REFERENCES \`users\`(\`id\`) ON DELETE CASCADE,
+      FOREIGN KEY (\`child_id\`) REFERENCES \`children\`(\`id\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`gifts\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`org_id\` INT NOT NULL,
+      \`name\` VARCHAR(255) NOT NULL,
+      \`category\` VARCHAR(100) NOT NULL,
+      \`sub_category\` VARCHAR(100) DEFAULT NULL,
+      \`buyer_name\` VARCHAR(255) DEFAULT NULL,
+      \`buyer_phone\` VARCHAR(15) DEFAULT NULL,
+      \`buyer_user_id\` INT DEFAULT NULL,
+      \`is_bought\` TINYINT DEFAULT 0,
+      \`is_anonymous\` TINYINT(1) DEFAULT 0,
+      \`is_group\` TINYINT(1) DEFAULT 0,
+      \`group_target\` INT DEFAULT 1,
+      \`group_current\` INT DEFAULT 0,
+      \`gift_photo\` LONGTEXT DEFAULT NULL,
+      \`gift_link\` TEXT DEFAULT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      \`updated_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      FOREIGN KEY (\`org_id\`) REFERENCES \`organizations\`(\`id\`) ON DELETE CASCADE,
+      FOREIGN KEY (\`buyer_user_id\`) REFERENCES \`users\`(\`id\`) ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`gift_comments\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`gift_id\` INT NOT NULL,
+      \`user_name\` VARCHAR(100) NOT NULL,
+      \`comment\` TEXT NOT NULL,
+      \`parent_id\` INT DEFAULT NULL,
+      \`likes\` INT DEFAULT 0,
+      \`laughs\` INT DEFAULT 0,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (\`gift_id\`) REFERENCES \`gifts\`(\`id\`) ON DELETE CASCADE,
+      FOREIGN KEY (\`parent_id\`) REFERENCES \`gift_comments\`(\`id\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`general_messages\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`org_id\` INT NOT NULL,
+      \`user_name\` VARCHAR(100) NOT NULL,
+      \`message\` TEXT NOT NULL,
+      \`parent_id\` INT DEFAULT NULL,
+      \`likes\` INT DEFAULT 0,
+      \`is_time_capsule\` TINYINT(1) DEFAULT 0,
+      \`unlock_date\` DATE DEFAULT NULL,
+      \`media_url\` VARCHAR(500) DEFAULT NULL,
+      \`media_type\` ENUM('Text', 'Video', 'Image', 'Audio') DEFAULT 'Text',
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (\`org_id\`) REFERENCES \`organizations\`(\`id\`) ON DELETE CASCADE,
+      FOREIGN KEY (\`parent_id\`) REFERENCES \`general_messages\`(\`id\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`family_circles\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`name\` VARCHAR(100) NOT NULL,
+      \`creator_id\` INT NOT NULL,
+      \`invite_code\` VARCHAR(20) UNIQUE NOT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (\`creator_id\`) REFERENCES \`users\`(\`id\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`circle_members\` (
+      \`circle_id\` INT NOT NULL,
+      \`user_id\` INT NOT NULL,
+      \`role\` ENUM('Admin', 'Member') DEFAULT 'Member',
+      \`joined_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (\`circle_id\`, \`user_id\`),
+      FOREIGN KEY (\`circle_id\`) REFERENCES \`family_circles\`(\`id\`) ON DELETE CASCADE,
+      FOREIGN KEY (\`user_id\`) REFERENCES \`users\`(\`id\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`gold_and_cash_gifts\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`org_id\` INT NOT NULL,
+      \`buyer_name\` VARCHAR(255) NOT NULL,
+      \`buyer_phone\` VARCHAR(15) NOT NULL,
+      \`gift_type\` ENUM('Ceyrek Altin', 'Gram Altin', 'Nakit Para') NOT NULL,
+      \`amount\` DECIMAL(10,2) DEFAULT NULL,
+      \`status\` ENUM('Pending', 'Confirmed') DEFAULT 'Pending',
+      \`is_anonymous\` TINYINT(1) DEFAULT 0,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (\`org_id\`) REFERENCES \`organizations\`(\`id\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`contact_messages\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`name\` VARCHAR(255) NOT NULL,
+      \`email\` VARCHAR(255) NOT NULL,
+      \`subject\` VARCHAR(255) DEFAULT NULL,
+      \`message\` TEXT NOT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`processed_emails\` (
+      \`message_key\` VARCHAR(255) PRIMARY KEY,
+      \`processed_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
+  ];
+
+  const alterStatements = [
+    "ALTER TABLE `gifts` ADD COLUMN `gift_photo` LONGTEXT DEFAULT NULL",
+    "ALTER TABLE `gifts` ADD COLUMN `gift_link` TEXT DEFAULT NULL",
+    "ALTER TABLE `gifts` ADD COLUMN `buyer_user_id` INT DEFAULT NULL",
+    "ALTER TABLE `users` ADD COLUMN `email` VARCHAR(255) DEFAULT NULL UNIQUE",
+    "ALTER TABLE `users` MODIFY COLUMN `phone_number` VARCHAR(15) DEFAULT NULL",
+    "ALTER TABLE `users` ADD COLUMN `reset_code` VARCHAR(10) DEFAULT NULL",
+    "ALTER TABLE `users` ADD COLUMN `reset_expires` TIMESTAMP NULL DEFAULT NULL",
+    "ALTER TABLE `organizations` ADD COLUMN `lang` VARCHAR(5) DEFAULT 'tr'",
+    "ALTER TABLE `organizations` ADD COLUMN `iban` VARCHAR(50) DEFAULT NULL",
+    "ALTER TABLE `organizations` ADD COLUMN `iban_name` VARCHAR(255) DEFAULT NULL",
+    "ALTER TABLE `gift_comments` ADD COLUMN `parent_id` INT DEFAULT NULL",
+    "ALTER TABLE `gift_comments` ADD COLUMN `likes` INT DEFAULT 0",
+    "ALTER TABLE `gift_comments` ADD COLUMN `laughs` INT DEFAULT 0"
+  ];
 
   try {
-    await pool.query("ALTER TABLE `users` MODIFY COLUMN `phone_number` VARCHAR(15) DEFAULT NULL");
-    console.log("Database updated: modified 'phone_number' to be nullable in 'users' table.");
+    for (const sql of tableStatements) {
+      await pool.query(sql);
+    }
+    for (const sql of alterStatements) {
+      try {
+        await pool.query(sql);
+      } catch (err) {
+        // Sütun zaten varsa yoksay
+      }
+    }
+    console.log("[DB] Schema verified & initialized successfully (all 11 tables ready).");
   } catch (err) {
-    // Hata yoksayılır
+    console.error(`[DB] Initialization attempt ${attempt} failed:`, err.message);
+    if (attempt < 5) {
+      const delayMs = attempt * 3000;
+      console.log(`[DB] Retrying schema initialization in ${delayMs / 1000}s...`);
+      setTimeout(() => initDatabase(attempt + 1), delayMs);
+    }
   }
+}
 
-  try {
-    await pool.query("ALTER TABLE `gifts` ADD COLUMN `buyer_user_id` INT DEFAULT NULL");
-    console.log("Database updated: added 'buyer_user_id' column to 'gifts' table.");
-  } catch (err) {
-    // Hata yoksayılır
-  }
-
-  try {
-    await pool.query("ALTER TABLE `gifts` ADD FOREIGN KEY (`buyer_user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL");
-    console.log("Database updated: added foreign key for 'buyer_user_id' in 'gifts' table.");
-  } catch (err) {
-    // Hata yoksayılır
-  }
-
-  try {
-    await pool.query("ALTER TABLE `users` ADD COLUMN `reset_code` VARCHAR(10) DEFAULT NULL");
-    console.log("Database updated: added 'reset_code' column to 'users' table.");
-  } catch (err) {
-    // Hata yoksayılır
-  }
-
-  try {
-    await pool.query("ALTER TABLE `users` ADD COLUMN `reset_expires` TIMESTAMP DEFAULT NULL");
-    console.log("Database updated: added 'reset_expires' column to 'users' table.");
-  } catch (err) {
-    // Hata yoksayılır
-  }
-
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS \`contact_messages\` (
-        \`id\` INT AUTO_INCREMENT PRIMARY KEY,
-        \`name\` VARCHAR(255) NOT NULL,
-        \`email\` VARCHAR(255) NOT NULL,
-        \`subject\` VARCHAR(255) DEFAULT NULL,
-        \`message\` TEXT NOT NULL,
-        \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-    `);
-    console.log("Database updated: created 'contact_messages' table if not exists.");
-  } catch (err) {
-    // Hata yoksayılır
-  }
-
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS \`processed_emails\` (
-        \`message_key\` VARCHAR(255) PRIMARY KEY,
-        \`processed_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-    `);
-    console.log("Database updated: created 'processed_emails' table if not exists.");
-  } catch (err) {
-    // Hata yoksayılır
-  }
-
-  try {
-    await pool.query("ALTER TABLE `organizations` ADD COLUMN `lang` VARCHAR(5) DEFAULT 'tr'");
-    console.log("Database updated: added 'lang' column to 'organizations' table.");
-  } catch (err) {
-    // Sütun zaten varsa hata yoksayılır
-  }
-})();
+initDatabase();
 
 module.exports = pool;
-

@@ -177,8 +177,12 @@ ${bodyText}
   }
 }
 
-// Run the task periodically
+// Run the task periodically (only when explicitly enabled with AWS credentials)
 function startEmailForwarder() {
+  if (process.env.ENABLE_AWS_EMAIL_FORWARDER !== "true" || !s3Client || !sesClient) {
+    console.log("[Email Forwarder] Disabled (using external email routing or AWS credentials not enabled).");
+    return;
+  }
   console.log("[Email Forwarder] Starting S3 e-mail background routing worker (every 60 seconds)...");
   // Run 5 seconds after startup, then every 60 seconds
   setTimeout(checkAndForwardEmails, 5000);

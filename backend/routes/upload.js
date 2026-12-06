@@ -5,8 +5,9 @@ const path = require("path");
 const fs = require("fs");
 const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
 
-// Yerel yüklemeler için klasör kontrolü
-const localUploadsDir = path.join(__dirname, "..", "frontend", "uploads");
+// Yerel / Volume yüklemeleri için klasör kontrolü (server.js ile aynı yol)
+const localUploadsDir =
+  process.env.UPLOADS_DIR || path.join(__dirname, "..", "..", "frontend", "uploads");
 if (!fs.existsSync(localUploadsDir)) {
   fs.mkdirSync(localUploadsDir, { recursive: true });
 }
@@ -19,21 +20,41 @@ const upload = multer({
     fileSize: 15 * 1024 * 1024 // 15 Megabayt Sınırı
   },
   fileFilter: (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|mp4|mov|quicktime|webm|mp3|wav|mpeg/;
+    const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|mov|quicktime|webm|mp3|wav|mpeg/;
     const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
     const mimetype = allowedTypes.test(file.mimetype);
     if (extname && mimetype) {
       return cb(null, true);
     }
-    cb(new Error("Yalnızca görsel (JPEG, PNG, GIF), video (MP4, MOV, WEBM) veya ses yükleyebilirsiniz!"));
+    cb(new Error("Yalnızca görsel (JPEG, PNG, GIF, WEBP), video (MP4, MOV, WEBM) veya ses yükleyebilirsiniz!"));
   }
 });
 
-// S3 İstemcisi
-let s3 = null;
-if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
-  s3 = new S3Client({
-    region: process.env.AWS_REGION || "us-east-1",
+// Bulut Depolama İstemcisi (Cloudflare R2 öncelikli, yoksa AWS S3)
+let cloudClient = null;
+let cloudBucket = null;
+let cloudPublicUrlBase = null;
+let cloudProvider = null;
+
+if (process.env.R2_ENDPOINT && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY) {
+  cloudProvider = "Cloudflare R2";
+  cloudBucket = process.env.R2_BUCKET_NAME || "gozbebegim-media";
+  cloudPublicUrlBase = (process.env.R2_PUBLIC_URL || "").replace(/\/$/, "");
+  cloudClient = new S3Client({
+    region: process.env.R2_REGION || "auto",
+    endpoint: process.env.R2_ENDPOINT,
+    credentials: {
+      accessKeyId: process.env.R2_ACCESS_KEY_ID,
+      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
+    }
+  });
+} else if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
+  const region = process.env.AWS_REGION || "us-east-1";
+  cloudProvider = "AWS S3";
+  cloudBucket = process.env.AWS_S3_BUCKET || "gozbebegim-media";
+  cloudPublicUrlBase = `https://${cloudBucket}.s3.${region}.amazonaws.com`;
+  cloudClient = new S3Client({
+    region,
     credentials: {
       accessKeyId: process.env.AWS_ACCESS_KEY_ID,
       secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
@@ -41,7 +62,7 @@ if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
   });
 }
 
-// POST /api/upload - Medya Dosyası Yükleme (S3 ve Yerel Fallback Destekli)
+// POST /api/upload - Medya Dosyası Yükleme (Cloudflare R2 / S3 ve Yerel Fallback Destekli)
 router.post("/", (req, res) => {
   upload.single("file")(req, res, async (err) => {
     if (err) {
@@ -55,49 +76,49 @@ router.post("/", (req, res) => {
     const fileExt = path.extname(req.file.originalname).toLowerCase();
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}${fileExt}`;
     const fileMime = req.file.mimetype;
-    
+
     let mediaType = "Text";
     if (fileMime.startsWith("video")) mediaType = "Video";
     else if (fileMime.startsWith("image")) mediaType = "Image";
     else if (fileMime.startsWith("audio")) mediaType = "Audio";
 
-    // 1. AWS S3'e Yüklemeyi Dene (Eğer Tanımlıysa)
-    if (s3) {
-      const bucketName = process.env.AWS_S3_BUCKET || "gozbebegim-media";
+    // 1. Cloudflare R2 veya AWS S3'e yüklemeyi dene
+    if (cloudClient && cloudBucket) {
       try {
-        console.log(`[Upload] S3'e dosya yükleniyor: ${fileName} (${req.file.size} bytes)`);
+        console.log(`[Upload] ${cloudProvider}'ye dosya yükleniyor: ${fileName} (${req.file.size} bytes)`);
         const command = new PutObjectCommand({
-          Bucket: bucketName,
+          Bucket: cloudBucket,
           Key: fileName,
           Body: req.file.buffer,
           ContentType: fileMime
         });
 
-        await s3.send(command);
+        await cloudClient.send(command);
 
-        const fileUrl = `https://${bucketName}.s3.${process.env.AWS_REGION || "us-east-1"}.amazonaws.com/${fileName}`;
-        return res.json({
-          success: true,
-          message: "Dosya AWS S3'e başarıyla yüklendi. 🎉",
-          url: fileUrl,
-          media_type: mediaType
-        });
-      } catch (s3Error) {
-        console.error("[Upload] AWS S3 yükleme hatası, yerel depolamaya yönlendiriliyor:", s3Error);
+        if (cloudPublicUrlBase) {
+          return res.json({
+            success: true,
+            message: `Dosya ${cloudProvider}'ye başarıyla yüklendi. 🎉`,
+            url: `${cloudPublicUrlBase}/${fileName}`,
+            media_type: mediaType
+          });
+        }
+      } catch (cloudError) {
+        console.error(`[Upload] ${cloudProvider} yükleme hatası, yerel depolamaya yönlendiriliyor:`, cloudError.message);
       }
     }
 
-    // 2. S3 Yoksa Veya Hata Aldıysa Yerel Klasöre Kaydet (Fallback)
+    // 2. Bulut depolama yoksa veya hata verdiyse yerel/volume klasöre kaydet
     try {
       const localFilePath = path.join(localUploadsDir, fileName);
       console.log(`[Upload] Yerel depolamaya dosya kaydediliyor: ${localFilePath}`);
-      
+
       fs.writeFileSync(localFilePath, req.file.buffer);
 
       const localUrl = `/uploads/${fileName}`;
       return res.json({
         success: true,
-        message: "Dosya yerel sunucuya kaydedildi (S3 Fallback).",
+        message: "Dosya sunucuya başarıyla kaydedildi.",
         url: localUrl,
         media_type: mediaType
       });

@@ -195,8 +195,12 @@ ${message}
         }
       });
 
-      await sesClient.send(sendCommand);
-      console.log(`[Contact Form] Successfully sent notification email for contact form submission from ${email} to ${targetGmail}`);
+      try {
+        await sesClient.send(sendCommand);
+        console.log(`[Contact Form] Successfully sent notification email for contact form submission from ${email} to ${targetGmail}`);
+      } catch (sesError) {
+        console.error("[Contact Form] SES email notification skipped/failed (message still saved in DB):", sesError.message);
+      }
     }
 
     res.json({

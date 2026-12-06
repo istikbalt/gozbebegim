@@ -1,12 +1,13 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const express = require("express");
 const cors = require("cors");
-const path = require("path");
 const pool = require("./database/db");
 
 const app = express();
 const PORT = process.env.PORT || 5001;
+const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(__dirname, "..", "frontend", "uploads");
 
 // Middleware
 app.use(cors({
@@ -23,7 +24,7 @@ app.use(express.urlencoded({ extended: true, limit: "20mb" }));
 
 // Statik Dosyalar (assets vb. için)
 app.use(express.static(path.join(__dirname, "..", "frontend")));
-app.use("/uploads", express.static(path.join(__dirname, "..", "frontend", "uploads")));
+app.use("/uploads", express.static(UPLOADS_DIR));
 
 // API Routes
 app.use("/api/auth", require("./routes/auth"));
@@ -47,7 +48,9 @@ const cleanRoutes = [
   "/impressum", "/tr/impressum", "/en/impressum", "/de/impressum",
   "/datenschutz", "/tr/datenschutz", "/en/datenschutz", "/de/datenschutz",
   "/privacy-policy", "/tr/privacy-policy", "/en/privacy-policy", "/de/privacy-policy",
-  "/terms-of-service", "/tr/terms-of-service", "/en/terms-of-service", "/de/terms-of-service"
+  "/terms-of-service", "/tr/terms-of-service", "/en/terms-of-service", "/de/terms-of-service",
+  "/gizlilik-politikasi", "/tr/gizlilik-politikasi", "/en/gizlilik-politikasi", "/de/gizlilik-politikasi",
+  "/kullanim-kosullari", "/tr/kullanim-kosullari", "/en/kullanim-kosullari", "/de/kullanim-kosullari"
 ];
 
 app.get(cleanRoutes, (req, res) => {
@@ -64,6 +67,8 @@ app.get(cleanRoutes, (req, res) => {
   else if (cleanPath.startsWith("/datenschutz")) fileName = "datenschutz.html";
   else if (cleanPath.startsWith("/privacy-policy")) fileName = "privacy-policy.html";
   else if (cleanPath.startsWith("/terms-of-service")) fileName = "terms-of-service.html";
+  else if (cleanPath.startsWith("/gizlilik-politikasi")) fileName = "gizlilik-politikasi.html";
+  else if (cleanPath.startsWith("/kullanim-kosullari")) fileName = "kullanim-kosullari.html";
   
   res.sendFile(path.join(__dirname, "..", "frontend", fileName));
 });
@@ -94,7 +99,12 @@ app.get(["/", "/tr", "/en", "/de"], (req, res) => {
   res.sendFile(path.join(__dirname, "..", "frontend", "index.html"));
 });
 
-// Health check API
+// Lightweight liveness check for container platforms (Railway/Render)
+app.get("/healthz", (req, res) => {
+  res.status(200).json({ ok: true });
+});
+
+// Health check API (includes DB check)
 app.get("/api/health", async (req, res) => {
   try {
     const [rows] = await pool.query("SELECT 1 AS ok");
@@ -106,8 +116,8 @@ app.get("/api/health", async (req, res) => {
 
 const { startEmailForwarder } = require("./services/emailForwarder");
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Gözbebeğim server running on port ${PORT}`);
-  // Start the background email forwarding S3-to-Gmail routing service
+  // Start the background email forwarding S3-to-Gmail routing service (only if enabled)
   startEmailForwarder();
 });

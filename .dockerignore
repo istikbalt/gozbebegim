@@ -1,0 +1,17 @@
+node_modules
+backend/node_modules
+.git
+.env
+backend/.env
+ios
+android
+desktop
+scratch
+*.p12
+*.mobileprovision
+*.cer
+*.pem
+*.csr
+*.key
+*.log
+.DS_Store
