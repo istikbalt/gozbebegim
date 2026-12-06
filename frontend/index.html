@@ -261,16 +261,20 @@
       letter-spacing: 0.05em;
     }
     .premium-feature-icon {
-      font-size: 32px;
       margin-bottom: 1.25rem;
-      background: var(--bg);
-      width: 60px;
-      height: 60px;
+      background: linear-gradient(135deg, var(--pink-light) 0%, #fff6f9 100%);
+      width: 56px;
+      height: 56px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 16px;
-      border: 1px solid var(--pink-light);
+      border: 1px solid rgba(244, 192, 209, 0.7);
+      color: var(--pink-dark);
+    }
+    .premium-feature-icon svg {
+      width: 26px;
+      height: 26px;
     }
     .premium-feature-card h3 {
       font-size: 18px;
@@ -587,31 +591,96 @@
     .compare-list li:last-child { margin-bottom: 0; }
     .compare-icon { font-size: 18px; flex-shrink: 0; line-height: 1.2; }
 
-    /* Categories */
+    /* Categories — Luxury Editorial Photo Cards */
     .cat-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
     }
     .cat-card {
       background: var(--card); border: var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.75rem 1.25rem; text-align: center;
+      overflow: hidden;
+      text-align: left;
       text-decoration: none; color: var(--text);
-      transition: all 0.25s;
+      transition: all 0.3s ease;
+      display: flex; flex-direction: column;
+      box-shadow: 0 6px 24px rgba(153, 53, 86, 0.04);
     }
     .cat-card:hover {
       border-color: var(--pink-border);
       box-shadow: var(--shadow);
-      transform: translateY(-4px);
+      transform: translateY(-5px);
     }
-    .cat-icon {
-      width: 48px; height: 48px; margin: 0 auto 1rem;
-      border-radius: 14px;
+    .cat-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
       background: var(--pink-light);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--pink);
+      position: relative;
     }
-    .cat-name { font-size: 15px; font-weight: 700; margin-bottom: 0.35rem; }
-    .cat-desc { font-size: 12px; color: var(--text-ter); line-height: 1.4; }
+    .cat-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .cat-card:hover .cat-img-wrap img {
+      transform: scale(1.06);
+    }
+    .cat-body {
+      padding: 1.15rem 1.2rem 1.3rem;
+      display: flex; flex-direction: column; gap: 0.3rem;
+    }
+    .cat-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--text); }
+    .cat-desc { font-size: 12.5px; color: var(--text-sec); line-height: 1.45; }
+
+    /* Live Sample Showcase */
+    .showcase-wrap {
+      background: linear-gradient(135deg, #fff6f9 0%, #fdfbf8 100%);
+      border: 1px solid rgba(244, 192, 209, 0.65);
+      border-radius: 24px;
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 2.5rem;
+      align-items: center;
+      box-shadow: 0 18px 50px rgba(153, 53, 86, 0.06);
+    }
+    .showcase-photo {
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(80, 35, 50, 0.12);
+      aspect-ratio: 1 / 1;
+    }
+    .showcase-photo img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .showcase-cards {
+      display: flex; flex-direction: column; gap: 12px; margin-top: 1.25rem;
+    }
+    .sample-link-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 14px 18px;
+      background: #ffffff;
+      border: 1px solid #efe4e9;
+      border-radius: 14px;
+      text-decoration: none;
+      transition: all 0.22s ease;
+    }
+    .sample-link-card:hover {
+      border-color: var(--pink);
+      transform: translateX(4px);
+      box-shadow: 0 8px 24px rgba(212, 83, 126, 0.1);
+    }
+    .sample-meta strong { display: block; font-size: 15px; font-weight: 700; color: var(--text); }
+    .sample-meta span { font-size: 12.5px; color: var(--text-sec); }
+    .sample-pill {
+      font-size: 12px; font-weight: 700; color: var(--pink-dark);
+      background: var(--pink-light); padding: 6px 13px; border-radius: 99px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    @media (max-width: 900px) {
+      .showcase-wrap { grid-template-columns: 1fr; padding: 1.5rem; gap: 1.5rem; }
+      .showcase-photo { max-height: 300px; aspect-ratio: 16 / 10; }
+    }
 
     /* How */
     .how-grid {
@@ -1036,33 +1105,79 @@
     <h2 class="sec-title" id="cat-title" data-i18n="cat_title">Her özel gün için bir liste</h2>
     <div class="cat-grid">
       <a class="cat-card" href="/signup">
-        <div class="cat-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/></svg>
+        <div class="cat-img-wrap">
+          <img src="/assets/occasion-dogum.jpg" alt="Doğum hediye listesi" loading="lazy" />
         </div>
-        <div class="cat-name" data-i18n="cat_name_birth">Doğum</div>
-        <div class="cat-desc" data-i18n="cat_desc_birth">Yeni bebeğiniz için ihtiyaç listesi oluşturun</div>
+        <div class="cat-body">
+          <div class="cat-name" data-i18n="cat_name_birth">Doğum</div>
+          <div class="cat-desc" data-i18n="cat_desc_birth">Yeni bebeğiniz için ihtiyaç listesi oluşturun</div>
+        </div>
       </a>
       <a class="cat-card" href="/signup">
-        <div class="cat-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M12 3v4M8 5h8"/></svg>
+        <div class="cat-img-wrap">
+          <img src="/assets/occasion-yasgunu.jpg" alt="Yaş günü hediye listesi" loading="lazy" />
         </div>
-        <div class="cat-name" data-i18n="cat_name_birthday">Yaş Günü</div>
-        <div class="cat-desc" data-i18n="cat_desc_birthday">Her yıl tekrar eden özel günü organize edin</div>
+        <div class="cat-body">
+          <div class="cat-name" data-i18n="cat_name_birthday">Yaş Günü</div>
+          <div class="cat-desc" data-i18n="cat_desc_birthday">Her yıl tekrar eden özel günü organize edin</div>
+        </div>
       </a>
       <a class="cat-card" href="/signup">
-        <div class="cat-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 9l6 6"/></svg>
+        <div class="cat-img-wrap">
+          <img src="/assets/occasion-sunnet.jpg" alt="Sünnet hediye listesi" loading="lazy" />
         </div>
-        <div class="cat-name" data-i18n="cat_name_circumcision">Sünnet</div>
-        <div class="cat-desc" data-i18n="cat_desc_circumcision">Minik kahramanın büyük günü için liste</div>
+        <div class="cat-body">
+          <div class="cat-name" data-i18n="cat_name_circumcision">Sünnet</div>
+          <div class="cat-desc" data-i18n="cat_desc_circumcision">Minik kahramanın büyük günü için liste</div>
+        </div>
       </a>
       <a class="cat-card" href="/signup">
-        <div class="cat-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+        <div class="cat-img-wrap">
+          <img src="/assets/occasion-mezuniyet.jpg" alt="Mezuniyet hediye listesi" loading="lazy" />
         </div>
-        <div class="cat-name" data-i18n="cat_name_graduation">Mezuniyet</div>
-        <div class="cat-desc" data-i18n="cat_desc_graduation">İlkokul ve ortaokul mezuniyeti kutlaması</div>
+        <div class="cat-body">
+          <div class="cat-name" data-i18n="cat_name_graduation">Mezuniyet</div>
+          <div class="cat-desc" data-i18n="cat_desc_graduation">İlkokul ve ortaokul mezuniyeti kutlaması</div>
+        </div>
       </a>
+    </div>
+  </section>
+
+  <section class="section wrap reveal" id="ornekler" aria-labelledby="showcase-title">
+    <div class="showcase-wrap">
+      <div class="showcase-photo">
+        <img src="/assets/hero-editorial.jpg" alt="Gözbebeğim örnek hediye listeleri" loading="lazy" />
+      </div>
+      <div>
+        <div class="sec-label">Canlı Önizleme</div>
+        <h2 class="sec-title" id="showcase-title" style="margin-bottom: 0.75rem;">Gerçek bir listenin nasıl göründüğünü inceleyin</h2>
+        <p style="font-size: 14.5px; color: var(--text-sec); line-height: 1.65;">
+          Üye olmadan önce örnek aile listelerimize göz atın; hediye seçimi, hastane bilgileri ve 18 yıllık zaman kapsülü deneyimini canlı görün.
+        </p>
+        <div class="showcase-cards">
+          <a class="sample-link-card" href="/ayse-demir/zeynep-dogum-2027">
+            <div class="sample-meta">
+              <strong>Zeynep'in Doğum Listesi</strong>
+              <span>İstanbul · Acıbadem Maslak · Zaman Kapsülü Aktif</span>
+            </div>
+            <span class="sample-pill">Listeyi Gör →</span>
+          </a>
+          <a class="sample-link-card" href="/elif-kaya/efe-yasgunu-2027">
+            <div class="sample-meta">
+              <strong>Efe'nin 1 Yaş Günü Listesi</strong>
+              <span>Ankara · Yaşa Özel Oyuncak & İhtiyaçlar</span>
+            </div>
+            <span class="sample-pill">Listeyi Gör →</span>
+          </a>
+          <a class="sample-link-card" href="/merve-yilmaz/kaan-sunnet-2027">
+            <div class="sample-meta">
+              <strong>Kaan'ın Sünnet Töreni</strong>
+              <span>İzmir · Tebrik Panosu & Hediye Takibi</span>
+            </div>
+            <span class="sample-pill">Listeyi Gör →</span>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1095,42 +1210,54 @@
     <div class="features-premium-grid">
       <div class="premium-feature-card">
         <div class="premium-feature-badge" data-i18n="premium_badge_new">YENİ</div>
-        <div class="premium-feature-icon">🎁</div>
+        <div class="premium-feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        </div>
         <h3 data-i18n="feat_surprise_title">Gelişmiş Sürpriz Modu</h3>
         <p data-i18n="feat_surprise_desc">Anne listede hediyenin sadece "alındı" olduğunu görür. Kimin aldığını ve ne not yazdığını hediye açılış gününe kadar göremez. Gizem ve heyecan son ana kadar korunur!</p>
       </div>
 
       <div class="premium-feature-card">
         <div class="premium-feature-badge" data-i18n="premium_badge_ai">YAPAY ZEKA</div>
-        <div class="premium-feature-icon">🤖</div>
+        <div class="premium-feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="M19 3v4M21 5h-4M5 17v3M6.5 18.5h-3"/></svg>
+        </div>
         <h3 data-i18n="feat_ai_title">Gemini AI Hediye Asistanı</h3>
         <p data-i18n="feat_ai_desc">Çocuğunuzun yaşına, ilgi alanlarına ve belirlediğiniz bütçeye göre en uygun hediye önerilerini saniyeler içinde Trendyol/Amazon linkleri ile üretin ve tek tıkla listenize ekleyin.</p>
       </div>
 
       <div class="premium-feature-card">
         <div class="premium-feature-badge" data-i18n="premium_badge_memories">ANILAR SOLMASIN</div>
-        <div class="premium-feature-icon">⏳</div>
+        <div class="premium-feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+        </div>
         <h3 data-i18n="feat_capsule_title">18 Yıllık Zaman Kapsülü</h3>
         <p data-i18n="feat_capsule_desc">Akraba ve dostlarınız tebrik mesajlarını, video ve ses kayıtlarını 18 yıl sonrasına kilitleyebilir. Dijital mektuplar çocuk 18 yaşına bastığı gün törenle açılır!</p>
       </div>
 
       <div class="premium-feature-card">
         <div class="premium-feature-badge" data-i18n="premium_badge_soon">YAKINDA</div>
-        <div class="premium-feature-icon">🪙</div>
+        <div class="premium-feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.1 1.3-2 3-2s3 .9 3 2-1.3 2-3 2-3 .9-3 2 1.3 2 3 2 3-.9 3-2"/></svg>
+        </div>
         <h3 data-i18n="feat_gold_title">Takı Sandığı & EFT</h3>
         <p data-i18n="feat_gold_desc">Çeyrek/gram altın veya nakit hediyeler için veli IBAN'ı tanımlanır. Test yayını sonrasında bu özellik misafirlerinize aktif edildiğinde otomatik olarak Takı Sandığınız dolmaya başlar.</p>
       </div>
 
       <div class="premium-feature-card">
         <div class="premium-feature-badge" data-i18n="premium_badge_family">TÜM AİLE BİR ARADA</div>
-        <div class="premium-feature-icon">👥</div>
+        <div class="premium-feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
         <h3 data-i18n="feat_family_title">Akrabalık Aile Çemberi</h3>
         <p data-i18n="feat_family_desc">WhatsApp davet kodlarıyla dede, teyze, amca ve kuzenleri ortak çembere davet edin. Tüm özel günler için ortak doğum günü takvimine ve ortak hediye havuzuna erişin.</p>
       </div>
 
       <div class="premium-feature-card">
         <div class="premium-feature-badge" data-i18n="premium_badge_hospital">HASTANE MODÜLÜ</div>
-        <div class="premium-feature-icon">🏥</div>
+        <div class="premium-feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
         <h3 data-i18n="feat_hosp_title">Ziyaretçi & Konum Bilgileri</h3>
         <p data-i18n="feat_hosp_desc">Doğum veya hastane ziyaretlerinde oda numarası, ziyaret saatleri ve yol haritası (Google Haritalar) gibi detayları tek ekranda misafirlerinize şıkça sunun.</p>
       </div>

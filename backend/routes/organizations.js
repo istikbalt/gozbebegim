@@ -663,20 +663,25 @@ router.post("/", async (req, res) => {
     const [parents] = await connection.query("SELECT first_name, last_name FROM users WHERE id = ?", [parent_id]);
     const parent = parents[0];
 
-    // Slug ve Parent_Slug oluşturma
-    // Örn: Ayşe Demir -> ayse-demir
-    const parentSlug = `${parent.first_name}-${parent.last_name}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "-")
-      .replace(/-+/g, "-");
+    // Türkçe karakter destekli temiz slug oluşturucu (Ayşe Demir -> ayse-demir)
+    const toCleanSlug = (str) =>
+      String(str || "")
+        .replace(/ğ/g, "g").replace(/Ğ/g, "g")
+        .replace(/ü/g, "u").replace(/Ü/g, "u")
+        .replace(/ş/g, "s").replace(/Ş/g, "s")
+        .replace(/ı/g, "i").replace(/İ/g, "i").replace(/I/g, "i")
+        .replace(/ö/g, "o").replace(/Ö/g, "o")
+        .replace(/ç/g, "c").replace(/Ç/g, "c")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
 
-    // Örn: Zeynep Doğum 2025 -> zeynep-dogum-2025
+    const parentSlug = toCleanSlug(`${parent.first_name}-${parent.last_name}`);
+
+    // Örn: Zeynep Doğum 2027 -> zeynep-dogum-2027
     const year = new Date(date).getFullYear();
     const typeEnglish = type === "Doğum" ? "dogum" : type === "Sünnet" ? "sunnet" : type === "Yaş Günü" ? "yasgunu" : "mezuniyet";
-    const slug = `${childName}-${typeEnglish}-${year}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "-")
-      .replace(/-+/g, "-");
+    const slug = toCleanSlug(`${childName}-${typeEnglish}-${year}`);
 
     // Kaçıncı yaş günü olduğunu başlığa ekle
     let title = `${childName}'in ${type} Organizasyonu`;

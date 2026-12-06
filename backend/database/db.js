@@ -230,6 +230,9 @@ async function initDatabase(attempt = 1) {
     }
     // Clean up any synthetic automated QA test accounts if present
     await pool.query("DELETE FROM `users` WHERE `email` LIKE 'qa_%@gozbebegim-test.local'");
+    // Fix legacy Turkish hyphenated slugs on sample registries if present
+    await pool.query("UPDATE `organizations` SET `parent_slug` = 'ayse-demir' WHERE `parent_slug` = 'ay-e-demir'");
+    await pool.query("UPDATE `organizations` SET `parent_slug` = 'merve-yilmaz' WHERE `parent_slug` = 'merve-y-lmaz'");
     console.log("[DB] Schema verified & initialized successfully (all 11 tables ready).");
   } catch (err) {
     console.error(`[DB] Initialization attempt ${attempt} failed:`, err.message);
