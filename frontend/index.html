@@ -1013,20 +1013,11 @@
     </div>
   </nav>
 
-  <div class="ticker-wrap">
-    <div class="ticker">
-      <div class="ticker__item" data-i18n="ticker_text">💝 Bebeğinizin hediye listesini 1 dakikada ücretsiz oluşturun, WhatsApp'ta paylaşın — aynı hediye iki kez alınmasın!</div>
-      <div class="ticker__item" data-i18n="ticker_text">💝 Bebeğinizin hediye listesini 1 dakikada ücretsiz oluşturun, WhatsApp'ta paylaşın — aynı hediye iki kez alınmasın!</div>
-      <div class="ticker__item" data-i18n="ticker_text">💝 Bebeğinizin hediye listesini 1 dakikada ücretsiz oluşturun, WhatsApp'ta paylaşın — aynı hediye iki kez alınmasın!</div>
-      <div class="ticker__item" data-i18n="ticker_text">💝 Bebeğinizin hediye listesini 1 dakikada ücretsiz oluşturun, WhatsApp'ta paylaşın — aynı hediye iki kez alınmasın!</div>
-    </div>
-  </div>
-
   <main id="main-content">
   <header class="hero wrap">
     <div class="hero-grid">
       <div class="hero-copy reveal">
-        <div class="hero-badge" data-i18n="hero_badge">🎉 Türkiye'nin ilk çocuk hediye listesi platformu</div>
+        <div class="hero-badge"><span style="width:7px;height:7px;border-radius:50%;background:var(--pink);display:inline-block;flex-shrink:0;" aria-hidden="true"></span> <span data-i18n="hero_badge">Türkiye'nin ilk çocuk hediye listesi platformu</span></div>
         <h1 data-i18n="hero_title">
           Aynı hediyeyi<br />
           <span class="accent">5 kişi almadan</span><br />
@@ -1040,7 +1031,7 @@
         <!-- Dinamik Hediye Listesi Arama Kutusu -->
         <div class="search-container">
           <div class="search-box">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon" aria-hidden="true" style="display:inline-flex;align-items:center;color:var(--text-ter);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
             <input type="text" id="search-input" data-i18n="search_placeholder" placeholder="Sevdiklerinizin listesini arayın (Çocuk adı, veli adı...)" autocomplete="off" />
             <button type="button" id="search-btn" class="btn-search" data-i18n="btn_search">Ara</button>
           </div>
@@ -1048,14 +1039,12 @@
         </div>
 
         <div class="hero-btns">
-          <a class="btn-big btn-big-pink" href="/signup" data-i18n="hero_btn_create">🍼 Ücretsiz liste oluştur</a>
+          <a class="btn-big btn-big-pink" href="/signup" data-i18n="hero_btn_create">Ücretsiz liste oluştur →</a>
           <a class="btn-big btn-big-ghost" href="#nasil" data-i18n="hero_btn_how">Nasıl çalışır?</a>
         </div>
         <div class="social-proof">
-          <div class="avatars" aria-hidden="true">
-            <span>A</span><span>K</span><span>M</span><span>Y</span>
-          </div>
-          <span data-i18n="social_proof_text">Bu hafta <strong>47 aile</strong> liste oluşturdu</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d9e75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span data-i18n="social_proof_text">Tamamen ücretsiz · Kredi kartı gerekmez · Misafirler üye olmadan katılır</span>
         </div>
       </div>
 
@@ -1064,8 +1053,8 @@
           <div class="phone-screen">
             <div class="phone-header">
               <div>
-                <div class="phone-title" data-i18n="phone_title">🍼 Zeynep'in Doğumu</div>
-                <div class="phone-meta" data-i18n="phone_meta">📍 İstanbul · 14 Şubat 2027</div>
+                <div class="phone-title" data-i18n="phone_title">Zeynep'in Doğumu</div>
+                <div class="phone-meta" data-i18n="phone_meta">İstanbul · 14 Şubat 2027</div>
               </div>
               <div class="phone-dot" title="Aktif liste"></div>
             </div>
@@ -1108,7 +1097,7 @@
               </div>
             </div>
             <div style="margin-top: 12px; text-align: center;">
-              <a href="/ayse-demir/zeynep-dogum-2027" style="font-size: 12px; font-weight: 700; color: var(--pink-dark); text-decoration: none;">Canlı örneği incele →</a>
+              <a href="/ayse-demir/zeynep-dogum-2027" data-i18n="phone_live_preview_link" style="font-size: 12px; font-weight: 700; color: var(--pink-dark); text-decoration: none;">Canlı örneği incele →</a>
             </div>
           </div>
         </div>
@@ -1148,19 +1137,19 @@
       <div class="compare-card before">
         <span class="compare-tag" data-i18n="compare_tag_before">✕ Önceden</span>
         <ul class="compare-list">
-          <li><span class="compare-icon">😩</span> <span data-i18n="compare_before_li1">5 kişi aynı pike takımını getiriyor</span></li>
-          <li><span class="compare-icon">📞</span> <span data-i18n="compare_before_li2">"Ne alsak?" sorusuyla telefon şarjı bitiyor</span></li>
-          <li><span class="compare-icon">🤷</span> <span data-i18n="compare_before_li3">Gerçekten lazım olan şeyler alınmıyor</span></li>
-          <li><span class="compare-icon">💸</span> <span data-i18n="compare_before_li4">Para çöpe gidiyor, ev yer kaplıyor</span></li>
+          <li><span class="compare-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#993556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span> <span data-i18n="compare_before_li1">5 kişi aynı pike takımını getiriyor</span></li>
+          <li><span class="compare-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#993556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span> <span data-i18n="compare_before_li2">"Ne alsak?" sorusuyla telefon şarjı bitiyor</span></li>
+          <li><span class="compare-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#993556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span> <span data-i18n="compare_before_li3">Gerçekten lazım olan şeyler alınmıyor</span></li>
+          <li><span class="compare-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#993556" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span> <span data-i18n="compare_before_li4">Para çöpe gidiyor, ev yer kaplıyor</span></li>
         </ul>
       </div>
       <div class="compare-card after">
         <span class="compare-tag" data-i18n="compare_tag_after">✓ gözbebeğim ile</span>
         <ul class="compare-list">
-          <li><span class="compare-icon">🎁</span> <span data-i18n="compare_after_li1">Herkes farklı bir hediye alıyor</span></li>
-          <li><span class="compare-icon">📱</span> <span data-i18n="compare_after_li2">WhatsApp'ta link paylaşmak yeterli</span></li>
-          <li><span class="compare-icon">✔️</span> <span data-i18n="compare_after_li3">İhtiyaç listesi eksiksiz tamamlanıyor</span></li>
-          <li><span class="compare-icon">💝</span> <span data-i18n="compare_after_li4">Herkes mutlu, hiçbir şey çakışmıyor</span></li>
+          <li><span class="compare-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d9e75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span> <span data-i18n="compare_after_li1">Herkes farklı bir hediye alıyor</span></li>
+          <li><span class="compare-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d9e75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span> <span data-i18n="compare_after_li2">WhatsApp'ta link paylaşmak yeterli</span></li>
+          <li><span class="compare-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d9e75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span> <span data-i18n="compare_after_li3">İhtiyaç listesi eksiksiz tamamlanıyor</span></li>
+          <li><span class="compare-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d9e75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span> <span data-i18n="compare_after_li4">Herkes mutlu, hiçbir şey çakışmıyor</span></li>
         </ul>
       </div>
     </div>
@@ -1230,32 +1219,32 @@
         </picture>
       </div>
       <div>
-        <div class="sec-label">Canlı Önizleme</div>
-        <h2 class="sec-title" id="showcase-title" style="margin-bottom: 0.75rem;">Gerçek bir listenin nasıl göründüğünü inceleyin</h2>
-        <p style="font-size: 14.5px; color: var(--text-sec); line-height: 1.65;">
+        <div class="sec-label" data-i18n="showcase_label">Canlı Önizleme</div>
+        <h2 class="sec-title" id="showcase-title" data-i18n="showcase_title" style="margin-bottom: 0.75rem;">Gerçek bir listenin nasıl göründüğünü inceleyin</h2>
+        <p data-i18n="showcase_desc" style="font-size: 14.5px; color: var(--text-sec); line-height: 1.65;">
           Üye olmadan önce örnek aile listelerimize göz atın; hediye seçimi, hastane bilgileri ve 18 yıllık zaman kapsülü deneyimini canlı görün.
         </p>
         <div class="showcase-cards">
           <a class="sample-link-card" href="/ayse-demir/zeynep-dogum-2027">
             <div class="sample-meta">
-              <strong>Zeynep'in Doğum Listesi</strong>
-              <span>İstanbul · Acıbadem Maslak · Zaman Kapsülü Aktif</span>
+              <strong data-i18n="showcase_sample_1_title">Zeynep'in Doğum Listesi</strong>
+              <span data-i18n="showcase_sample_1_sub">İstanbul · Acıbadem Maslak · Zaman Kapsülü Aktif</span>
             </div>
-            <span class="sample-pill">Listeyi Gör →</span>
+            <span class="sample-pill" data-i18n="showcase_btn_view">Listeyi Gör →</span>
           </a>
           <a class="sample-link-card" href="/elif-kaya/efe-yasgunu-2027">
             <div class="sample-meta">
-              <strong>Efe'nin 1 Yaş Günü Listesi</strong>
-              <span>Ankara · Yaşa Özel Oyuncak & İhtiyaçlar</span>
+              <strong data-i18n="showcase_sample_2_title">Efe'nin 1 Yaş Günü Listesi</strong>
+              <span data-i18n="showcase_sample_2_sub">Ankara · Yaşa Özel Oyuncak & İhtiyaçlar</span>
             </div>
-            <span class="sample-pill">Listeyi Gör →</span>
+            <span class="sample-pill" data-i18n="showcase_btn_view">Listeyi Gör →</span>
           </a>
           <a class="sample-link-card" href="/merve-yilmaz/kaan-sunnet-2027">
             <div class="sample-meta">
-              <strong>Kaan'ın Sünnet Töreni</strong>
-              <span>İzmir · Tebrik Panosu & Hediye Takibi</span>
+              <strong data-i18n="showcase_sample_3_title">Kaan'ın Sünnet Töreni</strong>
+              <span data-i18n="showcase_sample_3_sub">İzmir · Tebrik Panosu & Hediye Takibi</span>
             </div>
-            <span class="sample-pill">Listeyi Gör →</span>
+            <span class="sample-pill" data-i18n="showcase_btn_view">Listeyi Gör →</span>
           </a>
         </div>
       </div>
@@ -1412,7 +1401,7 @@
     <div class="cta-box">
       <h2 id="cta-title" data-i18n="cta_header">Hemen başlayın, ücretsiz</h2>
       <p data-i18n="cta_desc">Dakikalar içinde listenizi oluşturun ve WhatsApp'ta paylaşın.</p>
-      <a class="btn-white" href="/signup" data-i18n="cta_btn">🍼 Liste oluştur →</a>
+      <a class="btn-white" href="/signup" data-i18n="cta_btn">Ücretsiz Liste Oluştur →</a>
     </div>
   </section>
 
@@ -1472,8 +1461,8 @@
               row.classList.remove('pending');
               row.classList.add('done');
               if (check) check.textContent = '✓';
-              if (byEl) byEl.textContent = 'Örnek: Siz seçtiniz ✓';
-              btn.textContent = 'Geri al';
+              if (byEl) byEl.textContent = getTransVal('demo_picked_by', 'Örnek: Siz seçtiniz ✓');
+              btn.textContent = getTransVal('demo_undo', 'Geri al');
               btn.style.background = '#e8f7f1';
               btn.style.color = '#1d9e75';
               demoBought++;
@@ -1645,8 +1634,8 @@
       });
     })();
   </script>
-  <script src="/js/config.js?v=3"></script>
-  <script src="/js/i18n.js?v=3"></script>
+  <script src="/js/config.js?v=4"></script>
+  <script src="/js/i18n.js?v=4"></script>
   <script src="/js/alerts.js?v=2"></script>
 </body>
 </html>

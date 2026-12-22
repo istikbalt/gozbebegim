@@ -1487,8 +1487,8 @@
     if (!bar) return;
     const categories = Array.from(new Set(gifts.map(g => g.category).filter(Boolean)));
     const chips = [
-      { key: "ALL", label: "Tümü" },
-      { key: "OPEN", label: "Alınabilirler" },
+      { key: "ALL", label: getTransVal("filter_all", "Tümü") },
+      { key: "OPEN", label: getTransVal("filter_available", "Alınabilirler") },
       ...categories.map(cat => ({ key: `CAT:${cat}`, label: cat }))
     ];
     bar.innerHTML = "";
@@ -1957,9 +1957,14 @@
   }
 
   function shareOnWhatsApp() {
-    const title = (orgData && orgData.title) ? orgData.title : "gözbebeğim.com Hediye Listesi";
-    const text = `${title} 🎁✨\nAynı hediyeden iki tane alınmaması için ihtiyaç listemizi ve anı sayfamızı burada topladık:\n${window.location.href}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
+    const title = (orgData && orgData.title) ? orgData.title : "gözbebeğim.com";
+    const msg = activeLang === "en"
+      ? `${title}\nBrowse our gift registry and leave a memory here:\n${window.location.href}`
+      : activeLang === "de"
+      ? `${title}\nHier findet ihr unsere Wunschliste und das Gästebuch:\n${window.location.href}`
+      : `${title}\nAynı hediyeden iki tane alınmaması için ihtiyaç listemizi ve anı sayfamızı burada topladık:\n${window.location.href}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   }
 
   function loadMockData() {

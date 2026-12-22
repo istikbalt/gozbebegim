@@ -30,10 +30,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="/css/profil.css" />
-  <script src="/js/config.js?v=3"></script>
-  <script src="/js/i18n.js?v=3"></script>
-  <script defer src="/js/profil.js?v=2"></script>
+  <link rel="stylesheet" href="/css/profil.css?v=4" />
+  <script src="/js/config.js?v=4"></script>
+  <script src="/js/i18n.js?v=4"></script>
+  <script defer src="/js/profil.js?v=4"></script>
   <script defer src="/js/alerts.js?v=2"></script>
 </head>
 <body>
@@ -86,7 +86,7 @@
     </div>
     <button type="button" class="whatsapp-share-btn" onclick="shareOnWhatsApp()">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-      <span>WhatsApp'ta Paylaş</span>
+      <span data-i18n="btn_share_whatsapp">WhatsApp'ta Paylaş</span>
     </button>
   </div>
 
@@ -112,16 +112,16 @@
 
   <!-- Hastane Ziyaret & Çiçek Siparişi Kartı -->
   <div class="card" id="hospitalCard" style="display: none; background: linear-gradient(135deg, var(--pink-light) 0%, #ffffff 100%); border: 1.5px solid var(--pink-border); margin-top: 1rem; transition: background-color 0.4s ease, border-color 0.4s ease;">
-    <div class="pinned-label" style="display: flex; align-items: center; gap: 8px;">🏥 Ziyaretçi & Hastane Bilgileri</div>
+    <div class="pinned-label" style="display: flex; align-items: center; gap: 8px;" data-i18n="hosp_title">🏥 Ziyaretçi &amp; Hastane Bilgileri</div>
     <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
       <div style="font-size: 15px; font-weight: 700; color: var(--pink-dark);" id="displayHospitalName">—</div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div style="background: rgba(255,255,255,0.7); border: var(--border); border-radius: var(--radius-md); padding: 10px; display: flex; flex-direction: column; gap: 4px;">
-          <span style="font-size: 11px; color: var(--text-sec); font-weight: 600;">Oda Numarası</span>
+          <span style="font-size: 11px; color: var(--text-sec); font-weight: 600;" data-i18n="hosp_room">Oda Numarası</span>
           <span style="font-size: 14px; font-weight: 700; color: var(--text);" id="displayHospitalRoom">—</span>
         </div>
         <div style="background: rgba(255,255,255,0.7); border: var(--border); border-radius: var(--radius-md); padding: 10px; display: flex; flex-direction: column; gap: 4px;">
-          <span style="font-size: 11px; color: var(--text-sec); font-weight: 600;">Ziyaret Saatleri</span>
+          <span style="font-size: 11px; color: var(--text-sec); font-weight: 600;" data-i18n="hosp_hours">Ziyaret Saatleri</span>
           <span style="font-size: 14px; font-weight: 700; color: var(--text);" id="displayVisitHours">—</span>
         </div>
       </div>
@@ -136,7 +136,7 @@
   <div class="profile-content-grid">
     <!-- Genel Mesaj Panosu Kolonu (Üstte) -->
     <div class="card">
-      <div class="sec-title" data-i18n="sec_messages"><div class="dot"></div> Genel mesajlar</div>
+      <div class="sec-title"><div class="dot"></div> <span data-i18n="sec_messages">Genel mesajlar</span></div>
       <div class="scrollable-panel">
         <div class="msg-list" id="msgList"></div>
       </div>
@@ -195,7 +195,7 @@
               <input class="form-input" id="takiAmount" type="number" min="1" placeholder="Miktar girin (₺)" style="padding: 6px 12px; font-size: 13px;" />
             </div>
             <input class="form-input" id="takiName" type="text" placeholder="Adınız Soyadınız" style="padding: 6px 12px; font-size: 13px; margin-top: 4px;" />
-            <input class="form-input" id="takiPhone" type="text" placeholder="Telefon veya E-posta" style="padding: 6px 12px; font-size: 13px;" />
+            <input class="form-input" id="takiPhone" type="text" data-i18n="taki_phone_placeholder" placeholder="Telefon veya E-posta" style="padding: 6px 12px; font-size: 13px;" />
             <label class="form-check" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sec); cursor: pointer; margin: 2px 0;">
               <input type="checkbox" id="takiAnon" style="width: 15px; height: 15px; margin: 0;" />
               <span data-i18n="lbl_anon_visible">İsmim anonim görünsün</span>
@@ -247,14 +247,14 @@
 
   <div class="viral-footer-cta">
     <div class="viral-footer-text">
-      <strong>Çocuğunuzun özel günü mü yaklaşıyor? 🍼✨</strong>
-      <span>Siz de 1 dakikada ücretsiz hediye listesi ve 18 yıllık dijital zaman kapsülü oluşturun.</span>
+      <strong data-i18n="viral_cta_title">Çocuğunuzun özel günü mü yaklaşıyor?</strong>
+      <span data-i18n="viral_cta_desc">Siz de 1 dakikada ücretsiz hediye listesi ve 18 yıllık dijital zaman kapsülü oluşturun.</span>
     </div>
-    <a href="/signup" class="viral-footer-btn">Ücretsiz Liste Oluştur →</a>
+    <a href="/signup" class="viral-footer-btn" data-i18n="viral_cta_btn">Ücretsiz Liste Oluştur →</a>
   </div>
 
   <div class="page-footer">
-    <a href="/">gözbebeğim.com</a> ile oluşturuldu &nbsp;·&nbsp; <a href="/signup">Liste oluştur</a>
+    <a href="/">gözbebeğim.com</a> <span data-i18n="footer_created_with">ile oluşturuldu</span> &nbsp;·&nbsp; <a href="/signup" data-i18n="footer_create_list_link">Liste oluştur</a>
   </div>
 </div>
 
@@ -391,7 +391,7 @@
       </div>
       <div class="modal-actions" style="margin-top:1.25rem; flex-wrap: wrap;">
         <button class="modal-btn-ghost" onclick="closeModal('buyModal')" data-i18n="modal_success_btn">Tamam</button>
-        <button class="modal-btn-primary" id="buyStep2BoughtBtn" onclick="proceedToBoughtAfterReserve()">🎉 Şimdi Aldım &amp; Fotoğraf/Link Ekle</button>
+        <button class="modal-btn-primary" id="buyStep2BoughtBtn" onclick="proceedToBoughtAfterReserve()" data-i18n="btn_bought_now_photo">Şimdi Aldım &amp; Fotoğraf/Link Ekle</button>
       </div>
     </div>
   </div>

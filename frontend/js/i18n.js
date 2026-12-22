@@ -11,18 +11,21 @@
       ticker_text: "💝 Bebeğinizin hediye listesini 1 dakikada ücretsiz oluşturun, WhatsApp'ta paylaşın — aynı hediye iki kez alınmasın!",
 
       // Landing Hero
-      hero_badge: "🎉 Türkiye'nin ilk çocuk hediye listesi platformu",
+      hero_badge: "Türkiye'nin ilk çocuk hediye listesi platformu",
       hero_title: "Aynı hediyeyi<br /><span class=\"accent\">5 kişi almadan</span><br />önce biz buradayız",
       hero_sub: "Doğum, yaş günü, sünnet ve mezuniyette ihtiyaç listenizi oluşturun, WhatsApp'ta paylaşın. Sevdikleriniz neyin alındığını anlık görsün.",
       search_placeholder: "Sevdiklerinizin listesini arayın (Çocuk adı, veli adı...)",
       btn_search: "Ara",
-      hero_btn_create: "🍼 Ücretsiz liste oluştur",
+      hero_btn_create: "Ücretsiz liste oluştur →",
       hero_btn_how: "Nasıl çalışır?",
-      social_proof_text: "Bu hafta <strong>47 aile</strong> liste oluşturdu",
+      social_proof_text: "Tamamen ücretsiz · Kredi kartı gerekmez · Misafirler üye olmadan katılır",
 
       // Landing Mock Phone
-      phone_title: "🍼 Zeynep'in Doğumu",
-      phone_meta: "📍 İstanbul · 15 Mart 2026",
+      phone_title: "Zeynep'in Doğumu",
+      phone_meta: "İstanbul · 14 Şubat 2027",
+      phone_live_preview_link: "Canlı örneği incele →",
+      demo_picked_by: "Örnek: Siz seçtiniz ✓",
+      demo_undo: "Geri al",
       phone_stat_guests: "Katılan",
       phone_stat_bought: "Alındı",
       phone_stat_completed: "Tamam",
@@ -79,9 +82,27 @@
       how_step_3_title: "Çakışma olmaz",
       how_step_3_desc: "Herkes ne alacağını seçer, listede görünür. Aynı hediyeyi iki kişi almaz; fotoğrafını paylaşarak anı bırakır.",
 
+      // Landing Showcase
+      showcase_label: "Canlı Önizleme",
+      showcase_title: "Gerçek bir listenin nasıl göründüğünü inceleyin",
+      showcase_desc: "Üye olmadan önce örnek aile listelerimize göz atın; hediye seçimi, hastane bilgileri ve 18 yıllık zaman kapsülü deneyimini canlı görün.",
+      showcase_sample_1_title: "Zeynep'in Doğum Listesi",
+      showcase_sample_1_sub: "İstanbul · Acıbadem Maslak · Zaman Kapsülü Aktif",
+      showcase_sample_2_title: "Efe'nin 1 Yaş Günü Listesi",
+      showcase_sample_2_sub: "Ankara · Yaşa Özel Oyuncak & İhtiyaçlar",
+      showcase_sample_3_title: "Kaan'ın Sünnet Töreni",
+      showcase_sample_3_sub: "İzmir · Tebrik Panosu & Hediye Takibi",
+      showcase_btn_view: "Listeyi Gör →",
+
       // Landing Premium Features
       premium_label: "Benzersiz Teknolojiler",
       premium_title: "Sıradan Hediye Listelerinin Ötesinde",
+      premium_badge_new: "YENİ",
+      premium_badge_ai: "YAPAY ZEKA",
+      premium_badge_memories: "ANILAR SOLMASIN",
+      premium_badge_soon: "YAKINDA",
+      premium_badge_family: "TÜM AİLE BİR ARADA",
+      premium_badge_hospital: "HASTANE MODÜLÜ",
       feat_surprise_title: "Gelişmiş Sürpriz Modu",
       feat_surprise_desc: "Anne listede hediyenin sadece \"alındı\" olduğunu görür. Kimin aldığını ve ne not yazdığını hediye açılış gününe kadar göremez. Gizem ve heyecan son ana kadar korunur!",
       feat_ai_title: "Gemini AI Hediye Asistanı",
@@ -120,7 +141,56 @@
       // Landing CTA
       cta_header: "Hemen başlayın, ücretsiz",
       cta_desc: "Dakikalar içinde listenizi oluşturun ve WhatsApp'ta paylaşın.",
-      cta_btn: "🍼 Liste oluştur →",
+      cta_btn: "Ücretsiz Liste Oluştur →",
+
+      // Signup & Auth Extra Keys
+      signup_label_user: "E-posta veya Telefon Numaranız",
+      signup_placeholder_user: "ayse@demir.com veya 0555 123 4567",
+      signup_label_password: "Şifreniz",
+      signup_placeholder_password: "••••••••",
+      signup_btn_loading: "Hesap oluşturuluyor...",
+      signup_alert_success_inline: "Hesabınız oluşturuldu! İlk hediye listenizi hazırlama ekranına geçiyorsunuz...",
+      pw_show: "Göster",
+      pw_hide: "Gizle",
+
+      // Profile & Dashboard Extra Keys
+      btn_share_whatsapp: "WhatsApp'ta Paylaş",
+      filter_all: "Tümü",
+      filter_available: "Alınabilirler",
+      btn_bought_now_photo: "Şimdi Aldım & Fotoğraf/Link Ekle",
+      viral_cta_title: "Çocuğunuzun özel günü mü yaklaşıyor?",
+      viral_cta_desc: "Siz de 1 dakikada ücretsiz hediye listesi ve 18 yıllık dijital zaman kapsülü oluşturun.",
+      viral_cta_btn: "Ücretsiz Liste Oluştur →",
+      footer_created_with: "ile oluşturuldu",
+      footer_create_list_link: "Liste oluştur",
+      taki_phone_placeholder: "Telefon veya E-posta",
+
+      // Create Organization Page
+      co_back: "Geri dön",
+      co_title: "Yeni Organizasyon Başlat",
+      co_sub: "Hediye listeniz dakikalar içinde hazır olacak ve WhatsApp'ta paylaşabileceksiniz.",
+      co_cat_label: "Organizasyon Kategorisi",
+      co_child_label: "Çocuk Bilgisi",
+      co_child_hint: "Bir çocuk seçin veya yeni bir çocuk ekleyin (Tam doğum tarihi gerekmez):",
+      co_child_new: "+ Yeni Çocuk Ekle",
+      co_child_name_ph: "Çocuğun Adı (örn: Zeynep)",
+      co_child_gender_unknown: "Cinsiyet seçin",
+      co_child_gender_girl: "Kız",
+      co_child_gender_boy: "Erkek",
+      co_child_age_ph: "Çocuğun Yaşı (örn: 13)",
+      co_date_label: "Tahmini / Tören Tarihi",
+      co_city_label: "Şehir",
+      co_hospital_label: "Hastane veya Tören Salonu (İsteğe bağlı)",
+      co_hospital_ph: "Örn: Acıbadem Maslak Hastanesi veya Tören Salonu",
+      co_visit_toggle: "Ziyaretçi & Oda Detayları (İsteğe Bağlı)",
+      co_visit_hint: "Yukarıda girdiğiniz hastane/mekan için oda numarası, ziyaret saatleri ve Google Harita konumunu ekleyin.",
+      co_room_label: "Oda Numarası",
+      co_hours_label: "Ziyaret Saatleri",
+      co_maps_label: "Google Harita Konumu Linki (Maps URL)",
+      co_notes_label: "Misafirlere Özel Aile Notu (İsteğe bağlı)",
+      co_notes_ph: "Örn: Aynı hediyeden iki tane alınmaması için ihtiyaç listemizi burada topladık...",
+      co_submit_btn: "Listeyi Otomatik Oluştur →",
+      co_submitting: "Oluşturuluyor...",
 
       // Landing Footer Links
       footer_home: "Ana sayfa",
@@ -427,18 +497,21 @@
       ticker_text: "💝 Create your free baby & kids gift registry in 1 minute and share on WhatsApp — no more duplicate gifts!",
 
       // Landing Hero
-      hero_badge: "🎉 The first children's gift registry platform",
+      hero_badge: "Smart children's gift registry & family memories",
       hero_title: "Before <span class=\"accent\">5 people buy</span><br />the same gift,<br />we are here",
       hero_sub: "Create a gift registry for births, birthdays, circumcisions, and graduations. Share it on WhatsApp so loved ones see what's bought in real-time.",
       search_placeholder: "Search for a loved one's registry (Child's name, parent's name...)",
       btn_search: "Search",
-      hero_btn_create: "🍼 Create Free Registry",
+      hero_btn_create: "Create Free Registry →",
       hero_btn_how: "How it works?",
-      social_proof_text: "This week <strong>47 families</strong> created a list",
+      social_proof_text: "Completely free · No credit card · Guests join without signing up",
 
       // Landing Mock Phone
-      phone_title: "🍼 Zeynep's Baby Shower",
-      phone_meta: "📍 New York · March 15, 2026",
+      phone_title: "Zeynep's Baby Shower",
+      phone_meta: "Istanbul · February 14, 2027",
+      phone_live_preview_link: "Explore live sample →",
+      demo_picked_by: "Sample: Reserved by you ✓",
+      demo_undo: "Undo",
       phone_stat_guests: "Guests",
       phone_stat_bought: "Bought",
       phone_stat_completed: "Done",
@@ -495,9 +568,27 @@
       how_step_3_title: "No duplicate clashes",
       how_step_3_desc: "Everyone picks what they will buy, reflecting instantly on the list. No duplicate purchases; share photos to leave beautiful memories.",
 
+      // Landing Showcase
+      showcase_label: "Live Preview",
+      showcase_title: "See how a real gift registry looks",
+      showcase_desc: "Browse live family registries before signing up — explore gift reservation, hospital visiting details, and the 18-year digital time capsule.",
+      showcase_sample_1_title: "Zeynep's Birth Registry",
+      showcase_sample_1_sub: "Istanbul · Acıbadem Maslak · Time Capsule Active",
+      showcase_sample_2_title: "Efe's 1st Birthday Registry",
+      showcase_sample_2_sub: "Ankara · Age-Tailored Toys & Essentials",
+      showcase_sample_3_title: "Kaan's Circumcision Celebration",
+      showcase_sample_3_sub: "Izmir · Guestbook & Gift Tracking",
+      showcase_btn_view: "View Registry →",
+
       // Landing Premium Features
       premium_label: "Unique Technologies",
       premium_title: "Beyond Ordinary Gift Registries",
+      premium_badge_new: "NEW",
+      premium_badge_ai: "AI POWERED",
+      premium_badge_memories: "LASTING MEMORIES",
+      premium_badge_soon: "COMING SOON",
+      premium_badge_family: "FAMILY CIRCLE",
+      premium_badge_hospital: "HOSPITAL INFO",
       feat_surprise_title: "Advanced Surprise Mode",
       feat_surprise_desc: "The parent only sees that the gift has been \"bought\" on the list. They can't see who bought it or what note was written until the event day. The surprise is perfectly preserved!",
       feat_ai_title: "Gemini AI Gift Assistant",
@@ -536,7 +627,56 @@
       // Landing CTA
       cta_header: "Get started now, it's free",
       cta_desc: "Create your wishlist in minutes and share it on WhatsApp.",
-      cta_btn: "🍼 Create Registry →",
+      cta_btn: "Create Free Registry →",
+
+      // Signup & Auth Extra Keys
+      signup_label_user: "Your Email or Phone Number",
+      signup_placeholder_user: "jane@doe.com or phone number",
+      signup_label_password: "Password",
+      signup_placeholder_password: "••••••••",
+      signup_btn_loading: "Creating account...",
+      signup_alert_success_inline: "Account created! Taking you to your first gift registry...",
+      pw_show: "Show",
+      pw_hide: "Hide",
+
+      // Profile & Dashboard Extra Keys
+      btn_share_whatsapp: "Share on WhatsApp",
+      filter_all: "All",
+      filter_available: "Available",
+      btn_bought_now_photo: "I Bought It — Add Photo/Link",
+      viral_cta_title: "Planning your child's special day?",
+      viral_cta_desc: "Create your own free gift registry and 18-year digital time capsule in 1 minute.",
+      viral_cta_btn: "Create Free Registry →",
+      footer_created_with: "created with",
+      footer_create_list_link: "Create registry",
+      taki_phone_placeholder: "Phone or Email",
+
+      // Create Organization Page
+      co_back: "Back",
+      co_title: "Start a New Registry",
+      co_sub: "Your gift registry will be ready in minutes and easy to share on WhatsApp.",
+      co_cat_label: "Occasion Type",
+      co_child_label: "Child Details",
+      co_child_hint: "Select an existing child or add a new child (exact birth date not required):",
+      co_child_new: "+ Add New Child",
+      co_child_name_ph: "Child's Name (e.g. Emma)",
+      co_child_gender_unknown: "Select gender",
+      co_child_gender_girl: "Girl",
+      co_child_gender_boy: "Boy",
+      co_child_age_ph: "Child's Age (e.g. 12)",
+      co_date_label: "Estimated / Event Date",
+      co_city_label: "City",
+      co_hospital_label: "Hospital or Venue (Optional)",
+      co_hospital_ph: "e.g. City Hospital or Event Hall",
+      co_visit_toggle: "Visitor & Room Details (Optional)",
+      co_visit_hint: "Add room number, visiting hours, and Google Maps link for guests.",
+      co_room_label: "Room Number",
+      co_hours_label: "Visiting Hours",
+      co_maps_label: "Google Maps Link (URL)",
+      co_notes_label: "Personal Family Note for Guests (Optional)",
+      co_notes_ph: "e.g. Thank you for celebrating with us! We put our wishlist here to avoid duplicates...",
+      co_submit_btn: "Create Registry Automatically →",
+      co_submitting: "Creating...",
 
       // Landing Footer Links
       footer_home: "Home",
@@ -843,18 +983,21 @@
       ticker_text: "💝 Erstelle deine kostenlose Baby- & Kinder-Wunschliste in 1 Minute und teile sie per WhatsApp — keine doppelten Geschenke mehr!",
 
       // Landing Hero
-      hero_badge: "🎉 Deutschlands erstes Geschenkliste-Portal für Kinder",
+      hero_badge: "Smarte Kinder-Wunschliste & Familienerinnerungen",
       hero_title: "Bevor <span class=\"accent\">5 Personen</span><br />dasselbe Geschenk kaufen,<br />sind wir da",
       hero_sub: "Erstellen Sie eine Wunschliste für Geburt, Geburtstag, Beschneidung oder Schulabschluss. Teilen Sie sie auf WhatsApp und sehen Sie in Echtzeit, was bereits gekauft wurde.",
       search_placeholder: "Nach der Liste eines lieben Menschen suchen (Name des Kindes, Name der Eltern...)",
       btn_search: "Suchen",
-      hero_btn_create: "🍼 Kostenlose Liste erstellen",
+      hero_btn_create: "Kostenlose Liste erstellen →",
       hero_btn_how: "Wie funktioniert es?",
-      social_proof_text: "Diese Woche haben <strong>47 Familien</strong> eine Liste erstellt",
+      social_proof_text: "Kostenlos · Keine Kreditkarte · Gäste nehmen ohne Konto teil",
 
       // Landing Mock Phone
-      phone_title: "🍼 Zeyneps Geburt",
-      phone_meta: "📍 Berlin · 15. März 2026",
+      phone_title: "Zeyneps Geburt",
+      phone_meta: "Istanbul · 14. Februar 2027",
+      phone_live_preview_link: "Live-Beispiel ansehen →",
+      demo_picked_by: "Beispiel: Von Ihnen reserviert ✓",
+      demo_undo: "Rückgängig",
       phone_stat_guests: "Gäste",
       phone_stat_bought: "Erhalten",
       phone_stat_completed: "Bereit",
@@ -911,9 +1054,27 @@
       how_step_3_title: "Keine Überschneidungen",
       how_step_3_desc: "Jeder wählt aus, was er kauft, was sofort auf der Liste erscheint. Kein Geschenk wird doppelt gekauft. Teilen Sie Fotos, um schöne Erinnerungen zu hinterlassen.",
 
+      // Landing Showcase
+      showcase_label: "Live-Vorschau",
+      showcase_title: "Sehen Sie, wie eine echte Wunschliste aussieht",
+      showcase_desc: "Entdecken Sie echte Beispiellisten vor der Registrierung — inklusive Geschenkreservierung, Krankenhausinfos und 18-Jahre-Zeitkapsel.",
+      showcase_sample_1_title: "Zeyneps Geburtsliste",
+      showcase_sample_1_sub: "Istanbul · Acıbadem Maslak · Zeitkapsel aktiv",
+      showcase_sample_2_title: "Efes 1. Geburtstag",
+      showcase_sample_2_sub: "Ankara · Altersgerechte Geschenke & Spielzeug",
+      showcase_sample_3_title: "Kaans Beschneidungsfeier",
+      showcase_sample_3_sub: "Izmir · Gästebuch & Geschenkübersicht",
+      showcase_btn_view: "Liste ansehen →",
+
       // Landing Premium Features
       premium_label: "Einzigartige Technologien",
       premium_title: "Weit mehr als gewöhnliche Wunschlisten",
+      premium_badge_new: "NEU",
+      premium_badge_ai: "KI-GESTÜTZT",
+      premium_badge_memories: "BLEIBENDE ERINNERUNGEN",
+      premium_badge_soon: "BALD VERFÜGBAR",
+      premium_badge_family: "FAMILIENKREIS",
+      premium_badge_hospital: "KLINIK-INFOS",
       feat_surprise_title: "Erweiterter Überraschungsmodus",
       feat_surprise_desc: "Die Eltern sehen auf der Liste nur, dass das Geschenk \"gekauft\" wurde. Wer es gekauft hat und welche Notiz geschrieben wurde, bleibt bis zum großen Tag geheim!",
       feat_ai_title: "Gemini KI-Geschenkeassistent",
@@ -952,7 +1113,56 @@
       // Landing CTA
       cta_header: "Jetzt kostenlos starten",
       cta_desc: "Erstellen Sie Ihre Wunschliste in wenigen Minuten und teilen Sie sie auf WhatsApp.",
-      cta_btn: "🍼 Wunschliste erstellen →",
+      cta_btn: "Kostenlose Liste erstellen →",
+
+      // Signup & Auth Extra Keys
+      signup_label_user: "Ihre E-Mail oder Telefonnummer",
+      signup_placeholder_user: "max@mail.de oder Telefonnummer",
+      signup_label_password: "Ihr Passwort",
+      signup_placeholder_password: "••••••••",
+      signup_btn_loading: "Konto wird erstellt...",
+      signup_alert_success_inline: "Konto erstellt! Weiterleitung zur ersten Wunschliste...",
+      pw_show: "Zeigen",
+      pw_hide: "Verbergen",
+
+      // Profile & Dashboard Extra Keys
+      btn_share_whatsapp: "Auf WhatsApp teilen",
+      filter_all: "Alle",
+      filter_available: "Verfügbar",
+      btn_bought_now_photo: "Gekauft — Foto/Link hinzufügen",
+      viral_cta_title: "Planen Sie den besonderen Tag Ihres Kindes?",
+      viral_cta_desc: "Erstellen Sie in 1 Minute Ihre eigene kostenlose Wunschliste mit 18-Jahre-Zeitkapsel.",
+      viral_cta_btn: "Kostenlose Liste erstellen →",
+      footer_created_with: "erstellt mit",
+      footer_create_list_link: "Wunschliste erstellen",
+      taki_phone_placeholder: "Telefon oder E-Mail",
+
+      // Create Organization Page
+      co_back: "Zurück",
+      co_title: "Neue Wunschliste starten",
+      co_sub: "Ihre Wunschliste ist in wenigen Minuten bereit und einfach über WhatsApp teilbar.",
+      co_cat_label: "Anlass",
+      co_child_label: "Angaben zum Kind",
+      co_child_hint: "Wählen Sie ein Kind aus oder fügen Sie ein neues Kind hinzu:",
+      co_child_new: "+ Neues Kind hinzufügen",
+      co_child_name_ph: "Name des Kindes (z. B. Emma)",
+      co_child_gender_unknown: "Geschlecht wählen",
+      co_child_gender_girl: "Mädchen",
+      co_child_gender_boy: "Junge",
+      co_child_age_ph: "Alter des Kindes (z. B. 12)",
+      co_date_label: "Voraussichtliches Datum / Feierdatum",
+      co_city_label: "Stadt",
+      co_hospital_label: "Krankenhaus oder Veranstaltungsort (Optional)",
+      co_hospital_ph: "z. B. Charité Berlin oder Festsaal",
+      co_visit_toggle: "Besucher- & Zimmerdetails (Optional)",
+      co_visit_hint: "Zimmernummer, Besuchszeiten und Google-Maps-Link für Gäste hinzufügen.",
+      co_room_label: "Zimmernummer",
+      co_hours_label: "Besuchszeiten",
+      co_maps_label: "Google-Maps-Link (URL)",
+      co_notes_label: "Persönliche Familiennotiz für Gäste (Optional)",
+      co_notes_ph: "z. B. Vielen Dank, dass ihr mit uns feiert! Hier ist unsere Wunschliste...",
+      co_submit_btn: "Liste automatisch erstellen →",
+      co_submitting: "Wird erstellt...",
 
       // Landing Footer Links
       footer_home: "Startseite",
@@ -1236,7 +1446,7 @@
       contact_box_hours: "Unsere Arbeitszeiten",
       contact_box_hours_val: "Wochentags: 09:00 - 18:00<br>Wochenende: 10:00 - 16:00",
       contact_box_support: "Technischer Support",
-      contact_box_support_val: "Sie können alle technischen Probleme bezüglich der Plattform über das Formular rechts oder direkt per E-Mail melden. Wir antworten spätestens innerhalb von 24 voraus.",
+      contact_box_support_val: "Sie können alle technischen Probleme bezüglich der Plattform über das Formular rechts oder direkt per E-Mail melden. Wir antworten spätestens innerhalb von 24 Stunden.",
       contact_label_name: "Ihr Name",
       contact_placeholder_name: "Z.B. Max Mustermann",
       contact_label_email: "Ihre E-Mail-Adresse",
@@ -1366,16 +1576,10 @@
   window.translations = translations;
   window.translatePage = translatePage;
   
-  // Set default language on load based on saved preference or browser
+  // Set default language on load: URL prefix (/en, /de, /tr) > saved preference > Turkish default
   window.addEventListener("DOMContentLoaded", () => {
-    let savedLang = localStorage.getItem("preferred_language");
-    if (!savedLang) {
-      const browserLang = navigator.language || navigator.userLanguage || "tr";
-      savedLang = browserLang.startsWith("de") ? "de" : browserLang.startsWith("en") ? "en" : "tr";
-    }
-    
-    // If URL has path de/en, override localstorage
     const pathParts = window.location.pathname.split("/").filter(p => p);
+    let savedLang = localStorage.getItem("preferred_language") || "tr";
     if (pathParts[0] === "de" || pathParts[0] === "en" || pathParts[0] === "tr") {
       savedLang = pathParts[0];
     }

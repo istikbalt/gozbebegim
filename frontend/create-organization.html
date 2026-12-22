@@ -162,13 +162,13 @@
 
 <nav>
   <a class="nav-brand" href="/dashboard">göz<span>bebeğim</span>.com</a>
-  <a class="nav-link" href="/dashboard">Geri dön</a>
+  <a class="nav-link" href="/dashboard" data-i18n="co_back">Geri dön</a>
 </nav>
 
 <div class="page">
   <div class="header-row">
-    <h1>Yeni Organizasyon Başlat</h1>
-    <p>Hediye listeniz dakikalar içinde hazır olacak ve WhatsApp'ta paylaşabileceksiniz.</p>
+    <h1 data-i18n="co_title">Yeni Organizasyon Başlat</h1>
+    <p data-i18n="co_sub">Hediye listeniz dakikalar içinde hazır olacak ve WhatsApp'ta paylaşabileceksiniz.</p>
   </div>
 
   <form id="createOrgForm" onsubmit="handleSubmit(event)">
@@ -176,53 +176,53 @@
       
       <!-- 1. Kategori Seçimi -->
       <div class="form-group">
-        <label>Organizasyon Kategorisi</label>
+        <label data-i18n="co_cat_label">Organizasyon Kategorisi</label>
         <div class="radio-group">
           <label class="radio-card selected" onclick="selectRadio(this)">
             <input type="radio" name="type" value="Doğum" checked />
             <span class="emoji">🍼</span>
-            <span class="label-text">Doğum</span>
+            <span class="label-text" data-i18n="cat_name_birth">Doğum</span>
           </label>
           <label class="radio-card" onclick="selectRadio(this)">
             <input type="radio" name="type" value="Yaş Günü" />
             <span class="emoji">🎂</span>
-            <span class="label-text">Yaş Günü</span>
+            <span class="label-text" data-i18n="cat_name_birthday">Yaş Günü</span>
           </label>
           <label class="radio-card" onclick="selectRadio(this)">
             <input type="radio" name="type" value="Sünnet" />
             <span class="emoji">✂️</span>
-            <span class="label-text">Sünnet</span>
+            <span class="label-text" data-i18n="cat_name_circumcision">Sünnet</span>
           </label>
           <label class="radio-card" onclick="selectRadio(this)">
             <input type="radio" name="type" value="Mezuniyet" />
             <span class="emoji">🎓</span>
-            <span class="label-text">Mezuniyet</span>
+            <span class="label-text" data-i18n="cat_name_graduation">Mezuniyet</span>
           </label>
         </div>
       </div>
 
       <!-- 2. Çocuk Seç/Ekle -->
       <div class="form-group">
-        <label>Çocuk Bilgisi</label>
+        <label data-i18n="co_child_label">Çocuk Bilgisi</label>
         <div class="child-toggle-box">
-          <div style="font-size:12px;color:var(--text-sec);margin-bottom:8px;">
+          <div style="font-size:12px;color:var(--text-sec);margin-bottom:8px;" data-i18n="co_child_hint">
             Bir çocuk seçin veya yeni bir çocuk ekleyin (Tam doğum tarihi gerekmez):
           </div>
           
           <select id="childSelect" onchange="toggleChildInput(this)">
-            <option value="new">+ Yeni Çocuk Ekle</option>
+            <option value="new" data-i18n="co_child_new">+ Yeni Çocuk Ekle</option>
             <!-- Eğer mevcut çocuklar varsa JS ile yüklenecek -->
           </select>
 
           <!-- Yeni Çocuk Ekleme Alanları -->
           <div id="newChildFields" class="child-grid">
-            <input type="text" id="newChildName" placeholder="Çocuğun Adı (örn: Zeynep)" required />
+            <input type="text" id="newChildName" data-i18n="co_child_name_ph" placeholder="Çocuğun Adı (örn: Zeynep)" required />
             <select id="newChildGender">
-              <option value="Bilinmiyor">Cinsiyet seçin</option>
-              <option value="Kız">Kız</option>
-              <option value="Erkek">Erkek</option>
+              <option value="Bilinmiyor" data-i18n="co_child_gender_unknown">Cinsiyet seçin</option>
+              <option value="Kız" data-i18n="co_child_gender_girl">Kız</option>
+              <option value="Erkek" data-i18n="co_child_gender_boy">Erkek</option>
             </select>
-            <input type="number" id="newChildAge" placeholder="Çocuğun Yaşı (örn: 13)" min="0" max="18" required />
+            <input type="number" id="newChildAge" data-i18n="co_child_age_ph" placeholder="Çocuğun Yaşı (örn: 13)" min="0" max="18" required />
           </div>
         </div>
       </div>
@@ -235,18 +235,18 @@
 
       <!-- 3. Tarih ve Lokasyon -->
       <div class="form-group">
-        <label for="date">Tahmini / Tören Tarihi</label>
+        <label for="date" data-i18n="co_date_label">Tahmini / Tören Tarihi</label>
         <input type="date" id="date" required />
       </div>
 
       <div class="form-group">
-        <label for="city">Şehir</label>
+        <label for="city" data-i18n="co_city_label">Şehir</label>
         <input type="text" id="city" required placeholder="İstanbul" />
       </div>
 
       <div class="form-group">
-        <label for="hospital">Hastane veya Tören Salonu (İsteğe bağlı)</label>
-        <input type="text" id="hospital" placeholder="Örn: Acıbadem Maslak Hastanesi veya Tören Salonu" />
+        <label for="hospital" data-i18n="co_hospital_label">Hastane veya Tören Salonu (İsteğe bağlı)</label>
+        <input type="text" id="hospital" data-i18n="co_hospital_ph" placeholder="Örn: Acıbadem Maslak Hastanesi veya Tören Salonu" />
       </div>
 
       <!-- Sürpriz Modu Toggle (Hidden as it is now guest-controlled) -->
@@ -268,27 +268,27 @@
       <!-- Hastane Ziyaret Bilgileri (Collapsible Section) -->
       <div style="border: var(--border); border-radius: var(--radius-lg); overflow: hidden; background: #fff; transition: border-color 0.4s ease;">
         <div id="hospitalHeader" style="padding: 16px; background: var(--pink-light); cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px; color: var(--pink-dark); transition: background-color 0.4s ease;">
-          <span style="display: flex; align-items: center; gap: 8px;">🏥 Ziyaretçi & Oda Detayları (İsteğe Bağlı)</span>
+          <span style="display: flex; align-items: center; gap: 8px;" data-i18n="co_visit_toggle">Ziyaretçi &amp; Oda Detayları (İsteğe Bağlı)</span>
           <span id="hospitalArrow" style="transition: transform 0.3s; transform: rotate(0deg);">▼</span>
         </div>
         <div id="hospitalFields" style="display: none; padding: 16px; flex-direction: column; gap: 1.2rem; border-top: var(--border);">
-          <div style="font-size: 12px; color: var(--text-sec); margin-bottom: 4px;">
+          <div style="font-size: 12px; color: var(--text-sec); margin-bottom: 4px;" data-i18n="co_visit_hint">
             Yukarıda girdiğiniz hastane/mekan için oda numarası, ziyaret saatleri ve Google Harita konumunu ekleyin.
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <div class="form-group">
-              <label for="hospitalRoom">Oda Numarası</label>
+              <label for="hospitalRoom" data-i18n="co_room_label">Oda Numarası</label>
               <input type="text" id="hospitalRoom" placeholder="Örn: Kat 4, Oda 402" />
             </div>
             <div class="form-group">
-              <label for="visitHours">Ziyaret Saatleri</label>
+              <label for="visitHours" data-i18n="co_hours_label">Ziyaret Saatleri</label>
               <input type="text" id="visitHours" placeholder="Örn: 13:00 - 18:00" />
             </div>
           </div>
 
           <div class="form-group">
-            <label for="mapsLink">Google Harita Konumu Linki (Maps URL)</label>
+            <label for="mapsLink" data-i18n="co_maps_label">Google Harita Konumu Linki (Maps URL)</label>
             <input type="url" id="mapsLink" placeholder="Örn: https://maps.app.goo.gl/..." />
           </div>
 
@@ -301,11 +301,11 @@
 
       <!-- 4. Not -->
       <div class="form-group">
-        <label for="notes">Misafirlere Özel Aile Notu (İsteğe bağlı)</label>
-        <textarea id="notes" rows="3" placeholder="Örn: İlk hafta ziyaret kabul etmiyoruz, anlayışınız için teşekkür ederiz..."></textarea>
+        <label for="notes" data-i18n="co_notes_label">Misafirlere Özel Aile Notu (İsteğe bağlı)</label>
+        <textarea id="notes" rows="3" data-i18n="co_notes_ph" placeholder="Örn: Aynı hediyeden iki tane alınmaması için ihtiyaç listemizi burada topladık..."></textarea>
       </div>
 
-      <button type="submit" class="btn-submit" id="createOrgSubmitBtn">Listeyi ve Rotaları Otomatik Oluştur ✨</button>
+      <button type="submit" class="btn-submit" id="createOrgSubmitBtn" data-i18n="co_submit_btn">Listeyi Otomatik Oluştur →</button>
     </div>
   </form>
 </div>
@@ -532,7 +532,8 @@
     });
   }
 </script>
-  <script src="/js/config.js?v=3"></script>
+  <script src="/js/config.js?v=4"></script>
+  <script src="/js/i18n.js?v=4"></script>
   <script src="/js/alerts.js?v=2"></script>
 </body>
 </html>
