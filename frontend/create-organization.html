@@ -246,7 +246,7 @@
 
       <div class="form-group">
         <label for="hospital">Hastane veya Tören Salonu (İsteğe bağlı)</label>
-        <input type="text" id="hospital" placeholder="Acıbadem Maslak Hastanesi" />
+        <input type="text" id="hospital" placeholder="Örn: Acıbadem Maslak Hastanesi veya Tören Salonu" />
       </div>
 
       <!-- Sürpriz Modu Toggle (Hidden as it is now guest-controlled) -->
@@ -268,17 +268,12 @@
       <!-- Hastane Ziyaret Bilgileri (Collapsible Section) -->
       <div style="border: var(--border); border-radius: var(--radius-lg); overflow: hidden; background: #fff; transition: border-color 0.4s ease;">
         <div id="hospitalHeader" style="padding: 16px; background: var(--pink-light); cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px; color: var(--pink-dark); transition: background-color 0.4s ease;">
-          <span style="display: flex; align-items: center; gap: 8px;">🏥 Ziyaretçi & Hastane Bilgileri (İsteğe Bağlı)</span>
+          <span style="display: flex; align-items: center; gap: 8px;">🏥 Ziyaretçi & Oda Detayları (İsteğe Bağlı)</span>
           <span id="hospitalArrow" style="transition: transform 0.3s; transform: rotate(0deg);">▼</span>
         </div>
         <div id="hospitalFields" style="display: none; padding: 16px; flex-direction: column; gap: 1.2rem; border-top: var(--border);">
           <div style="font-size: 12px; color: var(--text-sec); margin-bottom: 4px;">
-            Hastanedeki misafirleriniz için oda numarası, ziyaret saatleri gibi bilgileri girin ve doğrudan harita konumunu paylaşın.
-          </div>
-          
-          <div class="form-group">
-            <label for="hospitalNameInput">Ziyaret Edilecek Hastane Adı</label>
-            <input type="text" id="hospitalNameInput" placeholder="Örn: Maslak Acıbadem Hastanesi" />
+            Yukarıda girdiğiniz hastane/mekan için oda numarası, ziyaret saatleri ve Google Harita konumunu ekleyin.
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -310,7 +305,7 @@
         <textarea id="notes" rows="3" placeholder="Örn: İlk hafta ziyaret kabul etmiyoruz, anlayışınız için teşekkür ederiz..."></textarea>
       </div>
 
-      <button type="submit" class="btn-submit">Listeyi ve Rotaları Otomatik Oluştur ✨</button>
+      <button type="submit" class="btn-submit" id="createOrgSubmitBtn">Listeyi ve Rotaları Otomatik Oluştur ✨</button>
     </div>
   </form>
 </div>
@@ -436,8 +431,26 @@
     }
   }
 
+  // URL ?type= parametresini oku ve ilgili kategoriyi otomatik seç
+  (function initTypeFromUrl() {
+    const requestedType = new URLSearchParams(window.location.search).get("type");
+    if (!requestedType) return;
+    const matchInput = Array.from(document.querySelectorAll('input[name="type"]'))
+      .find(inp => inp.value.toLowerCase() === requestedType.trim().toLowerCase());
+    if (matchInput) {
+      const card = matchInput.closest(".radio-card");
+      if (card) selectRadio(card);
+    }
+  })();
+
+  let isSubmittingOrg = false;
+
   function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmittingOrg) return;
+
+    const submitBtn = document.getElementById("createOrgSubmitBtn");
+    const originalBtnText = submitBtn ? submitBtn.textContent : "";
     
     const type = document.querySelector('input[name="type"]:checked').value;
     const childSelect = document.getElementById("childSelect").value;
@@ -447,26 +460,25 @@
     const ageMilestone = document.getElementById("ageMilestone").value;
     const date = document.getElementById("date").value;
     const city = document.getElementById("city").value;
-    const hospital = document.getElementById("hospital").value;
+    const hospital = document.getElementById("hospital").value.trim();
     const notes = document.getElementById("notes").value;
 
     const surpriseMode = document.getElementById("surpriseMode").checked;
-    const hospitalName = document.getElementById("hospitalNameInput").value;
-    const hospitalRoom = document.getElementById("hospitalRoom").value;
-    const visitHours = document.getElementById("visitHours").value;
-    const mapsLink = document.getElementById("mapsLink").value;
-    const flowerLink = document.getElementById("flowerLink").value;
+    const hospitalRoom = document.getElementById("hospitalRoom").value.trim();
+    const visitHours = document.getElementById("visitHours").value.trim();
+    const mapsLink = document.getElementById("mapsLink").value.trim();
+    const flowerLink = document.getElementById("flowerLink").value.trim();
 
     const payload = {
       parent_id: user.id,
       type,
       date,
       city,
-      hospital: hospitalName || hospital, // back-compatibility
+      hospital: hospital || null,
       notes,
       age_milestone: ageMilestone ? Number(ageMilestone) : null,
       surprise_mode: surpriseMode ? 1 : 0,
-      hospital_name: hospitalName || null,
+      hospital_name: hospital || null,
       hospital_room: hospitalRoom || null,
       visit_hours: visitHours || null,
       maps_link: mapsLink || null,
@@ -481,6 +493,13 @@
       payload.child_id = childSelect;
     }
 
+    isSubmittingOrg = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = "0.7";
+      submitBtn.textContent = "Oluşturuluyor...";
+    }
+
     fetch("/api/organizations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -492,11 +511,23 @@
         alert("Hayırlı olsun! Organizasyon oluşturuldu ve ihtiyaç listeniz yaşa göre hazırlandı. 🎉");
         window.location.href = window.getRouteLink("/dashboard");
       } else {
+        isSubmittingOrg = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = "";
+          submitBtn.textContent = originalBtnText;
+        }
         alert(data.error || "Bir hata oluştu.");
       }
     })
     .catch(err => {
       console.error("Create org error:", err);
+      isSubmittingOrg = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "";
+        submitBtn.textContent = originalBtnText;
+      }
       alert("Bağlantı hatası oluştu.");
     });
   }

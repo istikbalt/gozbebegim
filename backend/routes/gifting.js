@@ -10,6 +10,11 @@ router.post("/", async (req, res) => {
     return res.status(400).json({ success: false, error: "Eksik bilgi girdiniz." });
   }
 
+  const parsedAmount =
+    amount !== undefined && amount !== null && amount !== "" && !Number.isNaN(Number(amount))
+      ? Number(amount)
+      : null;
+
   try {
     const [result] = await pool.query(
       `INSERT INTO gold_and_cash_gifts (org_id, buyer_name, buyer_phone, gift_type, amount, is_anonymous, status)
@@ -19,7 +24,7 @@ router.post("/", async (req, res) => {
         buyer_name,
         buyer_phone,
         gift_type,
-        gift_type === 'Nakit Para' ? amount : null,
+        parsedAmount,
         is_anonymous ? 1 : 0
       ]
     );

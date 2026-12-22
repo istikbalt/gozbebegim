@@ -16,6 +16,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>gözbebeğim.com — Çocuğunuzun her özel günü için hediye listesi</title>
   <meta name="description" content="Doğum, yaş günü, sünnet ve mezuniyet için hediye listesi oluşturun. WhatsApp'ta paylaşın, aynı hediye iki kez alınmasın. Ücretsiz." />
+  <link rel="canonical" href="https://gozbebegim.com/" />
+  <link rel="alternate" hreflang="tr" href="https://gozbebegim.com/tr" />
+  <link rel="alternate" hreflang="en" href="https://gozbebegim.com/en" />
+  <link rel="alternate" hreflang="de" href="https://gozbebegim.com/de" />
+  <link rel="alternate" hreflang="x-default" href="https://gozbebegim.com/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "gözbebeğim.com",
+        "url": "https://gozbebegim.com/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web, iOS, Android",
+        "inLanguage": ["tr", "en", "de"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "TRY"
+        },
+        "description": "Doğum, yaş günü, sünnet ve mezuniyet için ücretsiz hediye listesi ve 18 yıllık dijital zaman kapsülü platformu."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Ücretli mi?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hayır. Liste oluşturmak ve paylaşmak tamamen ücretsizdir; kredi kartı gerekmez."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Misafirler hesap açmak zorunda mı?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hayır. Paylaştığınız link üzerinden liste görülür; misafirler hediye seçebilir."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Gizli liste nedir?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Listeyi yalnızca linki olan kişiler görür; arama motorlarında listelenmez."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Grup hediye nasıl çalışır?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Birden fazla kişi aynı hediyeye katkı payı ekleyebilir; toplam hedefe ulaşınca alınmış sayılır."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <meta property="og:title" content="gözbebeğim.com — Çocuk hediye listesi" />
   <meta property="og:description" content="Listenizi oluşturun, WhatsApp'ta paylaşın. Sevdikleriniz neyin alındığını anlık görsün." />
   <meta property="og:type" content="website" />
@@ -1002,16 +1065,16 @@
             <div class="phone-header">
               <div>
                 <div class="phone-title" data-i18n="phone_title">🍼 Zeynep'in Doğumu</div>
-                <div class="phone-meta" data-i18n="phone_meta">📍 İstanbul · 15 Mart 2026</div>
+                <div class="phone-meta" data-i18n="phone_meta">📍 İstanbul · 14 Şubat 2027</div>
               </div>
               <div class="phone-dot" title="Aktif liste"></div>
             </div>
             <div class="phone-stats">
-              <div class="phone-stat"><strong>12</strong><small data-i18n="phone_stat_guests">Katılan</small></div>
-              <div class="phone-stat"><strong>8</strong><small data-i18n="phone_stat_bought">Alındı</small></div>
-              <div class="phone-stat"><strong>%67</strong><small data-i18n="phone_stat_completed">Tamam</small></div>
+              <div class="phone-stat"><strong id="demoStatGuests">12</strong><small data-i18n="phone_stat_guests">Katılan</small></div>
+              <div class="phone-stat"><strong id="demoStatBought">8</strong><small data-i18n="phone_stat_bought">Alındı</small></div>
+              <div class="phone-stat"><strong id="demoStatPct">%67</strong><small data-i18n="phone_stat_completed">Tamam</small></div>
             </div>
-            <div class="progress-bar"><span></span></div>
+            <div class="progress-bar"><span id="demoProgressFill"></span></div>
             <div class="gift-list">
               <div class="gift-item done">
                 <span class="gift-check">✓</span>
@@ -1027,22 +1090,25 @@
                   <div class="gift-by" data-i18n="mock_gift_2_by">Selin K. aldı</div>
                 </div>
               </div>
-              <div class="gift-item pending">
+              <div class="gift-item pending" data-demo-gift="1">
                 <span class="gift-check"></span>
                 <div class="gift-info">
                   <div class="gift-name" data-i18n="mock_gift_3_name">Mama sandalyesi</div>
                   <div class="gift-by" data-i18n="mock_gift_3_by">Henüz alınmadı</div>
                 </div>
-                <button type="button" class="gift-btn" data-i18n="mock_gift_action_buy">Al</button>
+                <button type="button" class="gift-btn demo-buy-btn" data-i18n="mock_gift_action_buy">Al</button>
               </div>
-              <div class="gift-item pending">
+              <div class="gift-item pending" data-demo-gift="2">
                 <span class="gift-check"></span>
                 <div class="gift-info">
                   <div class="gift-name" data-i18n="mock_gift_4_name">Küvet seti</div>
                   <div class="gift-by" data-i18n="mock_gift_4_by">Henüz alınmadı</div>
                 </div>
-                <button type="button" class="gift-btn" data-i18n="mock_gift_action_buy">Al</button>
+                <button type="button" class="gift-btn demo-buy-btn" data-i18n="mock_gift_action_buy">Al</button>
               </div>
+            </div>
+            <div style="margin-top: 12px; text-align: center;">
+              <a href="/ayse-demir/zeynep-dogum-2027" style="font-size: 12px; font-weight: 700; color: var(--pink-dark); text-decoration: none;">Canlı örneği incele →</a>
             </div>
           </div>
         </div>
@@ -1104,36 +1170,48 @@
     <div class="sec-label" data-i18n="cat_label">Organizasyon tipleri</div>
     <h2 class="sec-title" id="cat-title" data-i18n="cat_title">Her özel gün için bir liste</h2>
     <div class="cat-grid">
-      <a class="cat-card" href="/signup">
+      <a class="cat-card" href="/signup?type=Do%C4%9Fum">
         <div class="cat-img-wrap">
-          <img src="/assets/occasion-dogum.jpg" alt="Doğum hediye listesi" loading="lazy" />
+          <picture>
+            <source srcset="/assets/occasion-dogum.webp" type="image/webp" />
+            <img src="/assets/occasion-dogum.jpg" alt="Doğum hediye listesi" width="800" height="597" loading="lazy" decoding="async" />
+          </picture>
         </div>
         <div class="cat-body">
           <div class="cat-name" data-i18n="cat_name_birth">Doğum</div>
           <div class="cat-desc" data-i18n="cat_desc_birth">Yeni bebeğiniz için ihtiyaç listesi oluşturun</div>
         </div>
       </a>
-      <a class="cat-card" href="/signup">
+      <a class="cat-card" href="/signup?type=Ya%C5%9F%20G%C3%BCn%C3%BC">
         <div class="cat-img-wrap">
-          <img src="/assets/occasion-yasgunu.jpg" alt="Yaş günü hediye listesi" loading="lazy" />
+          <picture>
+            <source srcset="/assets/occasion-yasgunu.webp" type="image/webp" />
+            <img src="/assets/occasion-yasgunu.jpg" alt="Yaş günü hediye listesi" width="800" height="597" loading="lazy" decoding="async" />
+          </picture>
         </div>
         <div class="cat-body">
           <div class="cat-name" data-i18n="cat_name_birthday">Yaş Günü</div>
           <div class="cat-desc" data-i18n="cat_desc_birthday">Her yıl tekrar eden özel günü organize edin</div>
         </div>
       </a>
-      <a class="cat-card" href="/signup">
+      <a class="cat-card" href="/signup?type=S%C3%BCnnet">
         <div class="cat-img-wrap">
-          <img src="/assets/occasion-sunnet.jpg" alt="Sünnet hediye listesi" loading="lazy" />
+          <picture>
+            <source srcset="/assets/occasion-sunnet.webp" type="image/webp" />
+            <img src="/assets/occasion-sunnet.jpg" alt="Sünnet hediye listesi" width="800" height="597" loading="lazy" decoding="async" />
+          </picture>
         </div>
         <div class="cat-body">
           <div class="cat-name" data-i18n="cat_name_circumcision">Sünnet</div>
           <div class="cat-desc" data-i18n="cat_desc_circumcision">Minik kahramanın büyük günü için liste</div>
         </div>
       </a>
-      <a class="cat-card" href="/signup">
+      <a class="cat-card" href="/signup?type=Mezuniyet">
         <div class="cat-img-wrap">
-          <img src="/assets/occasion-mezuniyet.jpg" alt="Mezuniyet hediye listesi" loading="lazy" />
+          <picture>
+            <source srcset="/assets/occasion-mezuniyet.webp" type="image/webp" />
+            <img src="/assets/occasion-mezuniyet.jpg" alt="Mezuniyet hediye listesi" width="800" height="597" loading="lazy" decoding="async" />
+          </picture>
         </div>
         <div class="cat-body">
           <div class="cat-name" data-i18n="cat_name_graduation">Mezuniyet</div>
@@ -1146,7 +1224,10 @@
   <section class="section wrap reveal" id="ornekler" aria-labelledby="showcase-title">
     <div class="showcase-wrap">
       <div class="showcase-photo">
-        <img src="/assets/hero-editorial.jpg" alt="Gözbebeğim örnek hediye listeleri" loading="lazy" />
+        <picture>
+          <source srcset="/assets/hero-editorial.webp" type="image/webp" />
+          <img src="/assets/hero-editorial.jpg" alt="Gözbebeğim örnek hediye listeleri" width="1000" height="1000" loading="lazy" decoding="async" />
+        </picture>
       </div>
       <div>
         <div class="sec-label">Canlı Önizleme</div>
@@ -1363,15 +1444,62 @@
         return (window.translations && window.translations[activeLang] && window.translations[activeLang][key]) ? window.translations[activeLang][key] : defaultVal;
       };
 
-      // 1. Navigation Auth Entegrasyonu
+      // 1. Navigation Auth Entegrasyonu (Dil seçiciyi koruyarak)
       document.addEventListener("DOMContentLoaded", function () {
         const currentUser = JSON.parse(localStorage.getItem("user") || "null");
         const navActions = document.getElementById("navActions");
         if (currentUser && navActions) {
-          navActions.innerHTML = `
-            <a class="btn-primary" href="/dashboard">Yönetim Paneli</a>
-          `;
+          navActions.querySelectorAll('a.btn-ghost, a.btn-primary').forEach(el => el.remove());
+          const dashLink = document.createElement('a');
+          dashLink.className = 'btn-primary';
+          dashLink.href = '/dashboard';
+          dashLink.textContent = getTransVal('nav_dashboard', 'Yönetim Paneli');
+          navActions.appendChild(dashLink);
         }
+
+        // Hero Telefon Maketi Canlı Demo Etkileşimi
+        let demoBought = 8;
+        let demoGuests = 12;
+        const demoTotal = 12;
+        document.querySelectorAll('.demo-buy-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const row = btn.closest('.gift-item');
+            if (!row) return;
+            const check = row.querySelector('.gift-check');
+            const byEl = row.querySelector('.gift-by');
+            const isPicked = row.classList.contains('done');
+            if (!isPicked) {
+              row.classList.remove('pending');
+              row.classList.add('done');
+              if (check) check.textContent = '✓';
+              if (byEl) byEl.textContent = 'Örnek: Siz seçtiniz ✓';
+              btn.textContent = 'Geri al';
+              btn.style.background = '#e8f7f1';
+              btn.style.color = '#1d9e75';
+              demoBought++;
+              demoGuests++;
+            } else {
+              row.classList.remove('done');
+              row.classList.add('pending');
+              if (check) check.textContent = '';
+              if (byEl) byEl.textContent = getTransVal('mock_gift_3_by', 'Henüz alınmadı');
+              btn.textContent = getTransVal('mock_gift_action_buy', 'Al');
+              btn.style.background = '';
+              btn.style.color = '';
+              demoBought--;
+              demoGuests--;
+            }
+            const pct = Math.min(100, Math.round((demoBought / demoTotal) * 100));
+            const gEl = document.getElementById('demoStatGuests');
+            const bEl = document.getElementById('demoStatBought');
+            const pEl = document.getElementById('demoStatPct');
+            const fEl = document.getElementById('demoProgressFill');
+            if (gEl) gEl.textContent = String(demoGuests);
+            if (bEl) bEl.textContent = String(demoBought);
+            if (pEl) pEl.textContent = `%${pct}`;
+            if (fEl) fEl.style.width = `${pct}%`;
+          });
+        });
       });
 
       // 2. Canlı Liste Arama Mekanizması

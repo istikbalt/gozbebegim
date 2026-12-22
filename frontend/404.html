@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sayfa Bulunamadı — gözbebeğim.com</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink: #D4537E;
+      --pink-dark: #993556;
+      --pink-light: #FBEAF0;
+      --pink-border: #F4C0D1;
+      --bg: #fff9fb;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-sec: #5c5c5c;
+      --border: 1px solid #ecdde4;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .card {
+      max-width: 460px;
+      width: 100%;
+      background: var(--card);
+      border: var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(212, 83, 126, 0.06);
+    }
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 1.25rem;
+    }
+    .brand span { color: var(--pink); }
+    .code {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pink-dark);
+      background: var(--pink-light);
+      border: 1px solid var(--pink-border);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+    p {
+      font-size: 14.5px;
+      color: var(--text-sec);
+      line-height: 1.6;
+      margin-bottom: 1.75rem;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-primary {
+      display: block;
+      background: var(--pink);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--pink-dark); }
+    .btn-ghost {
+      display: block;
+      background: var(--pink-light);
+      color: var(--pink-dark);
+      border: 1px solid var(--pink-border);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    .btn-ghost:hover { background: #f8d9e4; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <a href="/" class="brand">göz<span>bebeğim</span>.com</a>
+    <div><span class="code">404</span></div>
+    <h1>Aradığınız sayfa bulunamadı</h1>
+    <p>Link hatalı yazılmış veya organizasyon taşınmış olabilir. Ana sayfadan aktif hediye listelerini arayabilir ya da kendi ücretsiz listenizi saniyeler içinde oluşturabilirsiniz.</p>
+    <div class="actions">
+      <a href="/#search-input" class="btn-primary">🔎 Aktif Liste Ara</a>
+      <a href="/signup" class="btn-ghost">🍼 Ücretsiz Liste Oluştur</a>
+    </div>
+  </div>
+</body>
+</html>

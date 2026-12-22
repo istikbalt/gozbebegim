@@ -170,6 +170,107 @@
     .taki-btn:hover {
       border-color: var(--pink-border);
     }
+
+    /* Dashboard Tabs & Mobile Responsive */
+    .dash-tabs {
+      display: flex;
+      gap: 15px;
+      border-bottom: var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 1.5rem;
+      cursor: pointer;
+      justify-content: flex-start;
+      text-align: left;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .dash-tabs::-webkit-scrollbar { display: none; }
+    .dash-tabs > span { flex-shrink: 0; }
+
+    .responsive-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .org-footer {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .org-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-whatsapp {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: #25D366;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
+    }
+    .btn-whatsapp:hover { background: #1ebe5d; }
+
+    /* Language Selector */
+    .lang-selector { position: relative; display: inline-block; z-index: 101; }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--pink-border);
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lang-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: #fff;
+      border: 1px solid var(--pink-border);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: 0 10px 24px rgba(153, 53, 86, 0.1);
+      min-width: 115px;
+    }
+    .lang-dropdown.open { display: flex; flex-direction: column; gap: 2px; }
+    .lang-option {
+      background: none;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      text-align: left;
+    }
+    .lang-option:hover { background: var(--pink-light); color: var(--pink-dark); }
+    .lang-option.active { background: var(--pink); color: #fff; font-weight: 600; }
+
+    @media (max-width: 560px) {
+      .responsive-grid-2 { grid-template-columns: 1fr; }
+      .header-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .btn-create { width: 100%; text-align: center; }
+      nav { padding: 0 1rem; }
+    }
   </style>
 </head>
 <body>
@@ -177,6 +278,18 @@
 <nav>
   <a class="nav-brand" href="/dashboard">göz<span>bebeğim</span>.com</a>
   <div class="nav-actions">
+    <div class="lang-selector">
+      <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+        <span class="lang-flag" id="currentFlag">🇹🇷</span>
+        <span class="lang-text" id="currentLangName">TR</span>
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4" /></svg>
+      </button>
+      <div class="lang-dropdown" id="langDropdown">
+        <button class="lang-option active" data-lang="tr"><span class="lang-flag">🇹🇷</span> Türkçe</button>
+        <button class="lang-option" data-lang="en"><span class="lang-flag">🇬🇧</span> English</button>
+        <button class="lang-option" data-lang="de"><span class="lang-flag">🇩🇪</span> Deutsch</button>
+      </div>
+    </div>
     <button class="logout-btn" onclick="logout()" data-i18n="nav_logout">Çıkış Yap</button>
   </div>
 </nav>
@@ -188,7 +301,7 @@
   </div>
 
   <!-- Premium Tab Navigation -->
-  <div style="display: flex; gap: 15px; border-bottom: var(--border); padding-bottom: 8px; margin-bottom: 1.5rem; cursor: pointer; justify-content: flex-start; text-align: left;">
+  <div class="dash-tabs">
     <span id="tabLists" onclick="switchDashboardTab('lists')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_lists">🎁 Listelerim</span>
     <span id="tabChest" onclick="switchDashboardTab('chest')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_chest">🪙 Takı Sandığı</span>
     <span id="tabAi" onclick="switchDashboardTab('ai')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_ai">🤖 AI Hediye Asistanı</span>
@@ -263,7 +376,7 @@
         <label style="font-size: 11px; font-weight: 600;">İlgili Organizasyon Seçin</label>
         <select id="ibanOrgSelect" style="padding: 8px 12px; font-size: 13px; border-radius: 8px; border: var(--border); background: var(--input-bg);"></select>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;">
+      <div class="responsive-grid-2" style="margin-top: 6px;">
         <div class="form-group" style="display: flex; flex-direction: column; gap: 4px;">
           <label style="font-size: 11px; font-weight: 600;">Alıcı Ad Soyad</label>
           <input type="text" id="ibanNameInput" placeholder="Örn: Ayşe Demir" style="padding: 8px 12px; font-size: 13px; border-radius: 8px; border: var(--border);" />
@@ -295,7 +408,7 @@
         Çocuğunuzun yaşına, ilgi alanlarına ve bütçenize göre Google Gemini AI ile mükemmel 10 hediye önerisini saniyeler içinde üretin! Beğendiğiniz hediyeleri tek tıkla ihtiyaç listenize ekleyin.
       </div>
       
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <div class="responsive-grid-2">
         <div class="form-group" style="display: flex; flex-direction: column; gap: 4px;">
           <label style="font-size: 11px; font-weight: 600;">Eklenecek Liste</label>
           <select id="aiOrgSelect" style="padding: 8px 12px; font-size: 13px; border-radius: 8px; border: var(--border); background: var(--input-bg);"></select>
@@ -328,7 +441,7 @@
   <!-- 4. Aile Çemberi Bölümü -->
   <div id="sectionCircles" style="display: none; flex-direction: column; gap: 1.25rem;">
     <!-- Çember Kur / Katıl -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    <div class="responsive-grid-2" style="gap: 12px;">
       <!-- Çember Oluştur -->
       <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 8px;">
         <h3 style="font-size: 14px; font-weight: 700; color: var(--pink-dark);">👥 Yeni Çember Kur</h3>
@@ -484,6 +597,8 @@
       let titleTemplate = getTransVal("dash_registry_title_template", "{name}'in {type} Listesi");
       let titleText = titleTemplate.replace("{name}", org.child_name).replace("{type}", typeTranslated);
 
+      const waText = encodeURIComponent(`${titleText} 🎁✨\nAynı hediyeden iki tane alınmaması için ihtiyaç listemizi ve tebrik sayfamızı burada topladık:\n${fullUrl}`);
+
       card.innerHTML = `
         <div class="org-header">
           <div class="org-avatar">${emoji}</div>
@@ -496,9 +611,12 @@
         <div class="org-footer">
           <div class="url-share" onclick="copyUrl('${fullUrl}', this)">
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/></svg>
-            <span>${getTransVal("dash_copy_whatsapp", "WhatsApp Linkini Kopyala")}</span>
+            <span>${getTransVal("dash_copy_whatsapp", "Linki Kopyala")}</span>
           </div>
-          <a href="${window.getProfileLink(org.parent_slug, org.slug)}" class="btn-view">${getTransVal("dash_view_page", "Sayfayı Gör")}</a>
+          <div class="org-footer-actions">
+            <a href="https://wa.me/?text=${waText}" target="_blank" rel="noopener" class="btn-whatsapp">WhatsApp'ta Paylaş</a>
+            <a href="${window.getProfileLink(org.parent_slug, org.slug)}" class="btn-view">${getTransVal("dash_view_page", "Sayfayı Gör")}</a>
+          </div>
         </div>
       `;
       container.appendChild(card);

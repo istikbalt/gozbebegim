@@ -78,10 +78,16 @@
     </div>
   </div>
 
-  <div class="url-bar" onclick="copyUrl()">
-    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/></svg>
-    <span id="urlSpan"></span>
-    <span class="copy-hint" id="copyHint">Kopyala</span>
+  <div class="share-row">
+    <div class="url-bar" onclick="copyUrl()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/></svg>
+      <span id="urlSpan"></span>
+      <span class="copy-hint" id="copyHint">Kopyala</span>
+    </div>
+    <button type="button" class="whatsapp-share-btn" onclick="shareOnWhatsApp()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span>WhatsApp'ta Paylaş</span>
+    </button>
   </div>
 
   <div class="stats-row">
@@ -150,10 +156,11 @@
       <div class="scrollable-panel">
         <!-- Needs List Container -->
         <div id="needsListContainer">
-          <div style="font-size:11px;color:var(--text-ter);font-weight:600;letter-spacing:.5px;margin-bottom:8px;text-transform:uppercase" data-i18n="lbl_bought_section">Alınanlar</div>
+          <div class="gift-filter-bar" id="giftFilterBar"></div>
+          <div style="font-size:11px;color:var(--text-ter);font-weight:600;letter-spacing:.5px;margin-bottom:8px;text-transform:uppercase" id="boughtSectionLabel" data-i18n="lbl_bought_section">Alınanlar</div>
           <div id="boughtGiftsList"></div>
           
-          <div style="font-size:11px;color:var(--text-ter);font-weight:600;letter-spacing:.5px;margin:1rem 0 8px;text-transform:uppercase" data-i18n="lbl_open_section">Henüz alınmayanlar</div>
+          <div style="font-size:11px;color:var(--text-ter);font-weight:600;letter-spacing:.5px;margin:1rem 0 8px;text-transform:uppercase" id="openSectionLabel" data-i18n="lbl_open_section">Henüz alınmayanlar</div>
           <div id="openGiftsList"></div>
         </div>
 
@@ -179,15 +186,21 @@
           <div id="takiForm" style="display: none; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; text-align: left; border-top: var(--border); padding-top: 14px; margin-top: 10px;">
             <div style="font-size: 13px; font-weight: 600; color: var(--text);" id="takiFormTitle">Hediye Gönderdim Bildirimi Yap</div>
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;" id="takiPresetGifts">
-              <button class="add-btn" type="button" onclick="selectTaki('Çeyrek Altın')" style="font-size: 11px; padding: 6px 0;">🪙 Çeyrek</button>
-              <button class="add-btn" type="button" onclick="selectTaki('Gram Altın')" style="font-size: 11px; padding: 6px 0;">🪙 Gram</button>
-              <button class="add-btn" type="button" onclick="selectTaki('100 TL')" style="font-size: 11px; padding: 6px 0;">100 ₺</button>
-              <button class="add-btn" type="button" onclick="selectTaki('Diğer Nakit')" style="font-size: 11px; padding: 6px 0;">Diğer</button>
+              <button class="add-btn taki-btn" type="button" onclick="selectTaki('Çeyrek Altın', this)" style="font-size: 11px; padding: 6px 0;">🪙 Çeyrek</button>
+              <button class="add-btn taki-btn" type="button" onclick="selectTaki('Gram Altın', this)" style="font-size: 11px; padding: 6px 0;">🪙 Gram</button>
+              <button class="add-btn taki-btn" type="button" onclick="selectTaki('100 TL', this)" style="font-size: 11px; padding: 6px 0;">100 ₺</button>
+              <button class="add-btn taki-btn" type="button" onclick="selectTaki('Diğer Nakit', this)" style="font-size: 11px; padding: 6px 0;">Diğer</button>
             </div>
-            <div class="form-group" id="takiAmountGroup" style="display: none; margin-top: 4px;">
-              <input class="form-input" id="takiAmount" type="number" placeholder="Miktar girin (₺)" style="padding: 6px 12px; font-size: 13px;" />
+            <div class="form-group" id="takiAmountGroup" style="display: none; margin-top: 4px; margin-bottom: 0;">
+              <input class="form-input" id="takiAmount" type="number" min="1" placeholder="Miktar girin (₺)" style="padding: 6px 12px; font-size: 13px;" />
             </div>
             <input class="form-input" id="takiName" type="text" placeholder="Adınız Soyadınız" style="padding: 6px 12px; font-size: 13px; margin-top: 4px;" />
+            <input class="form-input" id="takiPhone" type="text" placeholder="Telefon veya E-posta" style="padding: 6px 12px; font-size: 13px;" />
+            <label class="form-check" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sec); cursor: pointer; margin: 2px 0;">
+              <input type="checkbox" id="takiAnon" style="width: 15px; height: 15px; margin: 0;" />
+              <span data-i18n="lbl_anon_visible">İsmim anonim görünsün</span>
+            </label>
+            <div id="takiStatusMsg" style="display: none; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 8px;"></div>
             <button class="modal-btn-primary" onclick="submitTaki()" style="padding: 8px; font-size: 13px; font-weight: 700;" id="takiSubmitBtn">Gönderdim Bildirimi Yap</button>
           </div>
         </div>
@@ -230,6 +243,14 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="viral-footer-cta">
+    <div class="viral-footer-text">
+      <strong>Çocuğunuzun özel günü mü yaklaşıyor? 🍼✨</strong>
+      <span>Siz de 1 dakikada ücretsiz hediye listesi ve 18 yıllık dijital zaman kapsülü oluşturun.</span>
+    </div>
+    <a href="/signup" class="viral-footer-btn">Ücretsiz Liste Oluştur →</a>
   </div>
 
   <div class="page-footer">
@@ -368,8 +389,9 @@
         <p data-i18n="modal_success_desc">Hediye listede rezerve edildi.<br />Aldığınızda bizi haberdar etmeyi unutmayın!</p>
         <div class="reminder-bubble" data-i18n="gift_reminder_bubble">⏰ Satın aldıktan sonra lütfen "Aldım" butonuna basın.</div>
       </div>
-      <div class="modal-actions" style="margin-top:1.25rem">
+      <div class="modal-actions" style="margin-top:1.25rem; flex-wrap: wrap;">
         <button class="modal-btn-ghost" onclick="closeModal('buyModal')" data-i18n="modal_success_btn">Tamam</button>
+        <button class="modal-btn-primary" id="buyStep2BoughtBtn" onclick="proceedToBoughtAfterReserve()">🎉 Şimdi Aldım &amp; Fotoğraf/Link Ekle</button>
       </div>
     </div>
   </div>

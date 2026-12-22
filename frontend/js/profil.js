@@ -9,7 +9,8 @@
   let giftsData = [];
   let messagesData = [];
   let allMessagesData = [];
-  let selectedTakiType = "Ceyrek Altin";
+  let selectedTakiType = "Çeyrek Altın";
+  let activeGiftFilter = "ALL";
 
   const urlParams = new URLSearchParams(window.location.search);
   let parentSlug = urlParams.get("parent");
@@ -259,7 +260,7 @@
           </div>
         `;
         actionBtn = `
-          <button class="buy-btn" style="background:#4CAF50; margin-top: 10px;" onclick="openBoughtModal(${gift.id},'${gift.name}')">${getTransVal("btn_i_bought_it", "Aldım!")} 🎉</button>
+          <button class="buy-btn" style="background:#4CAF50; margin-top: 10px;" onclick="openBoughtModal(${gift.id})">${getTransVal("btn_i_bought_it", "Aldım!")} 🎉</button>
         `;
       }
 
@@ -281,14 +282,14 @@
             <div class="gift-by" style="font-weight: 600; color: var(--pink);">${gift.group_current} ${getTransVal("gift_group_of", "kişiden")} ${gift.group_target} ${getTransVal("gift_group_joined", "katıldı")}</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
           </div>
-          <button class="buy-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id},'${gift.name}')">${getTransVal("btn_join", "Katıl")}</button>
+          <button class="buy-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id})">${getTransVal("btn_join", "Katıl")}</button>
         `;
       } else {
         bodyHtml = `
           <div class="gift-acc-details-row">
             <div class="gift-by" style="color:var(--text-ter)">${getTransVal("gift_status_open_action", "Henüz alınmadı")}</div>
           </div>
-          <button class="reserve-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id},'${gift.name}')">${getTransVal("btn_reserve_it", "Bunu ben alacağım")}</button>
+          <button class="reserve-btn" style="margin-top: 10px;" onclick="openBuyModal(${gift.id})">${getTransVal("btn_reserve_it", "Bunu ben alacağım")}</button>
         `;
       }
     }
@@ -697,8 +698,10 @@
 
       const currentUser = JSON.parse(localStorage.getItem("user") || "null");
       if (currentUser) {
-        document.getElementById("takiName").value = `${currentUser.first_name} ${currentUser.last_name}`;
-        document.getElementById("takiPhone").value = currentUser.phone_number || "";
+        const takiNameEl = document.getElementById("takiName");
+        const takiPhoneEl = document.getElementById("takiPhone");
+        if (takiNameEl) takiNameEl.value = `${currentUser.first_name} ${currentUser.last_name}`;
+        if (takiPhoneEl) takiPhoneEl.value = currentUser.phone_number || currentUser.email || "";
       }
 
       if (orgData) {
@@ -711,49 +714,84 @@
     }
   }
 
-  function selectTaki(type) {
+  function isCustomCashType(type) {
+    return type === "Nakit Para" || type === "Diğer Nakit" || type === "Custom";
+  }
+
+  function showTakiStatus(msg, isError) {
+    const box = document.getElementById("takiStatusMsg");
+    if (!box) return;
+    box.textContent = msg;
+    box.style.display = "block";
+    box.style.background = isError ? "#FDF2F2" : "#E8F7F1";
+    box.style.color = isError ? "#E24B4A" : "#0F6E56";
+    box.style.border = isError ? "1px solid #FDE8E8" : "1px solid #BCE5D6";
+  }
+
+  function selectTaki(type, btnEl) {
     selectedTakiType = type;
     document.querySelectorAll(".taki-btn").forEach(btn => {
-      btn.style.background = "var(--input-bg)";
+      btn.style.background = "var(--input-bg, #fafafa)";
       btn.style.border = "var(--border)";
       btn.style.color = "var(--text-sec)";
       btn.style.fontWeight = "600";
     });
 
-    const activeBtn = event.currentTarget;
-    activeBtn.style.background = "var(--pink-light)";
-    activeBtn.style.border = "1.5px solid var(--pink-border)";
-    activeBtn.style.color = "var(--pink-dark)";
-    activeBtn.style.fontWeight = "700";
+    const activeBtn = btnEl || (typeof event !== "undefined" && event.currentTarget ? event.currentTarget : null);
+    if (activeBtn) {
+      activeBtn.style.background = "var(--pink-light)";
+      activeBtn.style.border = "1.5px solid var(--pink-border)";
+      activeBtn.style.color = "var(--pink-dark)";
+      activeBtn.style.fontWeight = "700";
+    }
 
     const amountGroup = document.getElementById("takiAmountGroup");
-    if (type === "Nakit Para") {
-      amountGroup.style.display = "flex";
-    } else {
-      amountGroup.style.display = "none";
+    if (amountGroup) {
+      amountGroup.style.display = isCustomCashType(type) ? "flex" : "none";
     }
   }
 
   function copyTakiIban() {
     const ibanText = document.getElementById("takiIbanText").textContent;
+    const copyBtn = document.getElementById("takiCopyBtn");
     if (ibanText && !ibanText.includes("TR00")) {
       navigator.clipboard.writeText(ibanText).then(() => {
-        alert("IBAN panoya kopyalandı! Banka uygulamanızdan transfer edebilirsiniz. 📋");
-      });
+        if (copyBtn) {
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = "Kopyalandı ✓";
+          setTimeout(() => { copyBtn.textContent = orig; }, 2000);
+        }
+      }).catch(() => {});
     }
   }
 
   function submitTaki() {
-    const name = document.getElementById("takiName").value.trim();
-    const phone = document.getElementById("takiPhone").value.trim();
-    const anon = document.getElementById("takiAnon").checked;
-    const amount = document.getElementById("takiAmount").value;
+    const nameEl = document.getElementById("takiName");
+    const phoneEl = document.getElementById("takiPhone");
+    const anonEl = document.getElementById("takiAnon");
+    const amountEl = document.getElementById("takiAmount");
+    const submitBtn = document.getElementById("takiSubmitBtn");
 
-    if (!name || !phone) { alert("Lütfen adınızı ve telefon numaranızı girin."); return; }
+    const name = nameEl ? nameEl.value.trim() : "";
+    const phone = phoneEl ? phoneEl.value.trim() : "";
+    const anon = anonEl ? anonEl.checked : false;
+    const rawAmount = amountEl ? amountEl.value : "";
 
-    if (selectedTakiType === "Nakit Para" && (!amount || Number(amount) <= 0)) {
-      alert("Lütfen geçerli bir nakit tutar girin.");
+    if (!name || !phone) {
+      showTakiStatus("Lütfen adınızı ve telefon/e-posta bilginizi girin.", true);
       return;
+    }
+
+    let finalAmount = null;
+    if (isCustomCashType(selectedTakiType)) {
+      if (!rawAmount || Number(rawAmount) <= 0) {
+        showTakiStatus("Lütfen geçerli bir tutar girin.", true);
+        return;
+      }
+      finalAmount = Number(rawAmount);
+    } else {
+      const numMatch = String(selectedTakiType).match(/(\d+(?:[.,]\d+)?)/);
+      if (numMatch) finalAmount = Number(numMatch[1].replace(",", "."));
     }
 
     const payload = {
@@ -761,9 +799,11 @@
       buyer_name: name,
       buyer_phone: phone,
       gift_type: selectedTakiType,
-      amount: selectedTakiType === "Nakit Para" ? Number(amount) : null,
+      amount: finalAmount,
       is_anonymous: anon ? 1 : 0
     };
+
+    if (submitBtn) submitBtn.disabled = true;
 
     fetch("/api/gifting", {
       method: "POST",
@@ -772,25 +812,27 @@
     })
     .then(res => res.json())
     .then(data => {
+      if (submitBtn) submitBtn.disabled = false;
       if (data.success) {
-        alert(data.message);
-        document.getElementById("takiAmount").value = "";
-        document.getElementById("takiAnon").checked = false;
-        switchGiftsTab("needs");
+        showTakiStatus(data.message || "Bildiriminiz iletildi! Teşekkür ederiz 🪙", false);
+        if (amountEl) amountEl.value = "";
+        if (anonEl) anonEl.checked = false;
       } else {
-        alert(data.error || "Bildirim iletilemedi.");
+        showTakiStatus(data.error || "Bildirim iletilemedi.", true);
       }
     })
     .catch(err => {
       console.error("Gifting error:", err);
-      alert("Bağlantı hatası oluştu.");
+      if (submitBtn) submitBtn.disabled = false;
+      showTakiStatus("Bağlantı hatası oluştu.", true);
     });
   }
 
   // ── HEDİYE AL ──
   function openBuyModal(giftId, giftName) {
     currentGiftId = giftId;
-    document.getElementById("buyGiftName").textContent = giftName;
+    const giftObj = giftsData.find(g => g.id === giftId);
+    document.getElementById("buyGiftName").textContent = giftName || (giftObj ? giftObj.name : "");
     
     const currentUser = JSON.parse(localStorage.getItem("user") || "null");
     if (currentUser) {
@@ -831,7 +873,7 @@
         if (d.success) {
           document.getElementById("buyStep1").classList.remove("active");
           document.getElementById("buyStep2").classList.add("active");
-          setTimeout(() => { closeModal("buyModal"); location.reload(); }, 2500);
+          if (typeof refreshPageData === "function") refreshPageData();
         } else {
           alert(d.error || "Bir hata oluştu.");
         }
@@ -891,7 +933,7 @@
         if (giftData && giftData.success) {
           document.getElementById("buyStep1").classList.remove("active");
           document.getElementById("buyStep2").classList.add("active");
-          setTimeout(() => { closeModal("buyModal"); location.reload(); }, 2500);
+          if (typeof refreshPageData === "function") refreshPageData();
         } else if (giftData) {
           alert(giftData.error || "Hediye rezerve edilirken bir hata oluştu.");
         }
@@ -904,12 +946,20 @@
   }
 
   // ── HEDİYEYİ ALDIM BEYANI ──
+  function proceedToBoughtAfterReserve() {
+    const reservedGiftId = currentGiftId;
+    closeModal("buyModal");
+    if (reservedGiftId) {
+      openBoughtModal(reservedGiftId);
+    }
+  }
+
   function openBoughtModal(giftId, giftName) {
     currentGiftId = giftId;
-    document.getElementById("boughtGiftName").textContent = giftName;
+    const gift = giftsData.find(g => g.id === giftId);
+    document.getElementById("boughtGiftName").textContent = giftName || (gift ? gift.name : "");
     document.getElementById("boughtLink").value = "";
     
-    const gift = giftsData.find(g => g.id === giftId);
     const nameField = document.getElementById("boughtBuyerName");
     if (gift && gift.buyer_name) {
       nameField.value = gift.buyer_name;
@@ -1389,10 +1439,10 @@
           document.getElementById("takiName").setAttribute("placeholder", "Ihr Name");
           document.getElementById("takiSubmitBtn").textContent = "Absenden";
           document.getElementById("takiPresetGifts").innerHTML = `
-            <button class="add-btn" type="button" onclick="selectTaki('20 €')" style="font-size: 11px; padding: 6px 0;">20 €</button>
-            <button class="add-btn" type="button" onclick="selectTaki('50 €')" style="font-size: 11px; padding: 6px 0;">50 €</button>
-            <button class="add-btn" type="button" onclick="selectTaki('100 €')" style="font-size: 11px; padding: 6px 0;">100 €</button>
-            <button class="add-btn" type="button" onclick="selectTaki('Custom')" style="font-size: 11px; padding: 6px 0;">Anderer</button>
+            <button class="add-btn taki-btn" type="button" onclick="selectTaki('20 €', this)" style="font-size: 11px; padding: 6px 0;">20 €</button>
+            <button class="add-btn taki-btn" type="button" onclick="selectTaki('50 €', this)" style="font-size: 11px; padding: 6px 0;">50 €</button>
+            <button class="add-btn taki-btn" type="button" onclick="selectTaki('100 €', this)" style="font-size: 11px; padding: 6px 0;">100 €</button>
+            <button class="add-btn taki-btn" type="button" onclick="selectTaki('Custom', this)" style="font-size: 11px; padding: 6px 0;">Anderer</button>
           `;
           document.getElementById("takiAmount").setAttribute("placeholder", "Betrag eingeben (€)");
         } else if (activeLang === "en") {
@@ -1403,10 +1453,10 @@
           document.getElementById("takiName").setAttribute("placeholder", "Your Full Name");
           document.getElementById("takiSubmitBtn").textContent = "Submit Notification";
           document.getElementById("takiPresetGifts").innerHTML = `
-            <button class="add-btn" type="button" onclick="selectTaki('20 USD')" style="font-size: 11px; padding: 6px 0;">$20</button>
-            <button class="add-btn" type="button" onclick="selectTaki('50 USD')" style="font-size: 11px; padding: 6px 0;">$50</button>
-            <button class="add-btn" type="button" onclick="selectTaki('100 USD')" style="font-size: 11px; padding: 6px 0;">$100</button>
-            <button class="add-btn" type="button" onclick="selectTaki('Custom')" style="font-size: 11px; padding: 6px 0;">Other</button>
+            <button class="add-btn taki-btn" type="button" onclick="selectTaki('20 USD', this)" style="font-size: 11px; padding: 6px 0;">$20</button>
+            <button class="add-btn taki-btn" type="button" onclick="selectTaki('50 USD', this)" style="font-size: 11px; padding: 6px 0;">$50</button>
+            <button class="add-btn taki-btn" type="button" onclick="selectTaki('100 USD', this)" style="font-size: 11px; padding: 6px 0;">$100</button>
+            <button class="add-btn taki-btn" type="button" onclick="selectTaki('Custom', this)" style="font-size: 11px; padding: 6px 0;">Other</button>
           `;
           document.getElementById("takiAmount").setAttribute("placeholder", "Enter amount ($)");
         }
@@ -1426,25 +1476,70 @@
     renderMessagesSkeleton(data.messages);
   }
 
+  // ── HEDİYE FİLTRE ÇUBUĞU ──
+  function setGiftFilter(filterKey) {
+    activeGiftFilter = filterKey;
+    renderGiftsSkeleton(giftsData);
+  }
+
+  function renderGiftFilterBar(gifts) {
+    const bar = document.getElementById("giftFilterBar");
+    if (!bar) return;
+    const categories = Array.from(new Set(gifts.map(g => g.category).filter(Boolean)));
+    const chips = [
+      { key: "ALL", label: "Tümü" },
+      { key: "OPEN", label: "Alınabilirler" },
+      ...categories.map(cat => ({ key: `CAT:${cat}`, label: cat }))
+    ];
+    bar.innerHTML = "";
+    chips.forEach(chip => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `filter-chip${activeGiftFilter === chip.key ? " active" : ""}`;
+      btn.textContent = chip.label;
+      btn.onclick = () => setGiftFilter(chip.key);
+      bar.appendChild(btn);
+    });
+  }
+
   // ── RENDER HEDİYE İSKELETLERİ (HIGH-SPEED INITIAL LOAD) ──
   function renderGiftsSkeleton(gifts) {
     const boughtList = document.getElementById("boughtGiftsList");
     const openList = document.getElementById("openGiftsList");
+    const boughtSectionLabel = document.getElementById("boughtSectionLabel");
     boughtList.innerHTML = "";
     openList.innerHTML = "";
+
+    renderGiftFilterBar(gifts);
     
     let boughtCount = 0, openCount = 0, reservedCount = 0;
     const buyers = new Set();
 
     gifts.forEach(gift => {
+      if (gift.is_bought === 2) {
+        boughtCount++;
+        if (gift.buyer_name && !gift.is_anonymous) gift.buyer_name.split("·").forEach(n => buyers.add(n.trim()));
+      } else if (gift.is_bought === 1) {
+        reservedCount++;
+      } else {
+        openCount++;
+      }
+    });
+
+    const visibleGifts = gifts.filter(gift => {
+      if (activeGiftFilter === "OPEN") return gift.is_bought === 0;
+      if (activeGiftFilter.startsWith("CAT:")) return gift.category === activeGiftFilter.slice(4);
+      return true;
+    });
+
+    let visibleBought = 0;
+    visibleGifts.forEach(gift => {
       const card = document.createElement("div");
       card.className = "gift-accordion-card";
       card.id = `gift-card-${gift.id}`;
 
       if (gift.is_bought === 2) {
-        boughtCount++;
-        if (gift.buyer_name && !gift.is_anonymous) gift.buyer_name.split("·").forEach(n => buyers.add(n.trim()));
-        
+        visibleBought++;
         card.innerHTML = `
           <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
             <div class="gift-acc-left">
@@ -1463,7 +1558,6 @@
         `;
         boughtList.appendChild(card);
       } else if (gift.is_bought === 1) {
-        reservedCount++;
         card.innerHTML = `
           <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
             <div class="gift-acc-left">
@@ -1482,15 +1576,14 @@
         `;
         openList.appendChild(card);
       } else {
-        openCount++;
         let headerIcon = "○";
         let headerIconStyle = "background:var(--surface);border:var(--border);";
-        let statusBadge = `<span class="gift-acc-status-badge status-open">${getTransVal("status_open", "Alınabilir")}</span>`;
+        let quickActionText = getTransVal("mock_gift_action_buy", "Al");
 
         if (gift.is_group) {
           headerIcon = "👥";
           headerIconStyle = "background:var(--blue-bg);color:#1E88E5;";
-          statusBadge = `<span class="gift-acc-status-badge status-group">${getTransVal("status_group", "Grup Hediyesi")}</span>`;
+          quickActionText = getTransVal("btn_join", "Katıl");
         }
 
         card.innerHTML = `
@@ -1500,7 +1593,7 @@
               <span class="gift-acc-name">${gift.name}</span>
             </div>
             <div class="gift-acc-right">
-              ${statusBadge}
+              <button type="button" class="quick-reserve-btn" onclick="event.stopPropagation(); openBuyModal(${gift.id})">${quickActionText}</button>
               <span class="gift-acc-cat">${gift.category}</span>
               <span class="gift-acc-chevron">▼</span>
             </div>
@@ -1512,6 +1605,10 @@
         openList.appendChild(card);
       }
     });
+
+    if (boughtSectionLabel) {
+      boughtSectionLabel.style.display = visibleBought > 0 ? "block" : "none";
+    }
 
     const total = gifts.length || 1;
     document.getElementById("statGuests").textContent = buyers.size || "—";
@@ -1859,6 +1956,12 @@
     setTimeout(()=>{ hint.textContent="Kopyala"; hint.style.color=""; }, 2000);
   }
 
+  function shareOnWhatsApp() {
+    const title = (orgData && orgData.title) ? orgData.title : "gözbebeğim.com Hediye Listesi";
+    const text = `${title} 🎁✨\nAynı hediyeden iki tane alınmaması için ihtiyaç listemizi ve anı sayfamızı burada topladık:\n${window.location.href}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  }
+
   function loadMockData() {
     const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
     
@@ -1962,6 +2065,9 @@
   window.toggleLike = toggleLike;
   window.toggleComments = toggleComments;
   window.copyUrl = copyUrl;
+  window.shareOnWhatsApp = shareOnWhatsApp;
+  window.setGiftFilter = setGiftFilter;
+  window.proceedToBoughtAfterReserve = proceedToBoughtAfterReserve;
 
   // Sayfa yüklendikten sonra aktif dili tekrar uygula (race condition fix)
   if (window.translatePage) {

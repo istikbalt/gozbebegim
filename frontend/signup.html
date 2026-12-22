@@ -124,6 +124,43 @@
     .btn:hover {
       background: var(--pink-dark);
     }
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap input {
+      padding-right: 68px;
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--pink-dark);
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .success-msg {
+      display: none;
+      background: #E8F7F1;
+      border: 1px solid #BCE5D6;
+      color: #0F6E56;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
 
     .error-msg {
       display: none;
@@ -164,6 +201,7 @@
     <p class="subtitle" data-i18n="signup_subtitle">Çocuğunuzun özel günleri için hediye listeleri oluşturmaya başlayın.</p>
 
     <div class="error-msg" id="errorMsg"></div>
+    <div class="success-msg" id="successMsg"></div>
 
     <form id="signupForm" onsubmit="handleSignup(event)">
       <div class="form-group">
@@ -180,10 +218,13 @@
       </div>
       <div class="form-group">
         <label for="password" data-i18n="signup_label_password">Şifreniz</label>
-        <input type="password" id="password" required data-i18n="signup_placeholder_password" placeholder="••••••••" />
+        <div class="password-wrap">
+          <input type="password" id="password" required data-i18n="signup_placeholder_password" placeholder="••••••••" />
+          <button type="button" class="pw-toggle" id="pwToggleBtn" onclick="toggleSignupPassword()">Göster</button>
+        </div>
       </div>
 
-      <button type="submit" class="btn" data-i18n="signup_btn_submit">Hesap Oluştur</button>
+      <button type="submit" class="btn" id="signupSubmitBtn" data-i18n="signup_btn_submit">Hesap Oluştur</button>
     </form>
 
     <p class="switch-link" data-i18n="signup_switch_text">
@@ -201,6 +242,15 @@
       return (window.translations && window.translations[activeLang] && window.translations[activeLang][key]) ? window.translations[activeLang][key] : defaultVal;
     };
 
+    function toggleSignupPassword() {
+      const pwInput = document.getElementById("password");
+      const btn = document.getElementById("pwToggleBtn");
+      if (!pwInput || !btn) return;
+      const isHidden = pwInput.type === "password";
+      pwInput.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Gizle" : "Göster";
+    }
+
     function handleSignup(e) {
       e.preventDefault();
       const firstName = document.getElementById("firstName").value.trim();
@@ -208,8 +258,11 @@
       const emailOrPhone = document.getElementById("emailOrPhone").value.trim();
       const password = document.getElementById("password").value;
       const errBox = document.getElementById("errorMsg");
+      const successBox = document.getElementById("successMsg");
+      const submitBtn = document.getElementById("signupSubmitBtn");
 
       errBox.style.display = "none";
+      if (successBox) successBox.style.display = "none";
 
       if (!emailOrPhone) {
         errBox.textContent = getTransVal("signup_err_empty", "Kaydolmak için e-posta adresi veya telefon numaranızı girmelisiniz.");
@@ -224,6 +277,12 @@
         email = emailOrPhone;
       } else {
         phone = emailOrPhone;
+      }
+
+      const originalBtnText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = getTransVal("signup_btn_loading", "Hesap oluşturuluyor...");
       }
 
       fetch("/api/auth/signup", {
@@ -241,17 +300,33 @@
       .then(data => {
         if (data.success) {
           localStorage.setItem("user", JSON.stringify(data.user));
-          alert(getTransVal("signup_alert_success", "Tebrikler! Hesabınız başarıyla oluşturuldu. 🎉\nPanonuza yönlendiriliyorsunuz..."));
+          if (successBox) {
+            successBox.textContent = getTransVal("signup_alert_success_inline", "Hesabınız oluşturuldu! İlk hediye listenizi hazırlama ekranına geçiyorsunuz...");
+            successBox.style.display = "block";
+          }
+          const incomingType = new URLSearchParams(window.location.search).get("type");
+          const baseCreateUrl = window.getRouteLink("/create-organization");
+          const params = new URLSearchParams({ welcome: "1" });
+          if (incomingType) params.set("type", incomingType);
+          const sep = baseCreateUrl.includes("?") ? "&" : "?";
           setTimeout(() => {
-            window.location.href = window.getRouteLink("/dashboard");
-          }, 2200);
+            window.location.href = `${baseCreateUrl}${sep}${params.toString()}`;
+          }, 450);
         } else {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
           errBox.textContent = data.error || getTransVal("signup_err_generic", "Bir hata oluştu.");
           errBox.style.display = "block";
         }
       })
       .catch(err => {
         console.error("Signup error:", err);
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
         errBox.textContent = getTransVal("signup_err_connection", "Bağlantı hatası oluştu.");
         errBox.style.display = "block";
       });
