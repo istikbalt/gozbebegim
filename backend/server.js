@@ -213,9 +213,11 @@ app.use((req, res) => {
 });
 
 const { startEmailForwarder } = require("./services/emailForwarder");
+const { startBackups } = require("./services/backup");
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Gözbebeğim server running on port ${PORT}`);
   // Start the background email forwarding S3-to-Gmail routing service (only if enabled)
   startEmailForwarder();
+  startBackups();
 });

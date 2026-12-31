@@ -4,6 +4,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
+const { createR2Client } = require("../services/storage");
 
 // Yerel / Volume yüklemeleri için klasör kontrolü (server.js ile aynı yol)
 const localUploadsDir =
@@ -40,14 +41,7 @@ if (process.env.R2_ENDPOINT && process.env.R2_ACCESS_KEY_ID && process.env.R2_SE
   cloudProvider = "Cloudflare R2";
   cloudBucket = process.env.R2_BUCKET_NAME || "gozbebegim-media";
   cloudPublicUrlBase = (process.env.R2_PUBLIC_URL || "").replace(/\/$/, "");
-  cloudClient = new S3Client({
-    region: process.env.R2_REGION || "auto",
-    endpoint: process.env.R2_ENDPOINT,
-    credentials: {
-      accessKeyId: process.env.R2_ACCESS_KEY_ID,
-      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
-    }
-  });
+  cloudClient = createR2Client();
 } else if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
   const region = process.env.AWS_REGION || "us-east-1";
   cloudProvider = "AWS S3";
@@ -83,7 +77,7 @@ router.post("/", (req, res) => {
     else if (fileMime.startsWith("audio")) mediaType = "Audio";
 
     // 1. Cloudflare R2 veya AWS S3'e yüklemeyi dene
-    if (cloudClient && cloudBucket) {
+    if (cloudClient && cloudBucket && cloudPublicUrlBase) {
       try {
         console.log(`[Upload] ${cloudProvider}'ye dosya yükleniyor: ${fileName} (${req.file.size} bytes)`);
         const command = new PutObjectCommand({
@@ -95,20 +89,20 @@ router.post("/", (req, res) => {
 
         await cloudClient.send(command);
 
-        if (cloudPublicUrlBase) {
-          return res.json({
-            success: true,
-            message: `Dosya ${cloudProvider}'ye başarıyla yüklendi. 🎉`,
-            url: `${cloudPublicUrlBase}/${fileName}`,
-            media_type: mediaType
-          });
-        }
+        return res.json({
+          success: true,
+          message: `Dosya ${cloudProvider}'ye başarıyla yüklendi. 🎉`,
+          url: `${cloudPublicUrlBase}/${fileName}`,
+          media_type: mediaType
+        });
       } catch (cloudError) {
-        console.error(`[Upload] ${cloudProvider} yükleme hatası, yerel depolamaya yönlendiriliyor:`, cloudError.message);
+        // Sunucu diski her yayında silindiği için oraya kaydetmek dosyayı kaybettirir
+        console.error(`[Upload] ${cloudProvider} yükleme hatası:`, cloudError.message);
+        return res.status(502).json({ success: false, error: "Dosya şu an yüklenemedi. Lütfen biraz sonra tekrar deneyin." });
       }
     }
 
-    // 2. Bulut depolama yoksa veya hata verdiyse yerel/volume klasöre kaydet
+    // 2. Bulut depolama tanımlı değilse yerel/volume klasöre kaydet
     try {
       const localFilePath = path.join(localUploadsDir, fileName);
       console.log(`[Upload] Yerel depolamaya dosya kaydediliyor: ${localFilePath}`);

@@ -62,6 +62,7 @@ async function sendResetEmail(toEmail, firstName, resetCode) {
         `
       })
     });
+    if (!resp.ok) console.error("[Auth] Resend email rejected:", resp.status);
     return resp.ok;
   } catch (err) {
     console.error("[Auth] Resend email error:", err.message);
