@@ -117,14 +117,13 @@
       feat_hosp_desc: "Doğum veya hastane ziyaretlerinde oda numarası, ziyaret saatleri ve yol haritası (Google Haritalar) gibi detayları tek ekranda misafirlerinize şıkça sunun.",
 
       // Landing Testimonials
-      testi_label: "Aileler ne diyor?",
-      testi_title: "Gerçek deneyimler",
-      testi_quote_1: "\"Geçen doğumumda 4 tane aynı pike geldi. Bu sefer hiç çakışma olmadı, harika bir uygulama!\"",
-      testi_city_1: "İstanbul",
-      testi_quote_2: "\"WhatsApp grubuna linki atınca herkes kendi aldığını seçti. Çok pratik ve kullanışlı.\"",
-      testi_city_2: "Ankara",
-      testi_quote_3: "\"Oğlumun sünneti için kullandık. Herkes rahat etti, biz de gerçekten lazım olanları aldık.\"",
-      testi_city_3: "İzmir",
+      guest_title: "Misafirleriniz için de kolay",
+      guest_1_title: "Linki açar",
+      guest_1_desc: "Uygulama indirmez, şifre belirlemez. WhatsApp'taki linke dokunması yeter.",
+      guest_2_title: "Hediyesini seçer",
+      guest_2_desc: "Seçtiği hediye listede ayrılmış görünür, başkası aynısını almaz.",
+      guest_3_title: "Tebrik mesajı bırakır",
+      guest_3_desc: "İyi dilekleri aynı sayfada kalır, siz de dilediğiniz zaman okursunuz.",
 
       // Landing FAQ
       faq_label: "Sık sorulanlar",
@@ -602,14 +601,13 @@
       feat_hosp_desc: "Present details like room number, visiting hours, and a direct Google Maps link beautifully on a single screen for your guests.",
 
       // Landing Testimonials
-      testi_label: "What families say",
-      testi_title: "Real experiences",
-      testi_quote_1: "\"In my previous birth, I received 4 identical bedding sets. This time there were zero duplicates, what a brilliant app!\"",
-      testi_city_1: "Istanbul",
-      testi_quote_2: "\"Once I shared the link in our WhatsApp group, everyone easily picked what they bought. Extremely practical and user-friendly.\"",
-      testi_city_2: "Ankara",
-      testi_quote_3: "\"We used it for my son's circumcision ceremony. It made it so easy for everyone, and we received the items we truly needed.\"",
-      testi_city_3: "Izmir",
+      guest_title: "Easy for your guests, too",
+      guest_1_title: "They open the link",
+      guest_1_desc: "No app to install and no password to set. A tap on the WhatsApp link is enough.",
+      guest_2_title: "They choose a gift",
+      guest_2_desc: "The gift shows as reserved on the list, so nobody else buys the same one.",
+      guest_3_title: "They leave a message",
+      guest_3_desc: "Their good wishes stay on the same page for you to read whenever you like.",
 
       // Landing FAQ
       faq_label: "FAQ",
@@ -1087,14 +1085,13 @@
       feat_hosp_desc: "Präsentieren Sie Ihren Gästen Details wie Zimmernummer, Besuchszeiten und einen direkten Google Maps Link auf einem einzigen, eleganten Bildschirm.",
 
       // Landing Testimonials
-      testi_label: "Erfahrungen von Familien",
-      testi_title: "Echte Bewertungen",
-      testi_quote_1: "\"Bei meiner letzten Geburt bekamen wir 4 identische Bettwäsche-Sets. Dieses Mal gab es null Überschneidungen. Geniale App!\"",
-      testi_city_1: "Istanbul",
-      testi_quote_2: "\"Nachdem wir den Link in der WhatsApp-Gruppe geteilt hatten, konnte jeder sein Geschenk auswählen. Super praktisch!\"",
-      testi_city_2: "Ankara",
-      testi_quote_3: "\"Wir haben es für die Beschneidungsfeier meines Sohnes genutzt. Es war so bequem für alle und wir bekamen genau das, was wir wirklich brauchten.\"",
-      testi_city_3: "Izmir",
+      guest_title: "Auch für Ihre Gäste ganz einfach",
+      guest_1_title: "Link öffnen",
+      guest_1_desc: "Keine App, kein Passwort. Ein Tipp auf den WhatsApp-Link genügt.",
+      guest_2_title: "Geschenk auswählen",
+      guest_2_desc: "Das Geschenk erscheint auf der Liste als reserviert, niemand kauft es doppelt.",
+      guest_3_title: "Glückwunsch hinterlassen",
+      guest_3_desc: "Die guten Wünsche bleiben auf derselben Seite, und Sie lesen sie, wann Sie möchten.",
 
       // Landing FAQ
       faq_label: "Häufige Fragen",
