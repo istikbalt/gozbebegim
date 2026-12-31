@@ -79,7 +79,7 @@
       
       const subMeta = document.getElementById("subMeta");
       if (subMeta) {
-        subMeta.innerHTML = `📍 ${escapeHtml(orgData.city)}<span>·</span>📅 ${formattedDate}<span>·</span>${escapeHtml(orgData.parent_first_name)} ${escapeHtml(orgData.parent_last_name)}`;
+        subMeta.innerHTML = `${escapeHtml(orgData.city)}<span>·</span>${formattedDate}<span>·</span>${escapeHtml(orgData.parent_first_name)} ${escapeHtml(orgData.parent_last_name)}`;
       }
       
       const infoDate = document.getElementById("infoDate");
@@ -87,7 +87,7 @@
       
       const infoGender = document.getElementById("infoGender");
       if (infoGender) {
-        infoGender.textContent = orgData.child_gender === "Kız" ? (lang === "tr" ? "Kız 🩷" : lang === "de" ? "Mädchen 🩷" : "Girl 🩷") : orgData.child_gender === "Erkek" ? (lang === "tr" ? "Erkek 💙" : lang === "de" ? "Junge 💙" : "Boy 💙") : "👶";
+        infoGender.textContent = orgData.child_gender === "Kız" ? (lang === "tr" ? "Kız" : lang === "de" ? "Mädchen" : "Girl") : orgData.child_gender === "Erkek" ? (lang === "tr" ? "Erkek" : lang === "de" ? "Junge" : "Boy") : "—";
       }
 
       // Takı/Gold Tab başlığını ve SEPA detaylarını güncelle
@@ -145,7 +145,7 @@
 
       let linkHtml = "";
       if (gift.gift_link) {
-        linkHtml = `<a class="gift-act" href="${escapeHtml(safeUrl(gift.gift_link))}" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:3px;">🔗 ${getTransVal("gift_inspect_product", "Ürünü İncele")}</a>`;
+        linkHtml = `<a class="gift-act" href="${escapeHtml(safeUrl(gift.gift_link))}" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:3px;">${getTransVal("gift_inspect_product", "Ürünü İncele")}</a>`;
       }
 
       // Threaded yorum yapısı
@@ -226,7 +226,7 @@
         });
       });
 
-      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "🔒 Anonim") : `🔓 ${escapeHtml(gift.buyer_name)} ${getTransVal("gift_status_bought_action", "aldı")}`;
+      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "Anonim") : `${escapeHtml(gift.buyer_name)} ${getTransVal("gift_status_bought_action", "aldı")}`;
       const gcListId = `gc-list-${gift.id}`;
 
       bodyHtml = `
@@ -236,13 +236,13 @@
         </div>
         <div class="gift-acc-footer-actions">
           <button class="gift-act" onclick="toggleLike(this)">♡ <span>0</span></button>
-          <button class="gift-act" onclick="toggleComments(this)">${getTransVal("act_comments", "💬 Yorumlar")}</button>
+          <button class="gift-act" onclick="toggleComments(this)">${getTransVal("act_comments", "Yorumlar")}</button>
           ${linkHtml}
         </div>
         
         <div class="gift-comments" style="margin-top: 12px; background: #fdfafb; border: var(--border); border-radius: 12px; padding: 12px;">
           <div style="font-size: 12.5px; font-weight: 700; color: var(--pink-dark); margin-bottom: 8px; text-align: left; display: flex; align-items: center; gap: 4px;">
-            💬 ${getTransVal("act_msg_comments_count", "Yorum")} (${gift.comments ? gift.comments.length : 0})
+            ${getTransVal("act_msg_comments_count", "Yorum")} (${gift.comments ? gift.comments.length : 0})
           </div>
           <div class="gc-list" id="${gcListId}" style="display: flex; flex-direction: column; gap: 4px;">
             ${commentsHtml || `<div style="font-size: 12.5px; color: var(--text-ter); text-align: center; padding: 10px 0;">${getTransVal("txt_no_comments", "Henüz yorum yapılmamış. İlk yorumu siz yazın!")}</div>`}
@@ -270,15 +270,15 @@
       if (isReservedByMe) {
         reminderBubble = `
           <div class="reminder-bubble" style="margin-top:6px;font-size:11px;padding:6px 10px;background:#FFF8E1;border:1px solid #FFE082;border-radius:var(--radius-sm);color:#795548;">
-            ⏰ ${getTransVal("txt_reminder_please_click", 'Lütfen satın aldıktan sonra yandaki "Aldım!" butonuna basın.')}
+            ${getTransVal("txt_reminder_please_click", 'Lütfen satın aldıktan sonra yandaki "Aldım!" butonuna basın.')}
           </div>
         `;
         actionBtn = `
-          <button class="buy-btn" style="background:#4CAF50; margin-top: 10px;" onclick="openBoughtModal(${gift.id})">${getTransVal("btn_i_bought_it", "Aldım!")} 🎉</button>
+          <button class="buy-btn" style="background:#4CAF50; margin-top: 10px;" onclick="openBoughtModal(${gift.id})">${getTransVal("btn_i_bought_it", "Aldım!")}</button>
         `;
       }
 
-      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "🔒 Anonim") : `🔓 ${escapeHtml(gift.buyer_name)} ${getTransVal("gift_status_reserved_action", "rezerve etti")}`;
+      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "Anonim") : `${escapeHtml(gift.buyer_name)} ${getTransVal("gift_status_reserved_action", "rezerve etti")}`;
 
       bodyHtml = `
         <div class="gift-acc-details-row">
@@ -326,8 +326,8 @@
     let actionButtons = "";
     if (currentUser && msg.user_name === currentUserName) {
       actionButtons = `
-        <button class="gift-act" style="color: var(--pink);" onclick="startEditMessage(${msg.id}, this)">✏️ ${getTransVal("act_edit", "Düzenle")}</button>
-        <button class="gift-act" style="color: #E24B4A;" onclick="deleteMessage(${msg.id}, this)">🗑️ ${getTransVal("act_delete", "Sil")}</button>
+        <button class="gift-act" style="color: var(--pink);" onclick="startEditMessage(${msg.id}, this)">${getTransVal("act_edit", "Düzenle")}</button>
+        <button class="gift-act" style="color: #E24B4A;" onclick="deleteMessage(${msg.id}, this)">${getTransVal("act_delete", "Sil")}</button>
       `;
     }
 
@@ -373,7 +373,6 @@
       const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
       timeCapsuleHtml = `
         <div style="background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CD 100%); border: 1.5px dashed #FFEBAA; border-radius: var(--radius-md); padding: 16px; margin: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;">
-          <div style="font-size: 28px;">🔒⏳</div>
           <div style="font-size: 13.5px; font-weight: 700; color: #856404;">${getTransVal("txt_locked_title", "Bu Mesaj Zaman Kapsülü Olarak Kilitlenmiştir!")}</div>
           <div style="font-size: 12px; color: #856404; opacity: 0.8;">${getTransVal("txt_locked_desc", "Çocuğumuz 18 yaşına gelene kadar bu mesaj ve yüklenen tüm medyalar gizli kalacaktır.")}</div>
           <div style="font-size: 11px; background: rgba(0,0,0,0.05); padding: 4px 10px; border-radius: 12px; font-weight: 700; margin-top: 4px; color: #856404;">
@@ -384,7 +383,7 @@
     } else if (msg.is_time_capsule) {
       timeCapsuleHtml = `
         <div style="font-size: 11px; background: #e2f0d9; color: #385723; padding: 4px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; margin-top: 8px; margin-bottom: 8px;">
-          ${getTransVal("txt_unlocked_status", "🔓 Zaman Kapsülü Açıldı!")}
+          ${getTransVal("txt_unlocked_status", "Zaman Kapsülü Açıldı!")}
         </div>
       `;
     }
@@ -399,8 +398,8 @@
       </div>
       
       <div class="gift-acc-footer-actions" style="margin-top: 0; padding-top: 0; border-top: none; gap: 14px;">
-        <button class="gift-act" onclick="likeMessage(this,${msg.id})">❤️ <span>${msg.likes||0}</span></button>
-        <button class="gift-act" onclick="toggleCommentSection(${msg.id})">💬 <span>${msgReplies.length}</span> ${getTransVal("act_msg_comments_count", "Yorum")}</button>
+        <button class="gift-act" onclick="likeMessage(this,${msg.id})">♥ <span>${msg.likes||0}</span></button>
+        <button class="gift-act" onclick="toggleCommentSection(${msg.id})"><span>${msgReplies.length}</span> ${getTransVal("act_msg_comments_count", "Yorum")}</button>
         ${actionButtons}
       </div>
       
@@ -493,7 +492,7 @@
           uploadedMediaUrl = res.url;
           uploadedMediaType = res.media_type;
 
-          statusSpan.textContent = "Yükleme Başarılı! 🎉";
+          statusSpan.textContent = "Yükleme Başarılı!";
           statusSpan.style.color = "green";
           showMediaPreview(res.url, res.media_type);
         } else {
@@ -828,7 +827,7 @@
     .then(data => {
       if (submitBtn) submitBtn.disabled = false;
       if (data.success) {
-        showTakiStatus(data.message || "Bildiriminiz iletildi! Teşekkür ederiz 🪙", false);
+        showTakiStatus(data.message || "Bildiriminiz iletildi! Teşekkür ederiz", false);
         if (amountEl) amountEl.value = "";
         if (anonEl) anonEl.checked = false;
       } else {
@@ -1358,7 +1357,7 @@
     messagesData = data.messages.filter(m => !m.parent_id);
 
     if (org.child_gender === "Erkek") {
-      document.documentElement.style.setProperty("--pink", "#3A86C8");
+      document.documentElement.style.setProperty("--pink", "#2C6FA8");
       document.documentElement.style.setProperty("--pink-dark", "#1C5A90");
       document.documentElement.style.setProperty("--pink-light", "#E6F1FB");
       document.documentElement.style.setProperty("--pink-border", "#B2D1F0");
@@ -1376,17 +1375,16 @@
     document.getElementById("pageTitle").textContent = org.title;
     document.getElementById("urlSpan").textContent = `gozbebegim.com/${parentSlug}/${orgSlug}`;
 
-    const emojis = { "Doğum":"🍼", "Sünnet":"✂️", "Yaş Günü":"🎂", "Mezuniyet":"🎓" };
-    document.getElementById("avatarIcon").textContent = emojis[org.type] || "👶";
+    document.body.dataset.occasion = { "Doğum":"dogum", "Sünnet":"sunnet", "Yaş Günü":"yasgunu", "Mezuniyet":"mezuniyet" }[org.type] || "dogum";
 
     const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
     const d = new Date(org.date);
     const formattedDate = d.toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", { day:"numeric", month:"long", year:"numeric", timeZone: "UTC" });
 
-    document.getElementById("subMeta").innerHTML = `📍 ${escapeHtml(org.city)}<span>·</span>📅 ${formattedDate}<span>·</span>${escapeHtml(org.parent_first_name)} ${escapeHtml(org.parent_last_name)}`;
-    document.getElementById("statusBadge").textContent = org.status === "Active" ? (activeLang === "de" ? "● Aktiv" : activeLang === "en" ? "● Active" : "● Aktif") : (activeLang === "de" ? "● Archiviert" : activeLang === "en" ? "● Archived" : "● Arşivlendi");
+    document.getElementById("subMeta").innerHTML = `${escapeHtml(org.city)}<span>·</span>${formattedDate}<span>·</span>${escapeHtml(org.parent_first_name)} ${escapeHtml(org.parent_last_name)}`;
+    document.getElementById("statusBadge").textContent = org.status === "Active" ? (activeLang === "de" ? "Aktiv" : activeLang === "en" ? "Active" : "Aktif") : (activeLang === "de" ? "Archiviert" : activeLang === "en" ? "Archived" : "Arşivlendi");
     document.getElementById("infoChildName").textContent = org.child_name;
-    document.getElementById("infoGender").textContent = org.child_gender === "Kız" ? (activeLang === "tr" ? "Kız 🩷" : activeLang === "de" ? "Mädchen 🩷" : "Girl 🩷") : org.child_gender === "Erkek" ? (activeLang === "tr" ? "Erkek 💙" : activeLang === "de" ? "Junge 💙" : "Boy 💙") : "👶";
+    document.getElementById("infoGender").textContent = org.child_gender === "Kız" ? (activeLang === "tr" ? "Kız" : activeLang === "de" ? "Mädchen" : "Girl") : org.child_gender === "Erkek" ? (activeLang === "tr" ? "Erkek" : activeLang === "de" ? "Junge" : "Boy") : "—";
     document.getElementById("infoDate").textContent = formattedDate;
     document.getElementById("infoLocation").textContent = org.hospital_name || org.hospital || (activeLang === "de" ? "Zuhause / Salon" : activeLang === "en" ? "Home / Venue" : "Ev / Salon");
     document.getElementById("infoParent1").textContent = `${org.parent_first_name} ${org.parent_last_name}`;
@@ -1418,19 +1416,19 @@
     const ageVal = document.getElementById("infoAgeVal");
     if (org.type === "Yaş Günü") { 
       ageLabel.textContent = getTransVal("info_period_birthday", "Kaçıncı Yaş Günü?"); 
-      ageVal.textContent = org.age_milestone ? `${org.age_milestone}. ${getTransVal("info_val_age", "Yaş")} 🎂` : "—"; 
+      ageVal.textContent = org.age_milestone ? `${org.age_milestone}. ${getTransVal("info_val_age", "Yaş")}` : "—"; 
     }
     else if (org.type === "Sünnet") { 
       ageLabel.textContent = getTransVal("info_period_circumcision", "Sünnet Yaşı"); 
-      ageVal.textContent = org.age_milestone ? `${org.age_milestone} ${getTransVal("info_val_age", "Yaş")} ✂️` : "—"; 
+      ageVal.textContent = org.age_milestone ? `${org.age_milestone} ${getTransVal("info_val_age", "Yaş")}` : "—"; 
     }
     else if (org.type === "Doğum") { 
       ageLabel.textContent = getTransVal("info_period_birth", "Dönem"); 
-      ageVal.textContent = getTransVal("info_val_newborn", "Yeni Doğan 🍼"); 
+      ageVal.textContent = getTransVal("info_val_newborn", "Yeni Doğan"); 
     }
     else { 
       ageLabel.textContent = getTransVal("info_period_graduation", "Dönem"); 
-      ageVal.textContent = org.child_age ? `${org.child_age} ${getTransVal("info_val_age", "Yaş")} 🎓` : "—"; 
+      ageVal.textContent = org.child_age ? `${org.child_age} ${getTransVal("info_val_age", "Yaş")}` : "—"; 
     }
 
     const tabGold = document.getElementById("tabGold");
@@ -1557,7 +1555,7 @@
         card.innerHTML = `
           <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
             <div class="gift-acc-left">
-              <span class="gift-acc-icon" style="background:var(--green-bg);">✅</span>
+              <span class="gift-acc-icon is-done">✓</span>
               <span class="gift-acc-name">${escapeHtml(gift.name)}</span>
             </div>
             <div class="gift-acc-right">
@@ -1575,7 +1573,7 @@
         card.innerHTML = `
           <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
             <div class="gift-acc-left">
-              <span class="gift-acc-icon" style="background:#FFF3E0;color:#E65100;">🔵</span>
+              <span class="gift-acc-icon is-reserved"></span>
               <span class="gift-acc-name">${escapeHtml(gift.name)}</span>
             </div>
             <div class="gift-acc-right">
@@ -1595,7 +1593,7 @@
         let quickActionText = getTransVal("mock_gift_action_buy", "Al");
 
         if (gift.is_group) {
-          headerIcon = "👥";
+          headerIcon = "";
           headerIconStyle = "background:var(--blue-bg);color:#1E88E5;";
           quickActionText = getTransVal("btn_join", "Katıl");
         }
@@ -1647,18 +1645,17 @@
       div.id = `msg-card-${msg.id}`;
 
       const isLocked = msg.is_time_capsule && msg.unlock_date && (new Date(msg.unlock_date) > new Date());
-      const previewText = isLocked ? getTransVal("preview_locked_msg", "⏳ Geleceğe Kilitli Mektup") : msg.message;
+      const previewText = isLocked ? getTransVal("preview_locked_msg", "Geleceğe Kilitli Mektup") : msg.message;
       const msgReplies = replies.filter(r => r.parent_id === msg.id);
 
       div.innerHTML = `
         <div class="msg-acc-header" onclick="toggleMsgAccordion(this, ${msg.id})">
           <div class="msg-acc-left">
-            <span class="msg-acc-icon">${isLocked ? "🔒" : "💬"}</span>
             <span class="msg-acc-name">${escapeHtml(msg.user_name)}</span>
             <span class="msg-acc-preview">${escapeHtml(previewText)}</span>
           </div>
           <div class="msg-acc-right">
-            <span class="msg-acc-date">❤️ ${msg.likes||0} · 💬 ${msgReplies.length}</span>
+            <span class="msg-acc-date">♥ ${msg.likes||0}</span>
             <span class="msg-acc-chevron">▼</span>
           </div>
         </div>

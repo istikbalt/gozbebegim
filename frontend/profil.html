@@ -28,13 +28,15 @@
   <meta name="twitter:image" content="https://gozbebegim.com/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/profil.css?v=4" />
+  <link rel="stylesheet" href="/css/site.css?v=1" />
+  <link rel="stylesheet" href="/css/app.css?v=1" />
   <script src="/js/config.js?v=5"></script>
   <script src="/js/i18n.js?v=5"></script>
-  <script defer src="/js/profil.js?v=8"></script>
-  <script defer src="/js/alerts.js?v=3"></script>
+  <script defer src="/js/profil.js?v=9"></script>
+  <script defer src="/js/alerts.js?v=4"></script>
 </head>
 <body>
 
@@ -69,8 +71,8 @@
 
   <div class="profile-header">
     <div class="profile-header-top">
-      <div class="profile-avatar" id="avatarIcon">🍼</div>
-      <div class="active-badge" id="statusBadge">● Aktif</div>
+      <div class="profile-avatar" id="avatarIcon"></div>
+      <div class="active-badge" id="statusBadge">Aktif</div>
     </div>
     <div class="profile-meta">
       <h1 id="pageTitle">Yükleniyor...</h1>
@@ -98,7 +100,7 @@
   </div>
 
   <div class="card">
-    <div class="pinned-label" data-i18n="pinned_label">📌 Sabit bilgiler</div>
+    <div class="pinned-label" data-i18n="pinned_label">Sabit bilgiler</div>
     <div class="info-grid">
       <div class="info-box"><div class="info-lbl" data-i18n="info_child_name">Çocuk Adı</div><div class="info-val" id="infoChildName">—</div></div>
       <div class="info-box"><div class="info-lbl" data-i18n="info_gender">Cinsiyet</div><div class="info-val" id="infoGender">—</div></div>
@@ -112,7 +114,7 @@
 
   <!-- Hastane Ziyaret & Çiçek Siparişi Kartı -->
   <div class="card" id="hospitalCard" style="display: none; background: linear-gradient(135deg, var(--pink-light) 0%, #ffffff 100%); border: 1.5px solid var(--pink-border); margin-top: 1rem; transition: background-color 0.4s ease, border-color 0.4s ease;">
-    <div class="pinned-label" style="display: flex; align-items: center; gap: 8px;" data-i18n="hosp_title">🏥 Ziyaretçi &amp; Hastane Bilgileri</div>
+    <div class="pinned-label" style="display: flex; align-items: center; gap: 8px;" data-i18n="hosp_title">Ziyaretçi &amp; Hastane Bilgileri</div>
     <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
       <div style="font-size: 15px; font-weight: 700; color: var(--pink-dark);" id="displayHospitalName">—</div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -127,7 +129,7 @@
       </div>
       <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
         <a id="btnMaps" href="#" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; background: var(--pink); color: white; border-radius: 20px; font-size: 13px; font-weight: 600; text-decoration: none; text-align: center; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.05); width: 100%;">
-          <span data-i18n="hosp_maps">📍 Haritada Aç</span>
+          <span data-i18n="hosp_maps">Haritada Aç</span>
         </a>
       </div>
     </div>
@@ -149,8 +151,8 @@
     <!-- Hediye Listesi Kolonu (Altta) -->
     <div class="card">
       <div class="sec-title" style="display: flex; gap: 15px; border-bottom: var(--border); padding-bottom: 8px; margin-bottom: 12px; cursor: pointer; justify-content: flex-start; text-align: left;">
-        <span id="tabNeeds" onclick="switchGiftsTab('needs')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 4px; display: flex; align-items: center; gap: 4px;" data-i18n="tab_needs">🎁 İhtiyaç Listesi</span>
-        <span id="tabGold" onclick="switchGiftsTab('gold')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 4px; display: none; align-items: center; gap: 4px;" data-i18n="tab_gold">🪙 Altın & EFT Takı Köşesi</span>
+        <span id="tabNeeds" onclick="switchGiftsTab('needs')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 4px; display: flex; align-items: center; gap: 4px;" data-i18n="tab_needs">İhtiyaç Listesi</span>
+        <span id="tabGold" onclick="switchGiftsTab('gold')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 4px; display: none; align-items: center; gap: 4px;" data-i18n="tab_gold">Altın & EFT Takı Köşesi</span>
       </div>
       
       <div class="scrollable-panel">
@@ -166,7 +168,7 @@
 
         <!-- Gifting (Takı Köşesi) Arayüzü -->
         <div id="goldGiftingSection" style="display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; text-align: center; background: rgba(255,255,255,0.4); border-radius: var(--radius-md); border: var(--border);">
-          <div style="font-size: 40px; margin-bottom: 0.2rem;">💸</div>
+          <div style="font-size: 40px; margin-bottom: 0.2rem;"></div>
           <h3 style="font-size: 16px; font-weight: 700; color: var(--text);" id="giftingTitle" data-i18n="gold_section_title">Altın & EFT Takı Köşesi</h3>
           <p style="font-size: 13px; color: var(--text-sec); max-width: 380px; line-height: 1.6; margin-bottom: 10px;" id="giftingDesc" data-i18n="gold_section_desc">
             Bu bölüm test yayını sonrasında, çok yakında misafirlerinize aktif edilecektir! İlginiz için teşekkür ederiz.
@@ -186,8 +188,8 @@
           <div id="takiForm" style="display: none; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; text-align: left; border-top: var(--border); padding-top: 14px; margin-top: 10px;">
             <div style="font-size: 13px; font-weight: 600; color: var(--text);" id="takiFormTitle">Hediye Gönderdim Bildirimi Yap</div>
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;" id="takiPresetGifts">
-              <button class="add-btn taki-btn" type="button" onclick="selectTaki('Ceyrek Altin', this)" style="font-size: 11px; padding: 6px 0;">🪙 Çeyrek</button>
-              <button class="add-btn taki-btn" type="button" onclick="selectTaki('Gram Altin', this)" style="font-size: 11px; padding: 6px 0;">🪙 Gram</button>
+              <button class="add-btn taki-btn" type="button" onclick="selectTaki('Ceyrek Altin', this)" style="font-size: 11px; padding: 6px 0;">Çeyrek</button>
+              <button class="add-btn taki-btn" type="button" onclick="selectTaki('Gram Altin', this)" style="font-size: 11px; padding: 6px 0;">Gram</button>
               <button class="add-btn taki-btn" type="button" onclick="selectTaki('100 TL', this)" style="font-size: 11px; padding: 6px 0;">100 ₺</button>
               <button class="add-btn taki-btn" type="button" onclick="selectTaki('Nakit Para', this)" style="font-size: 11px; padding: 6px 0;">Diğer</button>
             </div>
@@ -294,12 +296,12 @@
     <!-- Premium Medya Yükleme (Video/Ses/Fotoğraf) -->
     <div class="form-group" style="margin-top: 1rem;">
       <label class="form-label" style="display: flex; align-items: center; gap: 6px;" data-i18n="lbl_add_media">
-        🎥 Medya Ekle (Video / Ses / Fotoğraf - Maks 15MB)
+        Medya Ekle (Video / Ses / Fotoğraf - Maks 15MB)
       </label>
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <label for="msgMediaFile" style="cursor: pointer; padding: 8px 16px; background: var(--pink-light); color: var(--pink-dark); border: 1.5px dashed var(--pink-border); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;" data-i18n="btn_select_file">
-            📁 Dosya Seç veya Video Çek
+            Dosya Seç veya Video Çek
           </label>
           <input type="file" id="msgMediaFile" accept="video/*,image/*,audio/*" capture="user" style="display: none;" onchange="handleMediaUpload(this)" />
           <span id="mediaUploadStatus" style="font-size: 12px; color: var(--text-sec);" data-i18n="lbl_media_status_none">Medya seçilmedi (Maks 15 sn tebrik videosu)</span>
@@ -322,7 +324,7 @@
     <div class="form-group" style="flex-direction: row; align-items: center; justify-content: space-between; border: var(--border); border-radius: var(--radius-md); padding: 12px; background: var(--comments-bg); margin-top: 1rem; transition: background-color 0.4s ease, border-color 0.4s ease;">
       <div style="display: flex; flex-direction: column; gap: 2px; max-width: 80%; text-align: left;">
         <label style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px;" data-i18n="lbl_time_capsule">
-          ⏳ 18 Yaş Zaman Kapsülü Yap
+          18 Yaş Zaman Kapsülü Yap
         </label>
         <span style="font-size: 11px; color: var(--text-sec);" data-i18n="lbl_time_capsule_desc">
           Bu mesaj ve video, çocuğun 18. yaş gününe kadar kilitli kalır, o gün açılır!
@@ -373,7 +375,7 @@
 
       <label class="form-check" style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--pink-dark); cursor: pointer; margin: 10px 0;">
         <input type="checkbox" id="buyerAnon" style="width: 16px; height: 16px; margin: 0;" />
-        <span data-i18n="lbl_surprise_gift">Sürpriz Hediye 🎁 (İsmimi ebeveynden gizle)</span>
+        <span data-i18n="lbl_surprise_gift">Sürpriz Hediye (İsmimi ebeveynden gizle)</span>
       </label>
       <div class="modal-actions">
         <button class="modal-btn-ghost" onclick="closeModal('buyModal')" data-i18n="btn_cancel">İptal</button>
@@ -384,10 +386,10 @@
     <!-- Adım 2: Başarı + fotoğraf/link sor -->
     <div class="modal-step" id="buyStep2">
       <div class="step-success">
-        <div class="success-icon">🎁</div>
+        <div class="success-icon"></div>
         <h3 data-i18n="modal_success_title">Harika!</h3>
         <p data-i18n="modal_success_desc">Hediye listede rezerve edildi.<br />Aldığınızda bizi haberdar etmeyi unutmayın!</p>
-        <div class="reminder-bubble" data-i18n="gift_reminder_bubble">⏰ Satın aldıktan sonra lütfen "Aldım" butonuna basın.</div>
+        <div class="reminder-bubble" data-i18n="gift_reminder_bubble">Satın aldıktan sonra lütfen "Aldım" butonuna basın.</div>
       </div>
       <div class="modal-actions" style="margin-top:1.25rem; flex-wrap: wrap;">
         <button class="modal-btn-ghost" onclick="closeModal('buyModal')" data-i18n="modal_success_btn">Tamam</button>
@@ -401,7 +403,7 @@
 <div class="modal-overlay" id="boughtModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal('boughtModal')" data-i18n="modal_close">✕</button>
-    <div class="modal-title" data-i18n="modal_bought_title">Aldım! 🎉</div>
+    <div class="modal-title" data-i18n="modal_bought_title">Aldım!</div>
     <div class="modal-sub" data-i18n="modal_bought_sub">Lütfen adınızı doğrulayın, isterseniz hediye fotoğrafını/linkini paylaşın.</div>
     <div class="modal-gift-name" id="boughtGiftName"></div>
     <div class="form-group">
@@ -410,7 +412,7 @@
     </div>
     <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
       <div id="uploadPlaceholder">
-        <div style="font-size:32px">📸</div>
+        <div style="font-size:32px"></div>
         <p data-i18n="lbl_upload_photo_click">Fotoğraf yüklemek için tıklayın</p>
       </div>
       <img id="photoPreview" style="display:none; max-width:100%; max-height:180px; object-fit:contain; border-radius:8px; margin:0 auto;" />
@@ -422,7 +424,7 @@
     </div>
     <label class="form-check" style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--pink-dark); cursor: pointer; margin-top: 10px; margin-bottom: 10px;">
       <input type="checkbox" id="boughtAnon" style="width: 16px; height: 16px; margin: 0;" />
-      <span data-i18n="lbl_surprise_gift">Sürpriz Hediye 🎁 (İsmimi ebeveynden gizle)</span>
+      <span data-i18n="lbl_surprise_gift">Sürpriz Hediye (İsmimi ebeveynden gizle)</span>
     </label>
     <div class="modal-actions">
       <button class="modal-btn-ghost" onclick="closeModal('boughtModal')" data-i18n="btn_skip">Atla</button>

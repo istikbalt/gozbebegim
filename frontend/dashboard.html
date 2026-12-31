@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Yönetim Paneli — gözbebeğim.com</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Nunito:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -25,7 +25,7 @@
     }
 
     body {
-      font-family: 'Nunito', sans-serif;
+      font-family: 'Figtree', sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -155,7 +155,7 @@
     }
     .form-group input, .form-group select, .form-group textarea {
       padding: 10px 14px; border: var(--border); border-radius: 8px;
-      font-family: 'Nunito', sans-serif; font-size: 14px;
+      font-family: 'Figtree', sans-serif; font-size: 14px;
       background: #fafafa; outline: none;
       transition: all 0.2s;
     }
@@ -272,6 +272,8 @@
       nav { padding: 0 1rem; }
     }
   </style>
+  <link rel="stylesheet" href="/css/site.css?v=1" />
+  <link rel="stylesheet" href="/css/app.css?v=1" />
 </head>
 <body>
 
@@ -296,17 +298,17 @@
 
 <div class="page">
   <div class="header-row">
-    <h1 id="welcomeTitle" data-i18n="dashboard_welcome">Yönetim Paneli</h1>
-    <a href="/create-organization" class="btn-create" data-i18n="dashboard_btn_create">[+ Yeni Organizasyon]</a>
+    <h1 id="welcomeTitle">Yönetim Paneli</h1>
+    <a href="/create-organization" class="btn-create" data-i18n="dashboard_btn_create">Yeni Organizasyon</a>
   </div>
 
   <!-- Premium Tab Navigation -->
   <div class="dash-tabs">
-    <span id="tabLists" onclick="switchDashboardTab('lists')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_lists">🎁 Listelerim</span>
-    <span id="tabChest" onclick="switchDashboardTab('chest')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_chest">🪙 Takı Sandığı</span>
-    <span id="tabAi" onclick="switchDashboardTab('ai')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_ai">🤖 AI Hediye Asistanı</span>
-    <span id="tabCircles" onclick="switchDashboardTab('circles')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_circles">👥 Aile Çemberim</span>
-    <span id="tabCatcher" onclick="switchDashboardTab('catcher')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_catcher">🎯 Müşteri Bulucu</span>
+    <span id="tabLists" onclick="switchDashboardTab('lists')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_lists">Listelerim</span>
+    <span id="tabChest" onclick="switchDashboardTab('chest')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_chest">Takı Sandığı</span>
+    <span id="tabAi" onclick="switchDashboardTab('ai')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_ai">AI Hediye Asistanı</span>
+    <span id="tabCircles" onclick="switchDashboardTab('circles')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_circles">Aile Çemberim</span>
+    <span id="tabCatcher" onclick="switchDashboardTab('catcher')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_catcher">Müşteri Bulucu</span>
   </div>
 
   <!-- 1. Listelerim Bölümü -->
@@ -314,7 +316,7 @@
     <!-- ARAMA BÖLÜMÜ -->
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.01);">
       <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--pink-dark); display: flex; align-items: center; gap: 6px;" data-i18n="dash_search_title">
-        🔍 Davet Listesi Bul
+        Davet Listesi Bul
       </h3>
       <p style="font-size: 12px; color: var(--text-sec); margin-bottom: 12px;" data-i18n="dash_search_subtitle">
         Elindeki davet linkini yapıştırabilir veya arkadaşlarının (Veli Adı/Soyadı, E-posta veya Telefon) bilgileriyle arama yapabilirsin.
@@ -347,17 +349,17 @@
       <div style="font-size: 12px; color: #856404; font-weight: 700; text-transform: uppercase;">Dijital Takı Sandığı Toplamı</div>
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 5px;">
         <div style="background: rgba(255,255,255,0.6); border-radius: var(--radius-md); padding: 10px; text-align: center;">
-          <div style="font-size: 20px;">🪙</div>
+          <div style="font-size: 20px;"></div>
           <div style="font-size: 11px; color: #856404; font-weight: 600; margin-top: 4px;">Çeyrek Altın</div>
           <div style="font-size: 16px; font-weight: 700; color: var(--text);" id="sumCeyrek">0 Adet</div>
         </div>
         <div style="background: rgba(255,255,255,0.6); border-radius: var(--radius-md); padding: 10px; text-align: center;">
-          <div style="font-size: 20px;">🪙</div>
+          <div style="font-size: 20px;"></div>
           <div style="font-size: 11px; color: #856404; font-weight: 600; margin-top: 4px;">Gram Altın</div>
           <div style="font-size: 16px; font-weight: 700; color: var(--text);" id="sumGram">0 Adet</div>
         </div>
         <div style="background: rgba(255,255,255,0.6); border-radius: var(--radius-md); padding: 10px; text-align: center;">
-          <div style="font-size: 20px;">💸</div>
+          <div style="font-size: 20px;"></div>
           <div style="font-size: 11px; color: #856404; font-weight: 600; margin-top: 4px;">Toplam Nakit</div>
           <div style="font-size: 16px; font-weight: 700; color: var(--text);" id="sumNakit">0 TL</div>
         </div>
@@ -368,9 +370,9 @@
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 8px;">
       <!-- Uyarı Alert -->
       <div style="background: #FFF9E6; border: 1px solid #FFEBAA; border-radius: 12px; padding: 12px 14px; font-size: 12px; color: #856404; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; line-height: 1.5;">
-        ⚠️ <strong>Bilgi:</strong> Takı & EFT köşesi şu anda misafir sayfalarında test yayını kapsamında kapalıdır. Tanımlayacağınız IBAN, test yayını sonrasında misafirlerinize otomatik olarak açılacaktır.
+        <strong>Bilgi:</strong> Takı & EFT köşesi şu anda misafir sayfalarında test yayını kapsamında kapalıdır. Tanımlayacağınız IBAN, test yayını sonrasında misafirlerinize otomatik olarak açılacaktır.
       </div>
-      <h3 style="font-size: 14px; font-weight: 700; color: var(--text);">💳 EFT/Havale Alıcı Hesap (IBAN) Tanımla</h3>
+      <h3 style="font-size: 14px; font-weight: 700; color: var(--text);">EFT/Havale Alıcı Hesap (IBAN) Tanımla</h3>
       <div style="font-size: 11px; color: var(--text-sec); margin-bottom: 6px;">Misafirlerinizin altın veya nakit takı gönderebilmesi için IBAN hesabınızı tanımlayın.</div>
       <div class="form-group" style="display: flex; flex-direction: column; gap: 4px;">
         <label style="font-size: 11px; font-weight: 600;">İlgili Organizasyon Seçin</label>
@@ -391,7 +393,7 @@
 
     <!-- Gelen Bildirimler Listesi -->
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 10px;">
-      <h3 style="font-size: 14px; font-weight: 700; color: var(--text);">📋 Gelen EFT / Takı Bildirimleri</h3>
+      <h3 style="font-size: 14px; font-weight: 700; color: var(--text);">Gelen EFT / Takı Bildirimleri</h3>
       <div id="takiListContainer" style="display: flex; flex-direction: column; gap: 10px;">
         <div style="text-align: center; color: var(--text-sec); font-size: 12px; padding: 20px;">Yükleniyor...</div>
       </div>
@@ -402,7 +404,7 @@
   <div id="sectionAi" style="display: none; flex-direction: column; gap: 1.25rem;">
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 12px;">
       <h3 style="font-size: 15px; font-weight: 700; color: var(--pink-dark); display: flex; align-items: center; gap: 6px;">
-        🤖 AI Hediye Asistanı
+        AI Hediye Asistanı
       </h3>
       <div style="font-size: 12px; color: var(--text-sec); line-height: 1.5;">
         Çocuğunuzun yaşına, ilgi alanlarına ve bütçenize göre Google Gemini AI ile mükemmel 10 hediye önerisini saniyeler içinde üretin! Beğendiğiniz hediyeleri tek tıkla ihtiyaç listenize ekleyin.
@@ -424,14 +426,14 @@
       </div>
       
       <button onclick="getAISuggestions()" style="background: var(--pink); color: white; border: none; padding: 10px; border-radius: 20px; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; margin-top: 6px;">
-        AI Hediye Önerilerini Getir ✨
+        AI Hediye Önerilerini Getir
       </button>
     </div>
 
     <!-- AI Öneriler Sonuç Paneli -->
-    <div id="aiResultsBox" style="display: none; background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 12px;">
+    <div id="aiResultsBox" style="display: none; background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; flex-direction: column; gap: 12px;">
       <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: var(--border); padding-bottom: 8px;">
-        <h4 style="font-size: 14px; font-weight: 700; color: var(--text);">🤖 AI Önerileri</h4>
+        <h4 style="font-size: 14px; font-weight: 700; color: var(--text);">AI Önerileri</h4>
         <span style="font-size: 11px; color: var(--pink-dark); background: var(--pink-light); padding: 3px 8px; border-radius: 12px; font-weight: 700;" id="aiEngineLabel">AI Engine</span>
       </div>
       <div id="aiSuggestionsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
@@ -444,7 +446,7 @@
     <div class="responsive-grid-2" style="gap: 12px;">
       <!-- Çember Oluştur -->
       <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 8px;">
-        <h3 style="font-size: 14px; font-weight: 700; color: var(--pink-dark);">👥 Yeni Çember Kur</h3>
+        <h3 style="font-size: 14px; font-weight: 700; color: var(--pink-dark);">Yeni Çember Kur</h3>
         <p style="font-size: 11px; color: var(--text-sec); margin-bottom: 4px;">Yakın akrabaları toplayıp hediyeleşmeyi koordine edin.</p>
         <div class="form-group" style="display: flex; flex-direction: column; gap: 4px;">
           <input type="text" id="circleNameInput" placeholder="Örn: Demir Ailesi" style="padding: 8px 12px; font-size: 13px; border-radius: 8px; border: var(--border);" />
@@ -454,7 +456,7 @@
 
       <!-- Çembere Katıl -->
       <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 8px;">
-        <h3 style="font-size: 14px; font-weight: 700; color: var(--pink-dark);">🔑 Çembere Katıl</h3>
+        <h3 style="font-size: 14px; font-weight: 700; color: var(--pink-dark);">Çembere Katıl</h3>
         <p style="font-size: 11px; color: var(--text-sec); margin-bottom: 4px;">Yakınlarınızın kurduğu çembere davet koduyla katılın.</p>
         <div class="form-group" style="display: flex; flex-direction: column; gap: 4px;">
           <input type="text" id="circleJoinCode" placeholder="Örn: FAM928" style="padding: 8px 12px; font-size: 13px; border-radius: 8px; border: var(--border);" />
@@ -465,15 +467,15 @@
 
     <!-- Aktif Çemberler Listesi -->
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 10px;">
-      <h3 style="font-size: 14px; font-weight: 700; color: var(--text);">👥 Dahil Olduğum Aile Çemberleri</h3>
+      <h3 style="font-size: 14px; font-weight: 700; color: var(--text);">Dahil Olduğum Aile Çemberleri</h3>
       <div id="circlesListContainer" style="display: flex; flex-direction: column; gap: 12px;">
         <div style="text-align: center; color: var(--text-sec); font-size: 12px; padding: 20px;">Yükleniyor...</div>
       </div>
     </div>
 
     <!-- Ortak Aile Takvimi (Etkinlikler) -->
-    <div id="circleCalendarBox" style="display: none; background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 10px;">
-      <h3 style="font-size: 14px; font-weight: 700; color: var(--text); border-bottom: var(--border); padding-bottom: 8px;" id="circleCalendarTitle">📅 Aile Ortak Etkinlik Takvimi</h3>
+    <div id="circleCalendarBox" style="display: none; background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; flex-direction: column; gap: 10px;">
+      <h3 style="font-size: 14px; font-weight: 700; color: var(--text); border-bottom: var(--border); padding-bottom: 8px;" id="circleCalendarTitle">Aile Ortak Etkinlik Takvimi</h3>
       <div id="circleEventsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
   </div>
@@ -483,11 +485,11 @@
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.01); display: flex; flex-direction: column; gap: 12px;">
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: var(--border); padding-bottom: 10px; margin-bottom: 5px;">
         <div>
-          <h2 style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 500; color: var(--text);">🎯 Müşteri Bulucu (Sosyal Dinleme)</h2>
+          <h2 style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 500; color: var(--text);">Müşteri Bulucu (Sosyal Dinleme)</h2>
           <p style="font-size: 11.5px; color: var(--text-sec); margin-top: 4px;">Türkiye genelinde hediye listesi ve tavsiye arayan sıcak potansiyel müşterileri anlık yakalayın.</p>
         </div>
         <button onclick="loadSocialLeads()" style="background: var(--pink); color: white; border: none; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;" id="btnScanLeads">
-          <span>🔍 Mecraları Tara</span>
+          <span>Mecraları Tara</span>
         </button>
       </div>
 
@@ -498,7 +500,7 @@
 
       <div id="leadsContainer" style="display: flex; flex-direction: column; gap: 15px; margin-top: 5px;">
         <div style="text-align: center; color: var(--text-sec); font-size: 13px; padding: 30px; border: 1px dashed var(--pink-border); border-radius: 12px; background: #fffbfb;">
-          <p style="font-size: 26px; margin-bottom: 8px;">🎯</p>
+          <p style="font-size: 26px; margin-bottom: 8px;"></p>
           <p style="font-weight: 600; color: var(--pink-dark); margin-bottom: 4px;">Henüz Arama Yapılmadı</p>
           <p style="font-size: 11.5px; max-width: 320px; margin: 0 auto 15px auto;">Müşteri Bulucu'yu çalıştırmak ve hediye listesi arayan Türk anne & aile forumlarını sorgulamak için yukarıdaki butona tıklayın.</p>
           <button onclick="loadSocialLeads()" style="background: none; border: 1px solid var(--pink); color: var(--pink); padding: 8px 16px; border-radius: 20px; font-size: 12.5px; font-weight: 700; cursor: pointer;">Şimdi Tara</button>
@@ -509,6 +511,8 @@
 </div>
 
   <script src="/js/config.js?v=5"></script>
+  <script src="/js/alerts.js?v=4"></script>
+  <script src="/js/i18n.js?v=5"></script>
 <script>
   // Auth Kontrolü
   const userData = localStorage.getItem("user");
@@ -517,7 +521,6 @@
   }
   const user = JSON.parse(userData);
 
-  document.getElementById("welcomeTitle").textContent = `Hoş geldin, ${user.first_name}! 👋`;
 
   // Sadece sayfa sahibi (4168389066) için Müşteri Bulucu tabını aktif et
   const isAdmin = (user.phone_number === "4168389066" || (user.email && user.email.includes("4168389066")));
@@ -527,6 +530,8 @@
     document.getElementById("tabCatcher").style.display = "none";
   }
 
+  const occasionPhotos = { "Doğum": "dogum", "Sünnet": "sunnet", "Yaş Günü": "yasgunu", "Mezuniyet": "mezuniyet" };
+
   let activeDashboardTab = "lists";
   let myOrganizations = [];
 
@@ -535,6 +540,14 @@
     const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
     return (window.translations && window.translations[activeLang] && window.translations[activeLang][key]) ? window.translations[activeLang][key] : defaultVal;
   };
+
+  // Türkçe tamlayan eki: Zeynep'in, Bulut'un, Efe'nin, Kaan'ın
+  function genitive(name) {
+    const n = String(name ?? "").trim();
+    const last = (n.toLocaleLowerCase("tr").match(/[aıoueiöü]/g) || ["i"]).pop();
+    const vowel = { a: "ı", "ı": "ı", o: "u", u: "u", e: "i", i: "i", "ö": "ü", "ü": "ü" }[last];
+    return `${n}'${/[aıoueiöü]$/i.test(n) ? "n" : ""}${vowel}n`;
+  }
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -549,6 +562,16 @@
     }
     return res.json();
   }
+
+  // Karşılama başlığı seçili dilde ve kullanıcının adıyla
+  function renderWelcome() {
+    document.getElementById("welcomeTitle").textContent = getTransVal("dash_hello", "Hoş geldin, {name}").replace("{name}", () => user.first_name);
+  }
+  renderWelcome();
+  document.addEventListener("languageChanged", () => {
+    renderWelcome();
+    if (myOrganizations.length) renderOrganizations(myOrganizations);
+  });
 
   // Sayfa açıldığında organizasyonları yükle
   window.addEventListener("DOMContentLoaded", () => {
@@ -577,7 +600,6 @@
       return;
     }
 
-    const emojis = { "Doğum": "🍼", "Sünnet": "✂️", "Yaş Günü": "🎂", "Mezuniyet": "🎓" };
     const classNames = { "Doğum": "theme-dogum", "Sünnet": "theme-sunnet", "Yaş Günü": "theme-yasgunu", "Mezuniyet": "theme-mezuniyet" };
     const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
 
@@ -585,7 +607,6 @@
       const card = document.createElement("div");
       
       const themeClass = classNames[org.type] || "theme-dogum";
-      const emoji = emojis[org.type] || "👶";
       card.className = `org-card ${themeClass}`;
 
       const dateStr = new Date(org.date).toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", {
@@ -610,16 +631,16 @@
 
       // Translate registry card title
       let titleTemplate = getTransVal("dash_registry_title_template", "{name}'in {type} Listesi");
-      let titleText = titleTemplate.replace("{name}", org.child_name).replace("{type}", typeTranslated);
+      let titleText = titleTemplate.replace("{name}'in", () => activeLang === "tr" ? genitive(org.child_name) : `${org.child_name}'in`).replace("{name}", () => org.child_name).replace("{type}", typeTranslated);
 
       const waText = encodeURIComponent(`${titleText} 🎁✨\nAynı hediyeden iki tane alınmaması için ihtiyaç listemizi ve tebrik sayfamızı burada topladık:\n${fullUrl}`);
 
       card.innerHTML = `
         <div class="org-header">
-          <div class="org-avatar">${emoji}</div>
+          <div class="org-avatar"><img src="/assets/occasion-${occasionPhotos[org.type] || "dogum"}.webp?v=2" alt="" /></div>
           <div class="org-title">
             <h3>${escapeHtml(titleText)}</h3>
-            <p>📍 ${escapeHtml(org.city)} &nbsp;·&nbsp; 📅 ${dateStr}</p>
+            <p>${escapeHtml(org.city)} &nbsp;·&nbsp; ${dateStr}</p>
           </div>
           <span class="org-badge">${typeTranslated}</span>
         </div>
@@ -643,7 +664,7 @@
     container.innerHTML = `
       <div class="empty-state">
         <p>${getTransVal("dash_empty_p", "Henüz aktif bir hediye listesi/organizasyon oluşturmadınız.")}</p>
-        <a href="/create-organization" class="btn-create">${getTransVal("dash_empty_btn", "[+ İlk Listeni Oluştur]")}</a>
+        <a href="/create-organization" class="btn-create">${getTransVal("dash_empty_btn", "İlk Listeni Oluştur")}</a>
       </div>
     `;
   }
@@ -704,13 +725,11 @@
       .then(data => {
         resultsContainer.innerHTML = "";
         if (data.success && data.organizations.length > 0) {
-          const emojis = { "Doğum": "🍼", "Sünnet": "✂️", "Yaş Günü": "🎂", "Mezuniyet": "🎓" };
           const classNames = { "Doğum": "theme-dogum", "Sünnet": "theme-sunnet", "Yaş Günü": "theme-yasgunu", "Mezuniyet": "theme-mezuniyet" };
 
           data.organizations.forEach(org => {
             const card = document.createElement("div");
             const themeClass = classNames[org.type] || "theme-dogum";
-            const emoji = emojis[org.type] || "👶";
             card.className = `org-card ${themeClass}`;
 
             const dateStr = new Date(org.date).toLocaleDateString("tr-TR", {
@@ -719,11 +738,11 @@
 
             card.innerHTML = `
               <div class="org-header">
-                <div class="org-avatar">${emoji}</div>
+                <div class="org-avatar"><img src="/assets/occasion-${occasionPhotos[org.type] || "dogum"}.webp?v=2" alt="" /></div>
                 <div class="org-title">
-                  <h3>${escapeHtml(org.child_name)}'in ${org.type} Listesi</h3>
-                  <p>👤 Veli: ${escapeHtml(org.parent_first_name)} ${escapeHtml(org.parent_last_name)} &nbsp;·&nbsp; 📍 ${escapeHtml(org.city)}</p>
-                  <p style="font-size: 11px; color: var(--text-sec); margin-top: 2px;">📅 Tarih: ${dateStr}</p>
+                  <h3>${escapeHtml(genitive(org.child_name))} ${org.type} Listesi</h3>
+                  <p>Veli: ${escapeHtml(org.parent_first_name)} ${escapeHtml(org.parent_last_name)} &nbsp;·&nbsp; ${escapeHtml(org.city)}</p>
+                  <p style="font-size: 11px; color: var(--text-sec); margin-top: 2px;">Tarih: ${dateStr}</p>
                 </div>
                 <span class="org-badge">${org.type}</span>
               </div>
@@ -802,7 +821,7 @@
     myOrganizations.forEach(org => {
       const option = document.createElement("option");
       option.value = org.id;
-      option.textContent = `${org.child_name}'in ${org.type} Listesi`;
+      option.textContent = `${genitive(org.child_name)} ${org.type} Listesi`;
       option.setAttribute("data-age", org.child_age || 0);
       option.setAttribute("data-gender", org.child_gender || "Bilinmiyor");
       select.appendChild(option);
@@ -914,8 +933,8 @@
         else if (g.gift_type === "Nakit Para") sumNakit += Number(g.amount || 0);
       }
 
-      const typeLabel = g.gift_type === "Ceyrek Altin" ? "🪙 Çeyrek Altın" : g.gift_type === "Gram Altin" ? "🪙 Gram Altın" : `💸 Nakit Para (${g.amount} TL)`;
-      const buyerLabel = g.is_anonymous ? "🤫 Anonim Misafir" : `${escapeHtml(g.buyer_name)} (${escapeHtml(g.buyer_phone)})`;
+      const typeLabel = g.gift_type === "Ceyrek Altin" ? "Çeyrek Altın" : g.gift_type === "Gram Altin" ? "Gram Altın" : `Nakit Para (${g.amount} TL)`;
+      const buyerLabel = g.is_anonymous ? "Anonim Misafir" : `${escapeHtml(g.buyer_name)} (${escapeHtml(g.buyer_phone)})`;
 
       let actionHtml = "";
       if (isPending) {
@@ -926,7 +945,7 @@
           </div>
         `;
       } else {
-        actionHtml = `<span style="font-size: 11.5px; font-weight: 700; color: green; background: #e2f0d9; padding: 4px 10px; border-radius: 12px;">💎 Sandıkta</span>`;
+        actionHtml = `<span style="font-size: 11.5px; font-weight: 700; color: green; background: #e2f0d9; padding: 4px 10px; border-radius: 12px;">Sandıkta</span>`;
       }
 
       item.innerHTML = `
@@ -989,7 +1008,7 @@
     const container = document.getElementById("aiSuggestionsContainer");
 
     resultsBox.style.display = "block";
-    container.innerHTML = '<div style="text-align: center; color: var(--text-sec); font-size: 12.5px; padding: 20px;">AI en uygun premium hediye önerilerini analiz ediyor... 🤖🚀</div>';
+    container.innerHTML = '<div style="text-align: center; color: var(--text-sec); font-size: 12.5px; padding: 20px;">AI en uygun premium hediye önerilerini analiz ediyor...</div>';
 
     fetch("/api/ai/suggest", {
       method: "POST",
@@ -1047,7 +1066,7 @@
             ＋ Listeme Ekle
           </button>
           <a href="${s.search_link}" target="_blank" style="font-size: 11.5px; text-decoration: none; color: var(--text-sec); border: var(--border); padding: 5px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; background: white;">
-            🛍️ Trendyol'da Ara
+            Trendyol'da Ara
           </a>
         </div>
       `;
@@ -1064,7 +1083,7 @@
     .then(res => res.json())
     .then(data => {
       if (data.success) {
-        alert(`"${name}" başarıyla ihtiyaç listenize eklendi! 🎉`);
+        alert(`"${name}" başarıyla ihtiyaç listenize eklendi!`);
       } else {
         alert(data.error || "Eklenemedi.");
       }
@@ -1123,10 +1142,10 @@
         </div>
         <div style="display: flex; gap: 8px; margin-top: 4px;">
           <button data-name="${escapeHtml(c.name)}" onclick="loadCircleCalendar(${c.id}, this.dataset.name)" class="btn-create" style="padding: 6px 14px; font-size: 11.5px; box-shadow: none;">
-            📅 Ortak Takvimi Gör
+            Ortak Takvimi Gör
           </button>
           <a href="${shareUrl}" target="_blank" style="font-size: 11.5px; text-decoration: none; color: #25D366; border: 1.5px solid #25D366; padding: 5px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; background: white; font-weight: 700;">
-            🟢 Kodu WhatsApp'ta Paylaş
+            Kodu WhatsApp'ta Paylaş
           </a>
         </div>
       `;
@@ -1181,7 +1200,7 @@
     const container = document.getElementById("circleEventsContainer");
 
     calendarBox.style.display = "block";
-    document.getElementById("circleCalendarTitle").textContent = `📅 ${name} — Ortak Aile Takvimi`;
+    document.getElementById("circleCalendarTitle").textContent = `${name} — Ortak Aile Takvimi`;
     container.innerHTML = '<div style="text-align: center; color: var(--text-sec); font-size: 12px; padding: 20px;">Takvim yükleniyor...</div>';
 
     calendarBox.scrollIntoView({ behavior: "smooth" });
@@ -1191,7 +1210,6 @@
     .then(data => {
       container.innerHTML = "";
       if (data.success && data.events.length > 0) {
-        const emojis = { "Doğum": "🍼", "Sünnet": "✂️", "Yaş Günü": "🎂", "Mezuniyet": "🎓" };
         
         data.events.forEach(e => {
           const item = document.createElement("div");
@@ -1205,12 +1223,11 @@
           item.style.marginBottom = "8px";
 
           const formattedDate = new Date(e.date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-          const emoji = emojis[e.type] || "👶";
 
           item.innerHTML = `
             <div style="text-align: left; display: flex; flex-direction: column; gap: 3px;">
               <strong style="font-size: 13.5px; color: var(--text);">${emoji} ${escapeHtml(e.child_name)}'in ${e.type} Günü</strong>
-              <span style="font-size: 11.5px; color: var(--text-sec);">👪 Veli: ${escapeHtml(e.parent_first_name)} ${escapeHtml(e.parent_last_name)} · 📍 ${escapeHtml(e.city)}</span>
+              <span style="font-size: 11.5px; color: var(--text-sec);">Veli: ${escapeHtml(e.parent_first_name)} ${escapeHtml(e.parent_last_name)} · ${escapeHtml(e.city)}</span>
             </div>
             <div style="text-align: right; display: flex; flex-direction: column; gap: 3px; align-items: flex-end;">
               <span style="font-size: 12px; font-weight: 700; color: var(--pink);">${formattedDate}</span>
@@ -1239,7 +1256,7 @@
     loadingBox.style.display = "block";
     btn.disabled = true;
     btn.style.opacity = "0.7";
-    btn.innerHTML = "<span>⏳ Taranıyor...</span>";
+    btn.innerHTML = "<span>Taranıyor...</span>";
 
     fetch("/api/ai/social-catcher")
       .then(res => res.json())
@@ -1248,7 +1265,7 @@
         loadingBox.style.display = "none";
         btn.disabled = false;
         btn.style.opacity = "1";
-        btn.innerHTML = "<span>🔍 Yeniden Tara</span>";
+        btn.innerHTML = "<span>Yeniden Tara</span>";
 
         if (data.success && data.leads && data.leads.length > 0) {
           container.innerHTML = "";
@@ -1276,22 +1293,22 @@
 
             card.innerHTML = `
               <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 0.5px solid rgba(212,83,126,0.1); padding-bottom: 8px;">
-                <span style="font-size: 11px; background: ${badgeBg}; color: ${badgeColor}; padding: 3px 10px; border-radius: 12px; font-weight: 700; font-family: 'Courier New', monospace;">🌐 ${badgeLabel}</span>
-                <span style="font-size: 11.5px; color: var(--text-sec); font-weight: 600;">📅 ${lead.pubDate}</span>
+                <span style="font-size: 11px; background: ${badgeBg}; color: ${badgeColor}; padding: 3px 10px; border-radius: 12px; font-weight: 700; font-family: 'Courier New', monospace;">${badgeLabel}</span>
+                <span style="font-size: 11.5px; color: var(--text-sec); font-weight: 600;">${lead.pubDate}</span>
               </div>
               <div>
                 <a href="${lead.link}" target="_blank" style="font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--text); text-decoration: none; display: block; line-height: 1.4; transition: color 0.2s;" onmouseover="this.style.color='var(--pink)'" onmouseout="this.style.color='var(--text)'">
-                  📢 ${lead.title}
+                  ${lead.title}
                 </a>
               </div>
               <div style="background: #ffffff; border: 1px solid rgba(212,83,126,0.15); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
                 <div style="font-size: 11px; font-weight: 700; color: #1D9E75; display: flex; align-items: center; gap: 4px;">
-                  ✨ ÖNERİLEN ORGANİK YANIT:
+                  ÖNERİLEN ORGANİK YANIT:
                 </div>
                 <textarea readonly style="width: 100%; border: none; background: none; font-family: inherit; font-size: 12.5px; color: #444; resize: none; min-height: 50px; outline: none; line-height: 1.4; cursor: text;" id="${safeId}">${lead.suggestedReply}</textarea>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; border-top: 0.5px solid #f0f0f0; padding-top: 6px;">
-                  <a href="${lead.link}" target="_blank" style="font-size: 11.5px; color: var(--pink); font-weight: 700; text-decoration: none;">💬 Konuya Git & Cevap Yaz</a>
-                  <button onclick="copyReplyText('${safeId}')" style="background: #1D9E75; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; transition: background 0.2s;">📋 Kopyala</button>
+                  <a href="${lead.link}" target="_blank" style="font-size: 11.5px; color: var(--pink); font-weight: 700; text-decoration: none;">Konuya Git & Cevap Yaz</a>
+                  <button onclick="copyReplyText('${safeId}')" style="background: #1D9E75; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; transition: background 0.2s;">Kopyala</button>
                 </div>
               </div>
             `;
@@ -1311,7 +1328,7 @@
         loadingBox.style.display = "none";
         btn.disabled = false;
         btn.style.opacity = "1";
-        btn.innerHTML = "<span>🔍 Yeniden Tara</span>";
+        btn.innerHTML = "<span>Yeniden Tara</span>";
         container.innerHTML = `<div style="text-align: center; color: #E24B4A; font-size: 12.5px; padding: 20px; font-weight: 600;">Sosyal aramalar yapılırken bir hata oluştu.</div>`;
       });
   }
@@ -1320,10 +1337,8 @@
     const textarea = document.getElementById(areaId);
     textarea.select();
     document.execCommand("copy");
-    alert("Önerilen hazır yanıt kopyalandı! 📋✨\nKonuya gidip doğrudan yapıştırarak yanıtlayabilirsiniz.");
+    alert("Önerilen hazır yanıt kopyalandı!\nKonuya gidip doğrudan yapıştırarak yanıtlayabilirsiniz.");
   }
 </script>
-  <script src="/js/alerts.js?v=3"></script>
-  <script src="/js/i18n.js?v=5"></script>
 </body>
 </html>

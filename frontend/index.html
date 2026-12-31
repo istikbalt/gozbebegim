@@ -94,901 +94,20 @@
   <meta name="twitter:image" content="https://gozbebegim.com/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --pink: #D4537E;
-      --pink-dark: #993556;
-      --pink-light: #FBEAF0;
-      --pink-border: #F4C0D1;
-      --green: #1d9e75;
-      --green-light: #e8f7f1;
-      --bg: #fff9fb;
-      --card: #ffffff;
-      --text: #1a1a1a;
-      --text-sec: #4a4a4a;
-      --text-ter: #707070;
-      --border: 1px solid #ecdde4;
-      --surface: #f7f1f4;
-      --shadow: 0 12px 40px rgba(153, 53, 86, 0.08);
-      --radius: 16px;
-      --radius-lg: 24px;
-    }
-    html { scroll-behavior: smooth; }
-
-    /* Interactive Search Box */
-    .search-container {
-      margin-top: 1.5rem;
-      margin-bottom: 2rem;
-      position: relative;
-      max-width: 500px;
-      z-index: 10;
-    }
-    .search-box {
-      display: flex;
-      align-items: center;
-      background: var(--card);
-      border: var(--border);
-      border-radius: 14px;
-      padding: 6px 10px;
-      box-shadow: 0 8px 30px rgba(153, 53, 86, 0.04);
-      transition: all 0.3s ease;
-    }
-    .search-box:focus-within {
-      border-color: var(--pink-border);
-      box-shadow: 0 8px 30px rgba(153, 53, 86, 0.12);
-      transform: translateY(-1px);
-    }
-    .search-icon {
-      font-size: 18px;
-      color: var(--text-ter);
-      margin-left: 10px;
-      margin-right: 8px;
-    }
-    .search-box input {
-      flex: 1;
-      border: none;
-      outline: none;
-      font-family: inherit;
-      font-size: 15px;
-      color: var(--text);
-      background: transparent;
-    }
-    .search-box input::placeholder {
-      color: var(--text-ter);
-    }
-    .btn-search {
-      background: var(--pink);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 20px;
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .btn-search:hover {
-      background: var(--pink-dark);
-    }
-    
-    /* Search Results dropdown */
-    .search-results-dropdown {
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      right: 0;
-      background: var(--card);
-      border: var(--border);
-      border-radius: 14px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-      max-height: 320px;
-      overflow-y: auto;
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      padding: 8px;
-    }
-    .search-results-dropdown.hidden {
-      display: none;
-    }
-    .search-result-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .search-result-item:last-child {
-      margin-bottom: 0;
-    }
-    .search-result-item:hover {
-      background: var(--surface);
-    }
-    
-    /* Theme Colors for search results based on child gender */
-    .result-theme-kiz {
-      border-left: 4px solid var(--pink);
-      background: linear-gradient(90deg, var(--pink-light) 0%, transparent 100%);
-    }
-    .result-theme-erkek {
-      border-left: 4px solid #3498db;
-      background: linear-gradient(90deg, #e3f2fd 0%, transparent 100%);
-    }
-    .result-theme-bilinmeyen {
-      border-left: 4px solid var(--text-sec);
-      background: linear-gradient(90deg, #f5f5f5 0%, transparent 100%);
-    }
-    
-    .result-info {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      text-align: left;
-    }
-    .result-child-name {
-      font-weight: 700;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .gender-emoji {
-      font-size: 14px;
-    }
-    .result-title {
-      font-size: 13px;
-      color: var(--text-sec);
-    }
-    .result-parent {
-      font-size: 11px;
-      color: var(--text-ter);
-    }
-    .btn-view-list {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: white;
-      border: 1px solid var(--pink-border);
-      color: var(--pink);
-      transition: all 0.2s ease;
-    }
-    .search-result-item:hover .btn-view-list {
-      background: var(--pink);
-      color: white;
-      border-color: var(--pink);
-    }
-    .search-no-results {
-      padding: 20px;
-      text-align: center;
-      color: var(--text-sec);
-      font-size: 14px;
-    }
-
-    /* Premium Features styling */
-    .features-premium-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      margin-top: 2rem;
-    }
-    .premium-feature-card {
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(236, 221, 228, 0.8);
-      border-radius: var(--radius-lg);
-      padding: 2.25rem 1.75rem;
-      position: relative;
-      transition: all 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      overflow: hidden;
-    }
-    .premium-feature-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 4px;
-      background: linear-gradient(90deg, var(--pink), var(--pink-dark));
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-    .premium-feature-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 16px 40px rgba(153, 53, 86, 0.08);
-      border-color: var(--pink-border);
-      background: #ffffff;
-    }
-    .premium-feature-card:hover::before {
-      opacity: 1;
-    }
-    .premium-feature-badge {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      font-size: 9px;
-      font-weight: 800;
-      background: var(--pink-light);
-      color: var(--pink-dark);
-      padding: 4px 10px;
-      border-radius: 99px;
-      letter-spacing: 0.05em;
-    }
-    .premium-feature-icon {
-      margin-bottom: 1.25rem;
-      background: linear-gradient(135deg, var(--pink-light) 0%, #fff6f9 100%);
-      width: 56px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 16px;
-      border: 1px solid rgba(244, 192, 209, 0.7);
-      color: var(--pink-dark);
-    }
-    .premium-feature-icon svg {
-      width: 26px;
-      height: 26px;
-    }
-    .premium-feature-card h3 {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-      color: var(--text);
-    }
-    .premium-feature-card p {
-      font-size: 13.5px;
-      color: var(--text-sec);
-      line-height: 1.6;
-    }
-    body {
-      font-family: 'Nunito', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      line-height: 1.5;
-    }
-    img, svg { display: block; max-width: 100%; }
-    a { color: inherit; }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
-    .reveal {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-    .reveal.visible { opacity: 1; transform: none; }
-
-    /* Ticker Banner */
-    .ticker-wrap {
-      width: 100%;
-      overflow: hidden;
-      background: rgba(251, 234, 240, 0.45);
-      border-top: 0.5px solid rgba(212, 83, 126, 0.1);
-      border-bottom: 0.5px solid rgba(212, 83, 126, 0.1);
-      padding: 7px 0;
-      box-sizing: border-box;
-      position: relative;
-      z-index: 10;
-    }
-    .ticker {
-      display: flex;
-      width: max-content;
-      animation: ticker-loop 24s linear infinite;
-    }
-    .ticker__item {
-      flex-shrink: 0;
-      padding: 0 3rem;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #993556;
-      letter-spacing: 0.5px;
-    }
-    @keyframes ticker-loop {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
-    }
-
-    /* Nav */
-    nav {
-      position: sticky; top: 0; z-index: 100;
-      background: rgba(255, 249, 251, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: var(--border);
-      height: calc(60px + env(safe-area-inset-top, 0px));
-      padding-top: env(safe-area-inset-top, 0px);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .brand {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.25rem;
-      font-weight: 500;
-      text-decoration: none;
-      color: var(--text);
-    }
-    .brand span { color: var(--pink); }
-    .nav-actions { display: flex; gap: 10px; align-items: center; }
-    .btn-ghost {
-      font-family: inherit; font-size: 14px; font-weight: 600;
-      color: var(--text-sec); background: none; border: var(--border);
-      border-radius: 10px; padding: 8px 16px; cursor: pointer;
-      text-decoration: none; transition: all 0.2s;
-    }
-    .btn-ghost:hover { background: var(--surface); color: var(--text); }
-    .btn-primary {
-      font-family: inherit; font-size: 14px; font-weight: 600;
-      color: #fff; background: var(--pink); border: none;
-      border-radius: 10px; padding: 8px 18px; cursor: pointer;
-      text-decoration: none; transition: background 0.2s, transform 0.2s;
-    }
-    .btn-primary:hover { background: var(--pink-dark); transform: translateY(-1px); }
-
-    /* Buttons */
-    .btn-big {
-      font-family: inherit; font-size: 15px; font-weight: 700;
-      border-radius: 12px; padding: 14px 26px; cursor: pointer;
-      text-decoration: none; transition: all 0.2s; display: inline-flex;
-      align-items: center; gap: 8px; justify-content: center;
-    }
-    .btn-big-pink {
-      color: #fff; background: var(--pink); border: none;
-      box-shadow: 0 6px 20px rgba(212, 83, 126, 0.3);
-    }
-    .btn-big-pink:hover { background: var(--pink-dark); transform: translateY(-2px); }
-    .btn-big-ghost {
-      color: var(--text-sec); background: var(--card); border: var(--border);
-    }
-    .btn-big-ghost:hover { background: var(--surface); color: var(--text); }
-
-    /* Hero */
-    .hero {
-      padding: 3.5rem 0 4rem;
-      position: relative;
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3rem;
-      align-items: center;
-    }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--pink-light); color: var(--pink-dark);
-      border: 1px solid var(--pink-border);
-      font-size: 12px; font-weight: 700;
-      letter-spacing: 0.02em;
-      padding: 6px 14px; border-radius: 999px;
-      margin-bottom: 1.25rem;
-    }
-    .hero h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2rem, 4.5vw, 3.1rem);
-      font-weight: 500;
-      line-height: 1.15;
-      margin-bottom: 1.25rem;
-    }
-    .hero h1 .accent {
-      color: var(--pink);
-      font-style: italic;
-      font-weight: 400;
-    }
-    .hero-sub {
-      font-size: 1.05rem;
-      color: var(--text-sec);
-      line-height: 1.7;
-      margin-bottom: 1.75rem;
-      max-width: 32rem;
-    }
-    .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 1.75rem; }
-    .social-proof {
-      display: flex; align-items: center; gap: 12px;
-      font-size: 13px; color: var(--text-sec);
-    }
-    .avatars {
-      display: flex;
-    }
-    .avatars span {
-      width: 32px; height: 32px; border-radius: 50%;
-      border: 2px solid var(--card);
-      margin-left: -8px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 700; color: #fff;
-      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
-    }
-    .avatars span:first-child { margin-left: 0; }
-
-    /* Phone mockup */
-    .phone-wrap {
-      display: flex; justify-content: center;
-      perspective: 800px;
-    }
-    .phone {
-      width: min(280px, 100%);
-      background: #1a1a1a;
-      border-radius: 36px;
-      padding: 12px;
-      box-shadow: var(--shadow), 0 40px 80px rgba(0,0,0,0.12);
-      transform: rotateY(-6deg) rotateX(2deg);
-      transition: transform 0.4s ease;
-    }
-    .phone:hover { transform: rotateY(0) rotateX(0); }
-    .phone-screen {
-      background: var(--card);
-      border-radius: 26px;
-      overflow: hidden;
-      min-height: 420px;
-    }
-    .phone-header {
-      padding: 14px 16px 10px;
-      border-bottom: var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .phone-title { font-size: 14px; font-weight: 700; }
-    .phone-meta { font-size: 11px; color: var(--text-ter); margin-top: 2px; }
-    .phone-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.2);
-    }
-    .phone-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 8px; padding: 12px 16px;
-      background: var(--surface);
-    }
-    .phone-stat { text-align: center; }
-    .phone-stat strong { display: block; font-size: 18px; color: var(--pink); }
-    .phone-stat small { font-size: 10px; color: var(--text-ter); }
-    .progress-bar {
-      height: 4px; background: #eee; margin: 0 16px 12px;
-      border-radius: 4px; overflow: hidden;
-    }
-    .progress-bar span {
-      display: block; height: 100%; width: 67%;
-      background: linear-gradient(90deg, var(--pink), var(--green));
-      border-radius: 4px;
-      animation: grow 1.2s ease 0.5s both;
-    }
-    @keyframes grow { from { width: 0; } }
-    .gift-list { padding: 0 12px 16px; }
-    .gift-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; margin-bottom: 8px;
-      background: var(--bg); border-radius: 12px;
-      border: var(--border);
-      font-size: 13px;
-    }
-    .gift-item.done { background: var(--green-light); border-color: #b8e6d4; }
-    .gift-check {
-      width: 22px; height: 22px; border-radius: 50%;
-      flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11px;
-    }
-    .gift-item.done .gift-check { background: var(--green); color: #fff; }
-    .gift-item.pending .gift-check { border: 2px solid var(--pink-border); }
-    .gift-info { flex: 1; min-width: 0; }
-    .gift-name { font-weight: 600; }
-    .gift-by { font-size: 11px; color: var(--text-ter); margin-top: 2px; }
-    .gift-btn {
-      font-size: 11px; font-weight: 700;
-      padding: 5px 10px; border-radius: 8px;
-      background: var(--pink); color: #fff;
-      border: none; flex-shrink: 0;
-    }
-
-    /* Trust bar */
-    .trust-bar {
-      border-top: var(--border);
-      border-bottom: var(--border);
-      background: var(--card);
-      padding: 1.25rem 0;
-    }
-    .trust-items {
-      display: flex; flex-wrap: wrap;
-      justify-content: center; gap: 1.5rem 2.5rem;
-    }
-    .trust-item {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; font-weight: 600; color: var(--text-sec);
-    }
-    .trust-item svg { width: 20px; height: 20px; color: var(--pink); flex-shrink: 0; }
-
-    /* Sections */
-    .section { padding: 4.5rem 0; }
-    .sec-label {
-      font-size: 11px; font-weight: 700;
-      color: var(--pink); letter-spacing: 0.14em;
-      text-transform: uppercase; margin-bottom: 0.5rem;
-    }
-    .sec-title {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(1.6rem, 3vw, 2.1rem);
-      font-weight: 500;
-      margin-bottom: 2rem;
-    }
-    .sec-title.center { text-align: center; }
-
-    /* Compare */
-    .compare-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
-    }
-    .compare-card {
-      border-radius: var(--radius-lg);
-      padding: 1.75rem;
-      border: var(--border);
-    }
-    .compare-card.before {
-      background: linear-gradient(160deg, #fff5f8, #fff);
-    }
-    .compare-card.after {
-      background: linear-gradient(160deg, var(--green-light), #fff);
-      border-color: #b8e6d4;
-    }
-    .compare-tag {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 700;
-      margin-bottom: 1.25rem;
-      padding: 4px 10px; border-radius: 6px;
-    }
-    .compare-card.before .compare-tag {
-      background: #fde8ef; color: #c42d5a;
-    }
-    .compare-card.after .compare-tag {
-      background: #d4f0e4; color: var(--green);
-    }
-    .compare-list { list-style: none; }
-    .compare-list li {
-      display: flex; gap: 10px; align-items: flex-start;
-      font-size: 14px; color: var(--text-sec);
-      margin-bottom: 0.85rem; line-height: 1.5;
-    }
-    .compare-list li:last-child { margin-bottom: 0; }
-    .compare-icon { font-size: 18px; flex-shrink: 0; line-height: 1.2; }
-
-    /* Categories — Luxury Editorial Photo Cards */
-    .cat-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
-    }
-    .cat-card {
-      background: var(--card); border: var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      text-align: left;
-      text-decoration: none; color: var(--text);
-      transition: all 0.3s ease;
-      display: flex; flex-direction: column;
-      box-shadow: 0 6px 24px rgba(153, 53, 86, 0.04);
-    }
-    .cat-card:hover {
-      border-color: var(--pink-border);
-      box-shadow: var(--shadow);
-      transform: translateY(-5px);
-    }
-    .cat-img-wrap {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      overflow: hidden;
-      background: var(--pink-light);
-      position: relative;
-    }
-    .cat-img-wrap img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-    .cat-card:hover .cat-img-wrap img {
-      transform: scale(1.06);
-    }
-    .cat-body {
-      padding: 1.15rem 1.2rem 1.3rem;
-      display: flex; flex-direction: column; gap: 0.3rem;
-    }
-    .cat-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--text); }
-    .cat-desc { font-size: 12.5px; color: var(--text-sec); line-height: 1.45; }
-
-    /* Live Sample Showcase */
-    .showcase-wrap {
-      background: linear-gradient(135deg, #fff6f9 0%, #fdfbf8 100%);
-      border: 1px solid rgba(244, 192, 209, 0.65);
-      border-radius: 24px;
-      padding: 2.5rem;
-      display: grid;
-      grid-template-columns: 0.95fr 1.25fr;
-      gap: 2.5rem;
-      align-items: center;
-      box-shadow: 0 18px 50px rgba(153, 53, 86, 0.06);
-    }
-    .showcase-photo {
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 16px 40px rgba(80, 35, 50, 0.12);
-      aspect-ratio: 4 / 3;
-    }
-    .showcase-photo img {
-      width: 100%; height: 100%; object-fit: cover;
-    }
-    .showcase-cards {
-      display: flex; flex-direction: column; gap: 12px; margin-top: 1.25rem;
-    }
-    .sample-link-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 14px 18px;
-      background: #ffffff;
-      border: 1px solid #efe4e9;
-      border-radius: 14px;
-      text-decoration: none;
-      transition: all 0.22s ease;
-    }
-    .sample-link-card:hover {
-      border-color: var(--pink);
-      transform: translateX(4px);
-      box-shadow: 0 8px 24px rgba(212, 83, 126, 0.1);
-    }
-    .sample-meta strong { display: block; font-size: 15px; font-weight: 700; color: var(--text); }
-    .sample-meta span { font-size: 12.5px; color: var(--text-sec); }
-    .sample-pill {
-      font-size: 12px; font-weight: 700; color: var(--pink-dark);
-      background: var(--pink-light); padding: 6px 13px; border-radius: 99px;
-      white-space: nowrap; flex-shrink: 0;
-    }
-    @media (max-width: 900px) {
-      .showcase-wrap { grid-template-columns: 1fr; padding: 1.5rem; gap: 1.5rem; }
-      .showcase-photo { max-height: 300px; aspect-ratio: 16 / 10; }
-    }
-
-    /* How */
-    .how-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
-    }
-    .how-card {
-      background: var(--card); border: var(--border);
-      border-radius: var(--radius-lg); padding: 2rem 1.5rem;
-      position: relative;
-    }
-    .how-num {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--pink); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 700; margin-bottom: 1rem;
-    }
-    .how-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 0.5rem; }
-    .how-card p { font-size: 14px; color: var(--text-sec); line-height: 1.65; }
-
-    /* Testimonials */
-    .testi-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-    }
-    .testi-card {
-      background: var(--card); border: var(--border);
-      border-radius: var(--radius-lg); padding: 1.5rem;
-    }
-    .stars { color: #e8a838; font-size: 14px; letter-spacing: 2px; margin-bottom: 0.75rem; }
-    .testi-quote {
-      font-size: 14px; color: var(--text-sec);
-      line-height: 1.65; margin-bottom: 1.25rem;
-      font-style: italic;
-    }
-    .testi-author { display: flex; align-items: center; gap: 10px; }
-    .testi-avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--pink-light), var(--pink-border));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 700; color: var(--pink-dark);
-    }
-    .testi-name { font-size: 14px; font-weight: 700; }
-    .testi-city { font-size: 12px; color: var(--text-ter); }
-
-    /* FAQ */
-    .faq-list { max-width: 640px; margin: 0 auto; }
-    .faq-item {
-      background: var(--card); border: var(--border);
-      border-radius: 12px; margin-bottom: 10px; overflow: hidden;
-    }
-    .faq-q {
-      width: 100%; text-align: left; padding: 1rem 1.25rem;
-      font-family: inherit; font-size: 15px; font-weight: 700;
-      background: none; border: none; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; color: var(--text);
-    }
-    .faq-q::after {
-      content: '+'; font-size: 20px; font-weight: 400;
-      color: var(--pink); transition: transform 0.2s;
-    }
-    .faq-item.open .faq-q::after { transform: rotate(45deg); }
-    .faq-a {
-      max-height: 0; overflow: hidden;
-      transition: max-height 0.3s ease, padding 0.3s ease;
-      font-size: 14px; color: var(--text-sec);
-      line-height: 1.65; padding: 0 1.25rem;
-    }
-    .faq-item.open .faq-a {
-      max-height: 120px;
-      padding: 0 1.25rem 1rem;
-    }
-
-    /* CTA */
-    .cta-box {
-      background: linear-gradient(135deg, var(--pink) 0%, var(--pink-dark) 100%);
-      border-radius: var(--radius-lg);
-      padding: 3.5rem 2rem;
-      text-align: center;
-      color: #fff;
-      box-shadow: 0 20px 50px rgba(153, 53, 86, 0.25);
-    }
-    .cta-box h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(1.5rem, 3vw, 2rem);
-      margin-bottom: 0.75rem;
-    }
-    .cta-box p { font-size: 15px; opacity: 0.9; margin-bottom: 1.75rem; }
-    .btn-white {
-      font-family: inherit; font-size: 15px; font-weight: 700;
-      color: var(--pink); background: #fff; border: none;
-      border-radius: 12px; padding: 14px 28px;
-      cursor: pointer; text-decoration: none;
-      transition: all 0.2s; display: inline-block;
-    }
-    .btn-white:hover { background: #f5e8ed; transform: translateY(-2px); }
-
-    footer {
-      border-top: var(--border);
-      padding: 2rem 1.5rem 2.5rem;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-ter);
-    }
-    footer a { color: var(--pink); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-    .footer-links {
-      display: flex; flex-wrap: wrap; justify-content: center;
-      gap: 1rem 1.5rem; margin-bottom: 1rem;
-    }
-    .footer-links a { color: var(--text-sec); font-weight: 600; }
-
-    .bg-c {
-      position: fixed; border-radius: 50%;
-      pointer-events: none; z-index: -1;
-    }
-    .bg-c1 {
-      width: 560px; height: 560px; top: -180px; left: -200px;
-      background: radial-gradient(circle, rgba(212, 83, 126, 0.06), transparent 70%);
-    }
-    .bg-c2 {
-      width: 420px; height: 420px; bottom: 10%; right: -120px;
-      background: radial-gradient(circle, rgba(29, 158, 117, 0.05), transparent 70%);
-    }
-
-    @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; text-align: center; }
-      .hero-sub { margin-left: auto; margin-right: auto; }
-      .hero-btns, .social-proof { justify-content: center; }
-      .phone-wrap { order: -1; }
-      .phone { transform: none; }
-      .compare-grid, .how-grid, .testi-grid { grid-template-columns: 1fr; }
-      .cat-grid { grid-template-columns: repeat(2, 1fr); }
-      .features-premium-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 600px) {
-      .features-premium-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 480px) {
-      .cat-grid { grid-template-columns: 1fr; }
-      nav .btn-ghost { display: none; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .reveal { opacity: 1; transform: none; transition: none; }
-      html { scroll-behavior: auto; }
-      .hero-icon, .progress-bar span { animation: none; }
-    }
-
-    /* ── LANGUAGE SELECTOR ── */
-    .lang-selector {
-      position: relative;
-      display: inline-block;
-      font-family: 'Nunito', sans-serif;
-      z-index: 101;
-    }
-    .lang-btn {
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(244, 192, 209, 0.5);
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #666;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 12px rgba(153, 53, 86, 0.03);
-    }
-    .lang-btn:hover {
-      background: #FBEAF0;
-      border-color: #F4C0D1;
-      color: #993556;
-    }
-    .lang-flag {
-      font-size: 14px;
-    }
-    .lang-btn svg {
-      color: inherit;
-      transition: transform 0.2s ease;
-    }
-    .lang-selector.open .lang-btn svg {
-      transform: rotate(180deg);
-    }
-    .lang-dropdown {
-      display: none;
-      position: absolute;
-      top: calc(100% + 6px);
-      right: 0;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid #F4C0D1;
-      border-radius: 12px;
-      padding: 6px;
-      box-shadow: 0 10px 30px rgba(153, 53, 86, 0.1);
-      min-width: 120px;
-      animation: dropdownIn 0.2s ease;
-    }
-    .lang-dropdown.open {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    @keyframes dropdownIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .lang-option {
-      background: none;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #4a4a4a;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      text-align: left;
-      transition: all 0.15s ease;
-    }
-    .lang-option:hover {
-      background: #FBEAF0;
-      color: #993556;
-      font-weight: 600;
-    }
-    .lang-option.active {
-      background: #D4537E;
-      color: #ffffff;
-      font-weight: 600;
-    }
-  </style>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="/css/site.css?v=1" />
+  <link rel="stylesheet" href="/css/home.css?v=1" />
 </head>
 <body>
-  <div class="bg-c bg-c1" aria-hidden="true"></div>
-  <div class="bg-c bg-c2" aria-hidden="true"></div>
-
-  <nav class="wrap">
+  <nav class="site-nav"><div class="wrap">
     <a class="brand" href="/">göz<span>bebeğim</span>.com</a>
-    <div class="nav-actions" id="navActions" style="display: flex; align-items: center; gap: 10px;">
+    <div class="nav-links">
+      <a href="#nasil" data-i18n="hero_btn_how">Nasıl çalışır?</a>
+      <a href="#ornekler" data-i18n="nav_samples">Örnek listeler</a>
+      <a href="#sss" data-i18n="faq_label">Sık sorulanlar</a>
+    </div>
+    <div class="nav-actions" id="navActions">
       <!-- Language Selector Dropdown -->
       <div class="lang-selector">
         <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
@@ -1011,13 +130,13 @@
       <a class="btn-ghost" href="/login" data-i18n="nav_login">Giriş yap</a>
       <a class="btn-primary" href="/signup" data-i18n="nav_signup">Kayıt ol</a>
     </div>
-  </nav>
+  </div></nav>
 
   <main id="main-content">
   <header class="hero wrap">
     <div class="hero-grid">
       <div class="hero-copy reveal">
-        <div class="hero-badge"><span style="width:7px;height:7px;border-radius:50%;background:var(--pink);display:inline-block;flex-shrink:0;" aria-hidden="true"></span> <span data-i18n="hero_badge">Türkiye'nin ilk çocuk hediye listesi platformu</span></div>
+        <p class="hero-badge" data-i18n="hero_badge">Türkiye'nin ilk çocuk hediye listesi platformu</p>
         <h1 data-i18n="hero_title">
           Aynı hediyeyi<br />
           <span class="accent">5 kişi almadan</span><br />
@@ -1028,35 +147,39 @@
           WhatsApp'ta paylaşın. Sevdikleriniz neyin alındığını anlık görsün.
         </p>
 
-        <!-- Dinamik Hediye Listesi Arama Kutusu -->
-        <div class="search-container">
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true" style="display:inline-flex;align-items:center;color:var(--text-ter);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-            <input type="text" id="search-input" data-i18n="search_placeholder" placeholder="Sevdiklerinizin listesini arayın (Çocuk adı, veli adı...)" autocomplete="off" />
-            <button type="button" id="search-btn" class="btn-search" data-i18n="btn_search">Ara</button>
-          </div>
-          <div id="search-results" class="search-results-dropdown hidden"></div>
-        </div>
-
         <div class="hero-btns">
           <a class="btn-big btn-big-pink" href="/signup" data-i18n="hero_btn_create">Ücretsiz liste oluştur →</a>
           <a class="btn-big btn-big-ghost" href="#nasil" data-i18n="hero_btn_how">Nasıl çalışır?</a>
         </div>
         <div class="social-proof">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d9e75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           <span data-i18n="social_proof_text">Tamamen ücretsiz · Kredi kartı gerekmez · Misafirler üye olmadan katılır</span>
+        </div>
+
+        <!-- Dinamik Hediye Listesi Arama Kutusu -->
+        <div class="search-container">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input type="text" id="search-input" data-i18n="search_placeholder" placeholder="Sevdiklerinizin listesini arayın (Çocuk adı, veli adı...)" autocomplete="off" />
+            <button type="button" id="search-btn" class="btn-search" data-i18n="btn_search">Ara</button>
+          </div>
+          <div id="search-results" class="search-results-dropdown hidden"></div>
         </div>
       </div>
 
-      <div class="phone-wrap reveal" aria-label="Örnek hediye listesi önizlemesi">
-        <div class="phone">
-          <div class="phone-screen">
+      <div class="hero-visual reveal">
+        <div class="hero-photo">
+          <picture>
+            <source srcset="/assets/hero-editorial.webp?v=2" type="image/webp" />
+            <img src="/assets/hero-editorial.jpg?v=2" alt="Yeni doğan bebekleriyle bir anne ve baba" width="1200" height="900" fetchpriority="high" decoding="async" />
+          </picture>
+        </div>
+        <div class="list-card" aria-label="Örnek hediye listesi önizlemesi">
+          <div>
             <div class="phone-header">
               <div>
                 <div class="phone-title" data-i18n="phone_title">Zeynep'in Doğumu</div>
                 <div class="phone-meta" data-i18n="phone_meta">İstanbul · 14 Şubat 2027</div>
               </div>
-              <div class="phone-dot" title="Aktif liste"></div>
             </div>
             <div class="phone-stats">
               <div class="phone-stat"><strong id="demoStatGuests">12</strong><small data-i18n="phone_stat_guests">Katılan</small></div>
@@ -1070,13 +193,6 @@
                 <div class="gift-info">
                   <div class="gift-name" data-i18n="mock_gift_1_name">Bebek arabası</div>
                   <div class="gift-by" data-i18n="mock_gift_1_by">Fatma Teyze aldı</div>
-                </div>
-              </div>
-              <div class="gift-item done">
-                <span class="gift-check">✓</span>
-                <div class="gift-info">
-                  <div class="gift-name" data-i18n="mock_gift_2_name">Uyku tulumu ×3</div>
-                  <div class="gift-by" data-i18n="mock_gift_2_by">Selin K. aldı</div>
                 </div>
               </div>
               <div class="gift-item pending" data-demo-gift="1">
@@ -1096,9 +212,7 @@
                 <button type="button" class="gift-btn demo-buy-btn" data-i18n="mock_gift_action_buy">Al</button>
               </div>
             </div>
-            <div style="margin-top: 12px; text-align: center;">
-              <a href="/ayse-demir/zeynep-dogum-2027" data-i18n="phone_live_preview_link" style="font-size: 12px; font-weight: 700; color: var(--pink-dark); text-decoration: none;">Canlı örneği incele →</a>
-            </div>
+            <a class="list-card-link" href="/ayse-demir/zeynep-dogum-2027" data-i18n="phone_live_preview_link">Canlı örneği incele →</a>
           </div>
         </div>
       </div>
@@ -1212,20 +326,16 @@
 
   <section class="section wrap reveal" id="ornekler" aria-labelledby="showcase-title">
     <div class="showcase-wrap">
-      <div class="showcase-photo">
-        <picture>
-          <source srcset="/assets/hero-editorial.webp?v=2" type="image/webp" />
-          <img src="/assets/hero-editorial.jpg?v=2" alt="Gözbebeğim örnek hediye listeleri" width="1000" height="750" loading="lazy" decoding="async" />
-        </picture>
-      </div>
       <div>
         <div class="sec-label" data-i18n="showcase_label">Canlı Önizleme</div>
-        <h2 class="sec-title" id="showcase-title" data-i18n="showcase_title" style="margin-bottom: 0.75rem;">Gerçek bir listenin nasıl göründüğünü inceleyin</h2>
-        <p data-i18n="showcase_desc" style="font-size: 14.5px; color: var(--text-sec); line-height: 1.65;">
+        <h2 class="sec-title" id="showcase-title" data-i18n="showcase_title">Gerçek bir listenin nasıl göründüğünü inceleyin</h2>
+        <p class="sec-lead" data-i18n="showcase_desc">
           Üye olmadan önce örnek aile listelerimize göz atın; hediye seçimi, hastane bilgileri ve 18 yıllık zaman kapsülü deneyimini canlı görün.
         </p>
+      </div>
         <div class="showcase-cards">
           <a class="sample-link-card" href="/ayse-demir/zeynep-dogum-2027">
+            <img src="/assets/occasion-dogum.webp?v=2" alt="" width="84" height="84" loading="lazy" decoding="async" />
             <div class="sample-meta">
               <strong data-i18n="showcase_sample_1_title">Zeynep'in Doğum Listesi</strong>
               <span data-i18n="showcase_sample_1_sub">İstanbul · Acıbadem Maslak · Zaman Kapsülü Aktif</span>
@@ -1233,6 +343,7 @@
             <span class="sample-pill" data-i18n="showcase_btn_view">Listeyi Gör →</span>
           </a>
           <a class="sample-link-card" href="/elif-kaya/efe-yasgunu-2027">
+            <img src="/assets/occasion-yasgunu.webp?v=2" alt="" width="84" height="84" loading="lazy" decoding="async" />
             <div class="sample-meta">
               <strong data-i18n="showcase_sample_2_title">Efe'nin 1 Yaş Günü Listesi</strong>
               <span data-i18n="showcase_sample_2_sub">Ankara · Yaşa Özel Oyuncak & İhtiyaçlar</span>
@@ -1240,6 +351,7 @@
             <span class="sample-pill" data-i18n="showcase_btn_view">Listeyi Gör →</span>
           </a>
           <a class="sample-link-card" href="/merve-yilmaz/kaan-sunnet-2027">
+            <img src="/assets/occasion-sunnet.webp?v=2" alt="" width="84" height="84" loading="lazy" decoding="async" />
             <div class="sample-meta">
               <strong data-i18n="showcase_sample_3_title">Kaan'ın Sünnet Töreni</strong>
               <span data-i18n="showcase_sample_3_sub">İzmir · Tebrik Panosu & Hediye Takibi</span>
@@ -1247,7 +359,6 @@
             <span class="sample-pill" data-i18n="showcase_btn_view">Listeyi Gör →</span>
           </a>
         </div>
-      </div>
     </div>
   </section>
 
@@ -1273,7 +384,7 @@
     </div>
   </section>
 
-  <section class="section wrap reveal" aria-labelledby="premium-title">
+  <div class="band"><section class="section wrap reveal" aria-labelledby="premium-title">
     <div class="sec-label" data-i18n="premium_label">Benzersiz Teknolojiler</div>
     <h2 class="sec-title center" id="premium-title" data-i18n="premium_title">Sıradan Hediye Listelerinin Ötesinde</h2>
     
@@ -1325,6 +436,7 @@
     </div>
   </section>
 
+  </div>
   <section class="section wrap reveal" aria-labelledby="testi-title">
     <div class="sec-label" data-i18n="testi_label">Aileler ne diyor?</div>
     <h2 class="sec-title center" id="testi-title" data-i18n="testi_title">Gerçek deneyimler</h2>
@@ -1365,9 +477,8 @@
     </div>
   </section>
 
-  <section class="section wrap reveal" aria-labelledby="faq-title">
-    <div class="sec-label" data-i18n="faq_label">Sık sorulanlar</div>
-    <h2 class="sec-title center" id="faq-title" data-i18n="faq_title">Merak edilenler</h2>
+  <section class="section wrap reveal faq-wrap" id="sss" aria-labelledby="faq-title">
+        <h2 class="sec-title center" id="faq-title" data-i18n="faq_title">Merak edilenler</h2>
     <div class="faq-list">
       <div class="faq-item">
         <button type="button" class="faq-q" aria-expanded="false" data-i18n="faq_q1">Ücretli mi?</button>
@@ -1388,18 +499,22 @@
     </div>
   </section>
 
-  <section class="section wrap reveal" aria-labelledby="cta-title">
-    <div class="cta-box">
+  <section class="cta-box" aria-labelledby="cta-title">
+    <div class="wrap">
+      <div>
       <h2 id="cta-title" data-i18n="cta_header">Hemen başlayın, ücretsiz</h2>
       <p data-i18n="cta_desc">Dakikalar içinde listenizi oluşturun ve WhatsApp'ta paylaşın.</p>
+      </div>
       <a class="btn-white" href="/signup" data-i18n="cta_btn">Ücretsiz Liste Oluştur →</a>
     </div>
   </section>
 
   </main>
 
-  <footer>
-    <nav class="footer-links" aria-label="Alt bilgi">
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="brand" href="/">göz<span>bebeğim</span>.com</a>
+      <nav class="footer-links" aria-label="Alt bilgi">
       <a href="/" data-i18n="footer_home">Ana sayfa</a>
       <a href="/hakkimizda" data-i18n="footer_about">Hakkımızda</a>
       <a href="/iletisim" data-i18n="footer_contact">İletişim</a>
@@ -1408,12 +523,9 @@
       <a href="/login" data-i18n="footer_login">Giriş Yap</a>
       <a href="/signup" data-i18n="footer_signup">Hesap Oluştur</a>
     </nav>
-    <p style="margin-bottom: 0.5rem">
-      <a href="/">göz<strong>bebeğim</strong>.com</a>
-      &nbsp;·&nbsp;
-      <a href="/iletisim">info@gozbebegim.com</a>
-    </p>
-    <p data-i18n="footer_rights">© 2026 gözbebeğim.com — Tüm hakları saklıdır.</p>
+      <p data-i18n="footer_rights">© 2026 gözbebeğim.com — Tüm hakları saklıdır.</p>
+      <a class="footer-mail" href="/iletisim">info@gozbebegim.com</a>
+    </div>
   </footer>
 
   <script>
@@ -1454,8 +566,6 @@
               if (check) check.textContent = '✓';
               if (byEl) byEl.textContent = getTransVal('demo_picked_by', 'Örnek: Siz seçtiniz ✓');
               btn.textContent = getTransVal('demo_undo', 'Geri al');
-              btn.style.background = '#e8f7f1';
-              btn.style.color = '#1d9e75';
               demoBought++;
               demoGuests++;
             } else {
@@ -1464,8 +574,6 @@
               if (check) check.textContent = '';
               if (byEl) byEl.textContent = getTransVal('mock_gift_3_by', 'Henüz alınmadı');
               btn.textContent = getTransVal('mock_gift_action_buy', 'Al');
-              btn.style.background = '';
-              btn.style.color = '';
               demoBought--;
               demoGuests--;
             }
@@ -1630,6 +738,6 @@
   </script>
   <script src="/js/config.js?v=5"></script>
   <script src="/js/i18n.js?v=5"></script>
-  <script src="/js/alerts.js?v=3"></script>
+  <script src="/js/alerts.js?v=4"></script>
 </body>
 </html>

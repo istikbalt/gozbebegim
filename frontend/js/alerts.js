@@ -42,27 +42,6 @@
       transform: scale(1) translateY(0);
     }
     
-    /* Elegant soft pink decorative background blobs */
-    .custom-alert-card::before {
-      content: '';
-      position: absolute;
-      width: 150px;
-      height: 150px;
-      background: radial-gradient(circle, rgba(214,83,126,0.06) 0%, rgba(214,83,126,0) 70%);
-      top: -50px;
-      left: -50px;
-      pointer-events: none;
-    }
-    .custom-alert-card::after {
-      content: '';
-      position: absolute;
-      width: 150px;
-      height: 150px;
-      background: radial-gradient(circle, rgba(29,158,117,0.04) 0%, rgba(29,158,117,0) 70%);
-      bottom: -50px;
-      right: -50px;
-      pointer-events: none;
-    }
 
     .custom-alert-icon-wrapper {
       width: 68px;
@@ -74,7 +53,6 @@
       margin: 0 auto 1.25rem auto;
       font-size: 28px;
       position: relative;
-      animation: pulseAlert 2s infinite;
     }
     
     .custom-alert-icon-wrapper.success {
@@ -93,21 +71,16 @@
       border: 1px solid #DBEAFE;
     }
 
-    @keyframes pulseAlert {
-      0% { box-shadow: 0 0 0 0 rgba(212, 83, 126, 0.15); }
-      70% { box-shadow: 0 0 0 10px rgba(212, 83, 126, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(212, 83, 126, 0); }
-    }
 
     .custom-alert-title {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Figtree', sans-serif;
       font-size: 21px;
       font-weight: 600;
       color: #1a1a1a;
       margin-bottom: 0.5rem;
     }
     .custom-alert-message {
-      font-family: 'Nunito', sans-serif;
+      font-family: 'Figtree', sans-serif;
       font-size: 14.5px;
       color: #555555;
       line-height: 1.6;
@@ -119,7 +92,7 @@
       border: none;
       border-radius: 12px;
       padding: 12px;
-      font-family: 'Nunito', sans-serif;
+      font-family: 'Figtree', sans-serif;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
@@ -128,32 +101,32 @@
     }
     
     .custom-alert-btn.success {
-      background: linear-gradient(135deg, #D4537E 0%, #B83A64 100%);
+      background: #B93A68;
       color: #ffffff;
       box-shadow: 0 4px 15px rgba(212, 83, 126, 0.25);
     }
     .custom-alert-btn.success:hover {
-      background: linear-gradient(135deg, #B83A64 0%, #992F53 100%);
+      background: #8C2A4E;
       transform: translateY(-1px);
     }
     
     .custom-alert-btn.error {
-      background: linear-gradient(135deg, #E24B4A 0%, #C93534 100%);
+      background: #B93A68;
       color: #ffffff;
       box-shadow: 0 4px 15px rgba(226, 75, 74, 0.25);
     }
     .custom-alert-btn.error:hover {
-      background: linear-gradient(135deg, #C93534 0%, #B02322 100%);
+      background: #8C2A4E;
       transform: translateY(-1px);
     }
 
     .custom-alert-btn.info {
-      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+      background: #B93A68;
       color: #ffffff;
       box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
     }
     .custom-alert-btn.info:hover {
-      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      background: #8C2A4E;
       transform: translateY(-1px);
     }
 
@@ -161,21 +134,6 @@
       transform: translateY(1px);
     }
 
-    /* Confetti Particle Styles */
-    .alert-confetti {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      background: #D4537E;
-      border-radius: 50%;
-      animation: alertConfettiFall 1.2s ease-out forwards;
-      pointer-events: none;
-      z-index: 10;
-    }
-    @keyframes alertConfettiFall {
-      0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(250px) rotate(360deg); opacity: 0; }
-    }
   `;
   document.head.appendChild(style);
 
@@ -260,7 +218,7 @@
     }
     .contact-submit-btn {
       width: 100%;
-      background: linear-gradient(135deg, #D4537E 0%, #B83A64 100%);
+      background: #B93A68;
       color: white;
       border: none;
       padding: 12px;
@@ -273,7 +231,7 @@
       outline: none;
     }
     .contact-submit-btn:hover {
-      background: linear-gradient(135deg, #B83A64 0%, #992F53 100%);
+      background: #8C2A4E;
       transform: translateY(-1px);
     }
     .contact-submit-btn:disabled {
@@ -347,22 +305,6 @@
     }
   }
 
-  function launchConfetti() {
-    if (!card) return;
-    const colors = ['#D4537E', '#1D9E75', '#3B82F6', '#FBBF24', '#A78BFA'];
-    for (let i = 0; i < 20; i++) {
-      const p = document.createElement('div');
-      p.className = 'alert-confetti';
-      p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-      p.style.left = Math.random() * 100 + '%';
-      p.style.top = '0px';
-      p.style.animationDelay = Math.random() * 0.2 + 's';
-      p.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
-      card.appendChild(p);
-      setTimeout(() => p.remove(), 2000);
-    }
-  }
-
   // 3. Setup DOM Elements for Contact Modal
   let contactOverlay;
 
@@ -376,8 +318,8 @@
     contactOverlay.innerHTML = `
       <div class="contact-modal-card">
         <button class="contact-close-btn" id="contactCloseBtn" aria-label="Kapat">✕</button>
-        <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; margin-bottom: 0.5rem; color: #1a1a1a;">📬 İletişim Formu</h3>
-        <p style="font-size: 12.5px; color: #666; margin-bottom: 1.25rem; line-height: 1.5;">Bizimle iletişime geçmek, görüşlerinizi iletmek veya teknik destek almak için formu doldurabilirsiniz. 🌸</p>
+        <h3 style="font-family: 'Figtree', sans-serif; font-size: 20px; font-weight: 600; margin-bottom: 0.5rem; color: #1a1a1a;">İletişim Formu</h3>
+        <p style="font-size: 12.5px; color: #666; margin-bottom: 1.25rem; line-height: 1.5;">Bizimle iletişime geçmek, görüşlerinizi iletmek veya teknik destek almak için formu doldurabilirsiniz.</p>
         
         <div id="contactFormError" style="display: none; background: #FDF2F2; border: 1px solid #FDE8E8; color: #E24B4A; font-size: 12px; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px;"></div>
 
@@ -474,7 +416,7 @@
       submitBtn.textContent = 'Gönder';
       if (data.success) {
         closeContactModal();
-        alert("Mesajınız başarıyla iletilmiştir! 🌸\nEn kısa sürede e-posta adresiniz üzerinden geri dönüş sağlayacağız.");
+        alert("Mesajınız başarıyla iletilmiştir!\nEn kısa sürede e-posta adresiniz üzerinden geri dönüş sağlayacağız.");
       } else {
         errBox.textContent = data.error || 'Mesaj gönderilirken bir hata oluştu.';
         errBox.style.display = 'block';
@@ -501,20 +443,21 @@
     const msgStr = String(message || '');
     
     // Categorize
-    const isSuccess = /başarı|tebrik|tıkla|onaylandı|giriş yapıldı|kaydoldu|kayıt|başarılı|gönderildi|güncellendi/i.test(msgStr);
-    const isError = /hata|geçersiz|eksik|hatalı|bulunamadı|zorunlu|yanlış|olamaz|başarısız/i.test(msgStr);
+    // Önce hata aranır: "zaten kayıtlı" veya "başarısız" gibi mesajlar kutlama olarak görünmesin
+    const isError = /hata|geçersiz|eksik|bulunamadı|zorunlu|yanlış|olamaz|başarısız|zaten|lütfen tüm|please fill|error|failed|invalid|fehler|ungültig|bitte füllen/i.test(msgStr);
+    const isSuccess = !isError && /başarı|tebrik|hayırlı olsun|onaylandı|giriş yapıldı|kaydoldu|gönderildi|güncellendi|iletilmiştir|eklendi|kopyalandı|success|congratulations|erfolgreich|glückwunsch/i.test(msgStr);
 
     let type = 'info';
-    let icon = 'ℹ️';
+    let icon = 'i';
     let titleText = 'Bilgi';
 
     if (isSuccess) {
       type = 'success';
-      icon = '🎉';
+      icon = '✓';
       titleText = 'Harika!';
     } else if (isError) {
       type = 'error';
-      icon = '⚠️';
+      icon = '!';
       titleText = 'Bir Sorun Var';
     }
 
@@ -529,11 +472,6 @@
     btnEl.textContent = 'Tamam';
 
     overlay.classList.add('open');
-
-    // Confetti on success popup!
-    if (type === 'success') {
-      setTimeout(launchConfetti, 100);
-    }
 
     // Return a Promise so callers can await if they want to
     return new Promise((resolve) => {
