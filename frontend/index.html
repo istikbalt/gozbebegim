@@ -1523,6 +1523,9 @@
           }
         };
 
+        const escapeHtml = (value) =>
+          String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
         const renderResults = (orgs) => {
           if (!orgs || orgs.length === 0) {
             searchResults.innerHTML = `<div class="search-no-results">${getTransVal('search_no_results', 'Eşleşen hediye listesi bulunamadı.')}</div>`;
@@ -1561,10 +1564,10 @@
             item.innerHTML = `
               <div class="result-info">
                 <div class="result-child-name">
-                  <span class="gender-emoji">${genderEmoji}</span> ${org.child_name || getTransVal('search_default_baby', 'Bebeğim')}
+                  <span class="gender-emoji">${genderEmoji}</span> ${escapeHtml(org.child_name || getTransVal('search_default_baby', 'Bebeğim'))}
                 </div>
-                <div class="result-title">${org.title || getTransVal('search_default_title', 'Hediye Listesi')} (${org.type || ''})</div>
-                <div class="result-parent">${getTransVal('search_parent_label', 'Veli')}: ${parentName} · ${org.city || ''} · ${dateStr}</div>
+                <div class="result-title">${escapeHtml(org.title || getTransVal('search_default_title', 'Hediye Listesi'))} (${org.type || ''})</div>
+                <div class="result-parent">${getTransVal('search_parent_label', 'Veli')}: ${escapeHtml(parentName)} · ${escapeHtml(org.city)} · ${dateStr}</div>
               </div>
               <button type="button" class="btn-view-list">${getTransVal('search_btn_view', 'Listeyi Gör')}</button>
             `;
