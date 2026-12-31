@@ -8,6 +8,13 @@ const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
 
 const MAX_SLUG_ATTEMPTS = 100;
 const SLUG_LOCK_TIMEOUT_SECONDS = 10;
+// Birbirine karışan karakterler (0/o, 1/l/i) yok
+const SLUG_KEY_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
+const SLUG_KEY_LENGTH = 8;
+
+// Aile listeleri yalnızca linkle bulunur; link isimlerden tahmin edilememeli
+const randomSlugKey = () =>
+  Array.from({ length: SLUG_KEY_LENGTH }, () => SLUG_KEY_CHARS[crypto.randomInt(SLUG_KEY_CHARS.length)]).join("");
 
 const templateTranslations = {
   de: {
@@ -709,17 +716,17 @@ router.post("/", async (req, res) => {
     }
     slugLock = lockName;
 
-    // 2. Organizasyonu ekle. Aynı adres alınmışsa -2, -3... sonekiyle tekrar dene
+    // 2. Organizasyonu ekle. Rastgele ek çakışırsa yenisiyle tekrar dene
     const insertOrganization = (slug) => connection.query(
       `INSERT INTO organizations (parent_id, child_id, type, slug, parent_slug, title, date, city, hospital, notes, age_milestone, surprise_mode, hospital_name, hospital_room, visit_hours, maps_link, flower_link, lang)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [parent_id, finalChildId, type, slug, parentSlug, title, date, city, hospital || null, notes || null, age_milestone || null, surprise_mode ? 1 : 0, hospital_name || null, hospital_room || null, visit_hours || null, maps_link || null, flower_link || null, activeLang]
     );
 
-    let slug = baseSlug;
+    let slug;
     let orgId = null;
     for (let attempt = 1; orgId === null; attempt++) {
-      slug = attempt === 1 ? baseSlug : `${baseSlug}-${attempt}`;
+      slug = `${baseSlug}-${randomSlugKey()}`;
       try {
         const [orgResult] = await insertOrganization(slug);
         orgId = orgResult.insertId;
