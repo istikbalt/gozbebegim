@@ -2000,8 +2000,6 @@
       child_gender: "Kız",
       notes: activeLang === "de" ? "Wir freuen uns riesig auf unser Baby Emma! Vielen Dank für eure Liebe und Unterstützung." : activeLang === "en" ? "We are so excited to welcome baby Emma! Thank you for your love and support." : "Zeynep bebeğimize kavuşmayı sabırsızlıkla bekliyoruz! Sevgilerimizle.",
       status: "Active",
-      iban: activeLang === "de" ? "DE89 3704 0044 0532 0130 00" : activeLang === "en" ? "US91 CHASE 0210 0002 1300 00" : "TR12 0006 2000 0000 1234 5678 90",
-      iban_name: activeLang === "de" || activeLang === "en" ? "Sarah Thomas" : "Ayşe Demir",
     };
 
     organizationId = orgData.id;

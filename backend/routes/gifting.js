@@ -2,6 +2,9 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
 const { requireAuth, isOrgOwner } = require("../middleware/auth");
+const { requireMoneyGifts } = require("../utils/features");
+
+router.use(requireMoneyGifts);
 
 const MAX_AMOUNT = 99999999.99; // DECIMAL(10,2) üst sınırı
 

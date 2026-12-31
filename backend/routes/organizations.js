@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
 const { requireAuth, isOrgOwner } = require("../middleware/auth");
+const { moneyGiftsEnabled, requireMoneyGifts, hideMoneyFields } = require("../utils/features");
 const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
 
 const MAX_SLUG_ATTEMPTS = 100;
@@ -495,7 +496,7 @@ router.get("/search", async (req, res) => {
        ORDER BY o.date DESC`,
       [searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm]
     );
-    res.json({ success: true, organizations: orgs });
+    res.json({ success: true, organizations: orgs.map(hideMoneyFields) });
   } catch (error) {
     console.error("Search organizations error:", error);
     res.status(500).json({ success: false, error: "Arama hatası oluştu." });
@@ -513,7 +514,7 @@ router.get("/parent/:parentId", async (req, res) => {
        ORDER BY o.date DESC`,
       [req.params.parentId]
     );
-    res.json({ success: true, organizations: orgs });
+    res.json({ success: true, organizations: orgs.map(hideMoneyFields) });
   } catch (error) {
     console.error("Fetch parent orgs error:", error);
     res.status(500).json({ success: false, error: "Sunucu hatası." });
@@ -606,7 +607,7 @@ router.get("/slug/:parentSlug/:orgSlug", async (req, res) => {
 
     res.json({
       success: true,
-      organization: org,
+      organization: hideMoneyFields(org),
       gifts: giftsWithComments,
       messages: maskedMessages
     });
@@ -746,7 +747,8 @@ router.post("/", async (req, res) => {
 
     // 3. Yaşa göre dinamik şablon listeyi belirle ve ekle
     const selectedAge = age_milestone || childAge || 0;
-    const templateGifts = getTemplatesForEvent(type, childAge, selectedAge, childGender);
+    const templateGifts = getTemplatesForEvent(type, childAge, selectedAge, childGender)
+      .filter(gift => moneyGiftsEnabled || gift.category !== "Takı & Altın");
 
     for (const gift of templateGifts) {
       let finalName = gift.name;
@@ -794,7 +796,7 @@ router.post("/", async (req, res) => {
 });
 
 // PUT /api/organizations/iban/:orgId - IBAN bilgilerini güncelle (yalnızca organizasyon sahibi ebeveyn)
-router.put("/iban/:orgId", requireAuth, async (req, res) => {
+router.put("/iban/:orgId", requireMoneyGifts, requireAuth, async (req, res) => {
   const { iban, iban_name } = req.body;
   try {
     if (!(await isOrgOwner(req.userId, req.params.orgId))) {
