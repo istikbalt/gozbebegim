@@ -75,7 +75,7 @@
     } else if (orgData) {
       // Gerçek veri varsa, tarih, hastane saatleri vb. alanları tekrar dile göre biçimlendirerek güncelle
       const d = new Date(orgData.date);
-      const formattedDate = d.toLocaleDateString(lang === "de" ? "de-DE" : lang === "en" ? "en-US" : "tr-TR", { day:"numeric", month:"long", year:"numeric" });
+      const formattedDate = d.toLocaleDateString(lang === "de" ? "de-DE" : lang === "en" ? "en-US" : "tr-TR", { day:"numeric", month:"long", year:"numeric", timeZone: "UTC" });
       
       const subMeta = document.getElementById("subMeta");
       if (subMeta) {
@@ -377,7 +377,7 @@
           <div style="font-size: 13.5px; font-weight: 700; color: #856404;">${getTransVal("txt_locked_title", "Bu Mesaj Zaman Kapsülü Olarak Kilitlenmiştir!")}</div>
           <div style="font-size: 12px; color: #856404; opacity: 0.8;">${getTransVal("txt_locked_desc", "Çocuğumuz 18 yaşına gelene kadar bu mesaj ve yüklenen tüm medyalar gizli kalacaktır.")}</div>
           <div style="font-size: 11px; background: rgba(0,0,0,0.05); padding: 4px 10px; border-radius: 12px; font-weight: 700; margin-top: 4px; color: #856404;">
-            ${getTransVal("txt_unlock_date", "Açılış Tarihi")}: ${new Date(msg.unlock_date).toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", { day:'numeric', month:'long', year:'numeric' })}
+            ${getTransVal("txt_unlock_date", "Açılış Tarihi")}: ${new Date(msg.unlock_date).toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", { day:'numeric', month:'long', year:'numeric', timeZone: "UTC" })}
           </div>
         </div>
       `;
@@ -1381,7 +1381,7 @@
 
     const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
     const d = new Date(org.date);
-    const formattedDate = d.toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", { day:"numeric", month:"long", year:"numeric" });
+    const formattedDate = d.toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", { day:"numeric", month:"long", year:"numeric", timeZone: "UTC" });
 
     document.getElementById("subMeta").innerHTML = `📍 ${escapeHtml(org.city)}<span>·</span>📅 ${formattedDate}<span>·</span>${escapeHtml(org.parent_first_name)} ${escapeHtml(org.parent_last_name)}`;
     document.getElementById("statusBadge").textContent = org.status === "Active" ? (activeLang === "de" ? "● Aktiv" : activeLang === "en" ? "● Active" : "● Aktif") : (activeLang === "de" ? "● Archiviert" : activeLang === "en" ? "● Archived" : "● Arşivlendi");

@@ -589,7 +589,7 @@
       card.className = `org-card ${themeClass}`;
 
       const dateStr = new Date(org.date).toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", {
-        day: "numeric", month: "long", year: "numeric"
+        day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
       });
 
       const fullUrl = `${window.location.origin}${window.getProfileLink(org.parent_slug, org.slug)}`;
@@ -714,7 +714,7 @@
             card.className = `org-card ${themeClass}`;
 
             const dateStr = new Date(org.date).toLocaleDateString("tr-TR", {
-              day: "numeric", month: "long", year: "numeric"
+              day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
             });
 
             card.innerHTML = `
@@ -1204,7 +1204,7 @@
           item.style.justifyContent = "space-between";
           item.style.marginBottom = "8px";
 
-          const formattedDate = new Date(e.date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+          const formattedDate = new Date(e.date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
           const emoji = emojis[e.type] || "👶";
 
           item.innerHTML = `

@@ -2,9 +2,12 @@ const crypto = require("crypto");
 const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
-const { requireAuth, isOrgOwner } = require("../middleware/auth");
+const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
 const { moneyGiftsEnabled, requireMoneyGifts, hideMoneyFields } = require("../utils/features");
 const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
+
+// Listeyi arayan herkese gösterilebilecek alanlar. Hastane, oda ve ziyaret bilgisi burada yer almaz.
+const PUBLIC_LIST_COLUMNS = "o.id, o.type, o.title, o.date, o.city, o.slug, o.parent_slug, o.status";
 
 const MAX_SLUG_ATTEMPTS = 100;
 const SLUG_LOCK_TIMEOUT_SECONDS = 10;
@@ -482,7 +485,7 @@ router.get("/search", async (req, res) => {
   const searchTerm = `%${q.trim()}%`;
   try {
     const [orgs] = await pool.query(
-      `SELECT o.*, c.name AS child_name, c.gender AS child_gender, c.age AS child_age,
+      `SELECT ${PUBLIC_LIST_COLUMNS}, c.name AS child_name, c.gender AS child_gender,
               u.first_name AS parent_first_name, u.last_name AS parent_last_name
        FROM organizations o 
        JOIN children c ON o.child_id = c.id 
@@ -504,10 +507,12 @@ router.get("/search", async (req, res) => {
 });
 
 // GET /api/organizations/parent/:parentId - Annenin tüm organizasyonlarını listele
-router.get("/parent/:parentId", async (req, res) => {
+router.get("/parent/:parentId", optionalAuth, async (req, res) => {
   try {
+    // Tüm alanları yalnızca listelerin sahibi görür
+    const isOwner = req.userId !== null && String(req.userId) === req.params.parentId;
     const [orgs] = await pool.query(
-      `SELECT o.*, c.name AS child_name, c.gender AS child_gender, c.age AS child_age 
+      `SELECT ${isOwner ? "o.*" : PUBLIC_LIST_COLUMNS}, c.name AS child_name, c.gender AS child_gender, c.age AS child_age 
        FROM organizations o 
        JOIN children c ON o.child_id = c.id 
        WHERE o.parent_id = ? 
@@ -522,7 +527,7 @@ router.get("/parent/:parentId", async (req, res) => {
 });
 
 // GET /api/organizations/slug/:parentSlug/:orgSlug - Tek bir organizasyonun detaylarını slug ile getir (Misafir Sayfası)
-router.get("/slug/:parentSlug/:orgSlug", async (req, res) => {
+router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
   const { parentSlug, orgSlug } = req.params;
 
   try {
@@ -563,6 +568,8 @@ router.get("/slug/:parentSlug/:orgSlug", async (req, res) => {
     const giftsWithComments = gifts.map(g => {
       // Telefon/e-posta herkese açık sayfada hiçbir zaman gönderilmez
       const { buyer_phone, ...maskedGift } = g;
+      // Kimin aldığı kimlik numarasından anlaşılmasın: yalnızca alan kişi kendi kaydını tanıyabilir
+      if (!req.userId || maskedGift.buyer_user_id !== req.userId) maskedGift.buyer_user_id = null;
       // Grup hediyesinde gizlilik kişi bazlıdır: anonim katılımcılar isim listesinde zaten gizli yazılıdır
       const hasPerPersonPrivacy = g.is_group && /Anonim|Sürpriz Misafir/.test(g.buyer_name || "");
       if (hasPerPersonPrivacy) {

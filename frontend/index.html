@@ -1559,7 +1559,7 @@
             const localeMap = { tr: 'tr-TR', en: 'en-US', de: 'de-DE' };
             const activeLang = document.documentElement.lang || 'tr';
             const activeLocale = localeMap[activeLang] || 'tr-TR';
-            const dateStr = org.date ? new Date(org.date).toLocaleDateString(activeLocale, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+            const dateStr = org.date ? new Date(org.date).toLocaleDateString(activeLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: "UTC" }) : '';
             
             item.innerHTML = `
               <div class="result-info">

@@ -2,7 +2,7 @@ const express = require("express");
 const crypto = require("crypto");
 const router = express.Router();
 const pool = require("../database/db");
-const { createSession } = require("../middleware/auth");
+const { createSession, requireAuth } = require("../middleware/auth");
 const { escapeHtml } = require("../utils/html");
 
 const MAX_RESET_ATTEMPTS = 5;
@@ -241,7 +241,10 @@ router.post("/guest-signup", async (req, res) => {
 });
 
 // GET /api/auth/children/:parentId - Ebeveynin tüm çocuklarını listele
-router.get("/children/:parentId", async (req, res) => {
+router.get("/children/:parentId", requireAuth, async (req, res) => {
+  if (String(req.userId) !== req.params.parentId) {
+    return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+  }
   try {
     const [children] = await pool.query(
       "SELECT * FROM children WHERE parent_id = ? ORDER BY name ASC",
