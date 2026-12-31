@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
@@ -5,6 +6,7 @@ const { requireAuth, isOrgOwner } = require("../middleware/auth");
 const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
 
 const MAX_SLUG_ATTEMPTS = 100;
+const SLUG_LOCK_TIMEOUT_SECONDS = 10;
 
 const templateTranslations = {
   de: {
@@ -642,6 +644,7 @@ router.post("/", async (req, res) => {
   }
 
   const connection = await pool.getConnection();
+  let slugLock = null;
 
   try {
     await connection.beginTransaction();
@@ -714,8 +717,15 @@ router.post("/", async (req, res) => {
       else if (type === "Mezuniyet") title = `${childName}'s Graduation Party`;
     }
 
-    // 2. Organizasyonu ekle. Aynı adres alınmışsa -2, -3... sonekiyle tekrar dene;
-    // benzersizliği unique_slugs indeksi garanti ettiği için eşzamanlı isteklerde de çakışmaz.
+    // Aynı aile adresine eşzamanlı eklemeler InnoDB'de kilitlenmeye (deadlock) yol açar; sıraya sok
+    const lockName = `org-slug-${crypto.createHash("sha1").update(parentSlug).digest("hex")}`;
+    const [lockRows] = await connection.query("SELECT GET_LOCK(?, ?) AS acquired", [lockName, SLUG_LOCK_TIMEOUT_SECONDS]);
+    if (lockRows[0].acquired !== 1) {
+      throw new Error("Sunucu şu anda yoğun. Lütfen tekrar deneyin.");
+    }
+    slugLock = lockName;
+
+    // 2. Organizasyonu ekle. Aynı adres alınmışsa -2, -3... sonekiyle tekrar dene
     const insertOrganization = (slug) => connection.query(
       `INSERT INTO organizations (parent_id, child_id, type, slug, parent_slug, title, date, city, hospital, notes, age_milestone, surprise_mode, hospital_name, hospital_room, visit_hours, maps_link, flower_link, lang)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -772,7 +782,14 @@ router.post("/", async (req, res) => {
     console.error("Create org error:", error.message);
     res.status(500).json({ success: false, error: error.message || "Sunucu hatası oluştu." });
   } finally {
-    connection.release();
+    // Kilit bağlantıya aittir: havuza dönmeden bırakılamıyorsa bağlantıyı kapat
+    try {
+      if (slugLock) await connection.query("SELECT RELEASE_LOCK(?)", [slugLock]);
+      connection.release();
+    } catch (releaseError) {
+      console.error("Slug lock release error:", releaseError.message);
+      connection.destroy();
+    }
   }
 });
 
