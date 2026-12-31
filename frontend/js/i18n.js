@@ -109,8 +109,6 @@
       feat_ai_desc: "Çocuğunuzun yaşına, ilgi alanlarına ve belirlediğiniz bütçeye göre en uygun hediye önerilerini saniyeler içinde Trendyol/Amazon linkleri ile üretin ve tek tıkla listenize ekleyin.",
       feat_capsule_title: "18 Yıllık Zaman Kapsülü",
       feat_capsule_desc: "Akraba ve dostlarınız tebrik mesajlarını, video ve ses kayıtlarını 18 yıl sonrasına kilitleyebilir. Dijital mektuplar çocuk 18 yaşına bastığı gün törenle açılır!",
-      feat_gold_title: "Takı Sandığı & EFT",
-      feat_gold_desc: "Çeyrek/gram altın veya nakit hediyeler için veli IBAN'ı tanımlanır. Test yayını sonrasında bu özellik misafirlerinize aktif edildiğinde otomatik olarak Takı Sandığınız dolmaya başlar.",
       feat_family_title: "Akrabalık Aile Çemberi",
       feat_family_desc: "WhatsApp davet kodlarıyla dede, teyze, amca ve kuzenleri ortak çembere davet edin. Tüm özel günler için ortak doğum günü takvimine ve ortak hediye havuzuna erişin.",
       feat_hosp_title: "Ziyaretçi & Konum Bilgileri",
@@ -136,7 +134,7 @@
       faq_q3: "Gizli liste nedir?",
       faq_a3: "Listeyi yalnızca linki olan kişiler görür; arama motorlarında listelenmez.",
       faq_q4: "Grup hediye nasıl çalışır?",
-      faq_a4: "Birden fazla kişi aynı hediyeye katkı payı ekleyebilir; toplam hedefe ulaşınca alınmış sayılır.",
+      faq_a4: "Birden fazla kişi aynı hediyeye katılabilir; hedeflenen kişi sayısına ulaşınca hediye alınmış sayılır.",
 
       // Landing CTA
       cta_header: "Hemen başlayın, ücretsiz",
@@ -461,7 +459,6 @@
       about_sec2_p2: "Gözbebeğim olarak bu zorlukları ortadan kaldıran çözümler üretiyoruz:",
       about_li1: "<strong>Akıllı Hediye Listeleri:</strong> Ebeveynler çocuklarının tam ihtiyaçlarını (kategori, marka, hatta ürün linkiyle) tek bir sayfada listeler. Misafirler kimin neyi aldığını sürpriz modunda (ebeveynden gizli) görerek mükerrer alımları engeller.",
       about_li2: "<strong>Dijital Anı Duvarı ve Zaman Kapsülü:</strong> Misafirler yalnızca hediye göndermekle kalmaz; çocuklara özel sesli mesaj, tebrik videosu veya anı fotoğrafları bırakabilirler. Dilerlerse bu mesajları 18 Yaş Zaman Kapsülü seçeneğiyle kilitleyebilir, çocuğun reşit olduğu gün açılmasını sağlayabilirler.",
-      about_li3: "<strong>Türkiye Altın / EFT Takı Köşesi:</strong> Uzaktaki akrabalarınızın ve sevdiklerinizin takı geleneğimizi dijital olarak (IBAN veya takı havuzuyla) kolayca sürdürebilmesine imkan tanıyoruz.",
       about_sec3_title: "Vizyon ve Değerlerimiz",
       about_sec3_p1: "Biz, her çocuğun büyüme yolculuğunun eşsiz bir hikaye olduğuna inanıyoruz. Teknolojinin soğuk yüzünü bir kenara bırakarak, sevginin ve topluluk bağlarının gücünü modern arayüzler ve kusursuz bir kullanıcı deneyimi ile birleştiriyoruz.",
       about_sec3_p2: "Platformumuzda paylaşılan tüm veriler, çocuklarınızın fotoğrafları ve sevdiklerinizin mesajları, en yüksek siber güvenlik standartlarında ve veri koruma ilkelerimiz doğrultusunda güvenle saklanmaktadır.",
@@ -595,8 +592,6 @@
       feat_ai_desc: "Generate the most suitable gift recommendations tailored to your child's age, interests, and budget using Gemini AI in seconds, and add them to your list with a single click.",
       feat_capsule_title: "18-Year Time Capsule",
       feat_capsule_desc: "Relatives and friends can lock their congratulations messages, videos, and voice recordings for 18 years into the future. Digital letters are opened on the child's 18th birthday!",
-      feat_gold_title: "Cash Gift Corner & SEPA",
-      feat_gold_desc: "A parent's IBAN is defined for cash or gold gifts. Once this feature is activated for guests, your digital gifting box automatically starts filling up.",
       feat_family_title: "Family Kinship Circle",
       feat_family_desc: "Invite grandparents, aunts, uncles, and cousins to a shared family circle using WhatsApp invitation codes. Access a shared birthday calendar and gift pool for all special events.",
       feat_hosp_title: "Visitor & Location Info",
@@ -622,7 +617,7 @@
       faq_q3: "What is a private registry?",
       faq_a3: "Only people with the link can view the registry; it won't be listed in search engines.",
       faq_q4: "How does group gifting work?",
-      faq_a4: "Multiple people can contribute money towards the same gift; it's considered bought once the target is reached.",
+      faq_a4: "Multiple people can join the same gift; it's considered bought once the target number of people is reached.",
 
       // Landing CTA
       cta_header: "Get started now, it's free",
@@ -947,7 +942,6 @@
       about_sec2_p2: "As Gözbebeğim, we create solutions that eliminate these challenges:",
       about_li1: "<strong>Smart Wishlists:</strong> Parents list their exact needs (by category, brand, or direct product link) on a single page. Guests see what has been reserved in surprise mode (hidden from parents), preventing duplicate purchases.",
       about_li2: "<strong>Digital Memory Wall & Time Capsule:</strong> Guests can leave audio messages, congrats videos, or memory photos. If they choose, they can lock these messages with the 18th Birthday Time Capsule option, to be opened on the day the child turns 18.",
-      about_li3: "<strong>Cash Gifting Corner:</strong> We enable your distant relatives and loved ones to easily continue our gifting traditions digitally via IBAN or dedicated gifting pools.",
       about_sec3_title: "Vision & Values",
       about_sec3_p1: "We believe that every child's growth journey is a unique story. Putting aside the cold face of technology, we combine the power of love and community bonds with modern interfaces and a seamless user experience.",
       about_sec3_p2: "All data shared on our platform, your children's photos, and your loved ones' messages are securely stored under the highest cybersecurity standards and our data protection principles.",
@@ -1081,8 +1075,6 @@
       feat_ai_desc: "Erstellen Sie in Sekundenschnelle die passendsten Geschenkempfehlungen basierend auf Alter, Interessen und Budget Ihres Kindes mit Gemini KI und fügen Sie diese mit einem Klick hinzu.",
       feat_capsule_title: "18-Jahre-Zeitkapsel",
       feat_capsule_desc: "Verwandte und Freunde können Glückwunschbotschaften, Videos und Sprachaufnahmen für 18 Jahre in die Zukunft sperren. Die digitalen Briefe öffnen sich feierlich am 18. Geburtstag!",
-      feat_gold_title: "Geldgeschenke & SEPA",
-      feat_gold_desc: "Für Geld- oder Goldgeschenke wird die IBAN eines Elternteils hinterlegt. Sobald diese Funktion für Gäste freigeschaltet wird, füllt sich Ihre digitale Spardose automatisch.",
       feat_family_title: "Familienkreis",
       feat_family_desc: "Laden Sie Großeltern, Tanten, Onkel und Cousins über WhatsApp-Einladungscodes in einen gemeinsamen Kreis ein. Nutzen Sie den gemeinsamen Geburtstagskalender und Geschenkepool.",
       feat_hosp_title: "Besucher- & Standortinfos",
@@ -1108,7 +1100,7 @@
       faq_q3: "Was ist eine private Wunschliste?",
       faq_a3: "Nur Personen mit dem Link können die Liste sehen. Sie wird nicht in Suchmaschinen gelistet.",
       faq_q4: "Wie funktionieren Gemeinschaftsgeschenke?",
-      faq_a4: "Mehrere Personen können einen Beitrag für dasselbe Geschenk leisten. Sobald das Ziel erreicht ist, gilt es als gekauft.",
+      faq_a4: "Mehrere Personen können sich an demselben Geschenk beteiligen. Sobald die gewünschte Personenzahl erreicht ist, gilt es als gekauft.",
 
       // Landing CTA
       cta_header: "Jetzt kostenlos starten",
@@ -1433,7 +1425,6 @@
       about_sec2_p2: "Wir bei Gözbebeğim schaffen Lösungen, die diese Herausforderungen beseitigen:",
       about_li1: "<strong>Intelligente Wunschlisten:</strong> Eltern listen ihre genauen Bedürfnisse (nach Kategorie, Marke oder direktem Produktlink) auf einer einzigen Seite auf. Gäste sehen im Überraschungsmodus (vor den Eltern verborgen), was reserviert wurde, und verhindern so doppelte Käufe.",
       about_li2: "<strong>Digitale Erinnerungswand & Zeitkapsel:</strong> Gäste können Sprachnachrichten, Glückwunschvideos oder Erinnerungsfotos hinterlassen. Auf Wunsch können sie diese Nachrichten mit der Option 'Zeitkapsel zum 18. Geburtstag' sperren, die erst am 18. Geburtstag des Kindes geöffnet wird.",
-      about_li3: "<strong>Geldgeschenke & SEPA:</strong> Wir ermöglichen es Ihren weit entfernten Verwandten und Liebsten, unsere Geschenktraditionen ganz einfach digital per IBAN oder Geldgeschenk-Pools fortzuführen.",
       about_sec3_title: "Vision & Werte",
       about_sec3_p1: "Wir glauben, dass die Wachstumsreise jedes Kindes eine einzigartige Geschichte ist. Wir lassen die kalte Seite der Technologie beiseite und verbinden die Kraft der Liebe und der Gemeinschaft mit modernen Schnittstellen und einer nahtlosen Benutzererfahrung.",
       about_sec3_p2: "Alle auf unserer Plattform geteilten Daten, die Fotos Ihrer Kinder und die Nachrichten Ihrer Liebsten werden unter den höchsten Cybersicherheitsstandards und unseren Datenschutzprinzipien sicher gespeichert.",

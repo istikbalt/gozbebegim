@@ -200,7 +200,7 @@ router.get("/social-catcher", async (req, res) => {
           if (lowerTitle.includes("baby shower") || lowerTitle.includes("shower")) {
             suggestedReply = "Harika bir Baby Shower partisi hazırlığı! gozbebegim.com üzerinden tamamen ücretsiz bir Baby Shower ihtiyaç listesi oluşturarak davetlilerinizle paylaşabilirsiniz. Böylece aynı hediyeden birden fazla alınmasını önlemiş olursunuz! 👶💖🎉";
           } else if (lowerTitle.includes("sünnet")) {
-            suggestedReply = "Sünnet düğünü hazırlıklarınızda tebrik ederiz! gozbebegim.com üzerinden ücretsiz hediye ihtiyaç listesi ve kolay altın/takı köşesi oluşturarak sevdiklerinizin hediyeleşmesini çok daha kolay koordine edebilirsiniz! 🪙✨";
+            suggestedReply = "Sünnet düğünü hazırlıklarınızda tebrik ederiz! gozbebegim.com üzerinden ücretsiz hediye ihtiyaç listesi oluşturarak sevdiklerinizin hediyeleşmesini çok daha kolay koordine edebilirsiniz! 🎁✨";
           } else if (lowerTitle.includes("doğum günü") || lowerTitle.includes("yaş günü") || lowerTitle.includes("yas günü")) {
             suggestedReply = "Mutlu yıllar dileriz! Çocuğunuzun yeni yaşı için gozbebegim.com üzerinden ücretsiz bir doğum günü ihtiyaç listesi oluşturarak yakınlarınızla paylaşabilir ve tam istediğiniz hediyelerin alınmasını koordine edebilirsiniz! 🎂🎁";
           } else if (lowerTitle.includes("mezuniyet")) {

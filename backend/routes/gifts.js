@@ -85,7 +85,7 @@ router.post("/buy/:giftId", async (req, res) => {
 
       res.json({
         success: true,
-        message: updated[0].is_bought === 2 ? "Tebrikler, grup hediyesi tamamlandı!" : "Grup hediyesine katkınız eklendi.",
+        message: updated[0].is_bought === 2 ? "Tebrikler, grup hediyesi tamamlandı!" : "Grup hediyesine katıldınız.",
         gift: { id: gift.id, name: gift.name, is_group: gift.is_group, group_target: gift.group_target, ...updated[0] }
       });
     } else {

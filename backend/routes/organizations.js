@@ -52,7 +52,7 @@ const templateTranslations = {
     "Sünnet kıyafeti ve pelerini seti": "Beschnittene festliche Kleidung & Umhang Set",
     "Bisiklet (20 Jant - Dağ Tipi)": "Kinderfahrrad (20 Zoll - Mountainbike)",
     "Lego Ninjago büyük set": "Großes Lego Ninjago Set",
-    "PlayStation 5 Katkı Havuzu": "PlayStation 5 Gemeinschaftskasse",
+    "PlayStation 5 (Grup Hediyesi)": "PlayStation 5 (Gruppengeschenk)",
     "Sevimli mezuniyet elbisesi (Kız)": "Süßes Abschlusskleid (Mädchen)",
     "Instax Mini anlık kamera (Pembe)": "Instax Mini Sofortbildkamera (Rosa)",
     "Çocuk Akıllı Saat (Pembe)": "Kinder-Smartwatch (Rosa)",
@@ -169,7 +169,7 @@ const templateTranslations = {
     "Sünnet kıyafeti ve pelerini seti": "Festive circumcision clothing & cape set",
     "Bisiklet (20 Jant - Dağ Tipi)": "Kids bike (20 inch - Mountain bike)",
     "Lego Ninjago büyük set": "Lego Ninjago large set",
-    "PlayStation 5 Katkı Havuzu": "PlayStation 5 group fund",
+    "PlayStation 5 (Grup Hediyesi)": "PlayStation 5 (Group Gift)",
     "Sevimli mezuniyet elbisesi (Kız)": "Cute graduation dress (Girl)",
     "Instax Mini anlık kamera (Pembe)": "Instax Mini instant camera (Pink)",
     "Çocuk Akıllı Saat (Pembe)": "Kids Smartwatch (Pink)",
@@ -311,7 +311,7 @@ function getTemplatesForEvent(type, age, ageMilestone, gender) {
         { name: "Bisiklet (20 Jant - Dağ Tipi)", category: "Spor/Aktivite", is_group: 1, group_target: 3 },
         { name: "Lego Ninjago büyük set", category: "Oyuncak", is_group: 0 },
         { name: "Çocuk Akıllı Saat (Mavi)", category: "Teknoloji", is_group: 1, group_target: 2 },
-        { name: "PlayStation 5 Katkı Havuzu", category: "Teknoloji", is_group: 1, group_target: 5 },
+        { name: "PlayStation 5 (Grup Hediyesi)", category: "Teknoloji", is_group: 1, group_target: 5 },
         { name: "Altın takısı (Çeyrek Altın)", category: "Takı & Altın", is_group: 0 }
       ];
     }
