@@ -3,16 +3,20 @@ const router = express.Router();
 const pool = require("../database/db");
 const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
 const { escapeHtml } = require("../utils/html");
-const { SESClient, SendEmailCommand } = require("@aws-sdk/client-ses");
+const { sendEmail } = require("../services/mailer");
 
-let sesClient = null;
-if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
-  const credentials = {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
-  };
-  const region = process.env.AWS_REGION || "us-east-1";
-  sesClient = new SESClient({ region, credentials });
+// Form kötüye kullanılırsa şifre e-postalarının günlük hakkı tükenmesin
+const DAILY_NOTIFY_LIMIT = 30;
+let notifyDay = "";
+let notifyCount = 0;
+
+function canNotify() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== notifyDay) {
+    notifyDay = today;
+    notifyCount = 0;
+  }
+  return ++notifyCount <= DAILY_NOTIFY_LIMIT;
 }
 
 // Mesajı yalnızca organizasyon sahibi ebeveyn veya mesajı yazan kişi değiştirebilir
@@ -158,11 +162,11 @@ router.post("/contact-form", async (req, res) => {
       [name, email, subject || null, message]
     );
 
-    // 2. Send Email via AWS SES
-    if (sesClient) {
-      const targetGmail = "istikbalturut@gmail.com";
-      const sub = subject || "Yeni İletişim Mesajı";
-      const dateStr = new Date().toLocaleString("tr-TR");
+    // 2. Site sahibine haber ver (adres sunucu ayarında durur)
+    const notifyEmail = process.env.CONTACT_NOTIFY_EMAIL;
+    if (notifyEmail && canNotify()) {
+      const sub = String(subject || "Yeni İletişim Mesajı").replace(/\s+/g, " ").slice(0, 150);
+      const dateStr = new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
 
       const htmlBody = `
         <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; border: 1px solid #f4c0d1; border-radius: 16px; padding: 25px; color: #333; background: #fff; margin: 0 auto;">
@@ -200,32 +204,13 @@ ${escapeHtml(message)}
         </div>
       `;
 
-      const sendCommand = new SendEmailCommand({
-        Source: "info@gozbebegim.com",
-        Destination: {
-          ToAddresses: [targetGmail]
-        },
-        ReplyToAddresses: [email],
-        Message: {
-          Subject: {
-            Data: `[Web Sitesi Mesajı] ${sub}`,
-            Charset: "UTF-8"
-          },
-          Body: {
-            Html: {
-              Data: htmlBody,
-              Charset: "UTF-8"
-            }
-          }
-        }
+      const validReply = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(String(email));
+      await sendEmail({
+        to: notifyEmail,
+        subject: `[Web Sitesi Mesajı] ${sub}`,
+        html: htmlBody,
+        replyTo: validReply ? String(email) : undefined
       });
-
-      try {
-        await sesClient.send(sendCommand);
-        console.log(`[Contact Form] Successfully sent notification email for contact form submission from ${email} to ${targetGmail}`);
-      } catch (sesError) {
-        console.error("[Contact Form] SES email notification skipped/failed (message still saved in DB):", sesError.message);
-      }
     }
 
     res.json({

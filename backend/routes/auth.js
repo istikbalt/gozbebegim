@@ -2,6 +2,7 @@ const express = require("express");
 const crypto = require("crypto");
 const router = express.Router();
 const pool = require("../database/db");
+const { sendEmail } = require("../services/mailer");
 const { createSession, requireAuth } = require("../middleware/auth");
 const { escapeHtml } = require("../utils/html");
 
@@ -36,20 +37,10 @@ function verifyPassword(password, storedHash) {
 
 // Optional transactional email via Resend (free 3,000 emails/mo when RESEND_API_KEY is set)
 async function sendResetEmail(toEmail, firstName, resetCode) {
-  if (!process.env.RESEND_API_KEY || !toEmail) return false;
-  try {
-    const fromEmail = process.env.RESEND_FROM_EMAIL || "Gözbebeğim <info@gozbebegim.com>";
-    const resp = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [toEmail],
-        subject: "Gözbebeğim Şifre Sıfırlama Kodunuz",
-        html: `
+  return sendEmail({
+    to: toEmail,
+    subject: "Gözbebeğim Şifre Sıfırlama Kodunuz",
+    html: `
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #f4c0d1; border-radius: 14px; padding: 24px; background: #fff;">
             <h2 style="color: #D4537E; margin-top: 0;">gözbebeğim.com</h2>
             <p>Merhaba <strong>${escapeHtml(firstName)}</strong>,</p>
@@ -60,14 +51,7 @@ async function sendResetEmail(toEmail, firstName, resetCode) {
             <p style="font-size: 13px; color: #666;">Bu talebi siz oluşturmadıysanız bu e-postayı güvenle yoksayabilirsiniz.</p>
           </div>
         `
-      })
-    });
-    if (!resp.ok) console.error("[Auth] Resend email rejected:", resp.status);
-    return resp.ok;
-  } catch (err) {
-    console.error("[Auth] Resend email error:", err.message);
-    return false;
-  }
+  });
 }
 
 // POST /api/auth/signup - Ebeveyn & Üye Kayıt
