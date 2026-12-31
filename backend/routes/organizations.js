@@ -6,9 +6,6 @@ const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
 const { moneyGiftsEnabled, requireMoneyGifts, hideMoneyFields } = require("../utils/features");
 const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
 
-// Listeyi arayan herkese gösterilebilecek alanlar. Hastane, oda ve ziyaret bilgisi burada yer almaz.
-const PUBLIC_LIST_COLUMNS = "o.id, o.type, o.title, o.date, o.city, o.slug, o.parent_slug, o.status";
-
 const MAX_SLUG_ATTEMPTS = 100;
 const SLUG_LOCK_TIMEOUT_SECONDS = 10;
 
@@ -476,43 +473,22 @@ function getTemplatesForEvent(type, age, ageMilestone, gender) {
 }
 
 // GET /api/organizations/search - Veli adı, çocuk adı veya organizasyon başlığı ile ara
-router.get("/search", async (req, res) => {
-  const { q } = req.query;
-  if (!q || q.trim().length === 0) {
-    return res.json({ success: true, organizations: [] });
-  }
-
-  const searchTerm = `%${q.trim()}%`;
-  try {
-    const [orgs] = await pool.query(
-      `SELECT ${PUBLIC_LIST_COLUMNS}, c.name AS child_name, c.gender AS child_gender,
-              u.first_name AS parent_first_name, u.last_name AS parent_last_name
-       FROM organizations o 
-       JOIN children c ON o.child_id = c.id 
-       JOIN users u ON o.parent_id = u.id
-       WHERE u.first_name LIKE ? 
-          OR u.last_name LIKE ? 
-          OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?
-          OR c.name LIKE ?
-          OR o.title LIKE ?
-          OR o.slug LIKE ?
-       ORDER BY o.date DESC`,
-      [searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm]
-    );
-    res.json({ success: true, organizations: orgs.map(hideMoneyFields) });
-  } catch (error) {
-    console.error("Search organizations error:", error);
-    res.status(500).json({ success: false, error: "Arama hatası oluştu." });
-  }
+// Listeler aranamaz: bir liste yalnızca ailenin paylaştığı linkle bulunur.
+// Uç nokta, eski sürüm sayfalar ve uygulamalar hata vermesin diye boş sonuç döner.
+router.get("/search", (req, res) => {
+  res.json({ success: true, organizations: [] });
 });
 
 // GET /api/organizations/parent/:parentId - Annenin tüm organizasyonlarını listele
-router.get("/parent/:parentId", optionalAuth, async (req, res) => {
+router.get("/parent/:parentId", requireAuth, async (req, res) => {
+  // Listelerin linkleri burada göründüğü için yalnızca sahibi görebilir
+  if (String(req.userId) !== req.params.parentId) {
+    return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+  }
+
   try {
-    // Tüm alanları yalnızca listelerin sahibi görür
-    const isOwner = req.userId !== null && String(req.userId) === req.params.parentId;
     const [orgs] = await pool.query(
-      `SELECT ${isOwner ? "o.*" : PUBLIC_LIST_COLUMNS}, c.name AS child_name, c.gender AS child_gender, c.age AS child_age 
+      `SELECT o.*, c.name AS child_name, c.gender AS child_gender, c.age AS child_age 
        FROM organizations o 
        JOIN children c ON o.child_id = c.id 
        WHERE o.parent_id = ? 

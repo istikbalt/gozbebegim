@@ -16,8 +16,6 @@
       hero_badge: "Türkiye'nin ilk çocuk hediye listesi platformu",
       hero_title: "Aynı hediyeyi<br /><span class=\"accent\">5 kişi almadan</span><br />önce biz buradayız",
       hero_sub: "Doğum, yaş günü, sünnet ve mezuniyette ihtiyaç listenizi oluşturun, WhatsApp'ta paylaşın. Sevdikleriniz neyin alındığını anlık görsün.",
-      search_placeholder: "Sevdiklerinizin listesini arayın (Çocuk adı, veli adı...)",
-      btn_search: "Ara",
       hero_btn_create: "Ücretsiz liste oluştur →",
       hero_btn_how: "Nasıl çalışır?",
       social_proof_text: "Tamamen ücretsiz · Kredi kartı gerekmez · Misafirler üye olmadan katılır",
@@ -202,13 +200,6 @@
       footer_rights: "© 2026 gözbebeğim.com — Tüm hakları saklıdır.",
 
       // Landing Inline Search Results translations
-      search_error: "Arama sırasında bir hata oluştu.",
-      search_conn_error: "Bağlantı hatası oluştu.",
-      search_no_results: "Eşleşen hediye listesi bulunamadı.",
-      search_btn_view: "Listeyi Gör",
-      search_parent_label: "Veli",
-      search_default_baby: "Bebeğim",
-      search_default_title: "Hediye Listesi",
 
       // Auth Pages (Login / Signup / Forgot Password)
       login_subtitle: "Giriş yapın ve çocuklarınızın hediye listelerini yönetin.",
@@ -258,11 +249,11 @@
       dash_tab_ai: "AI Hediye Asistanı",
       dash_tab_circles: "Aile Çemberim",
       dash_tab_catcher: "Müşteri Bulucu",
-      dash_search_title: "Davet Listesi Bul",
-      dash_search_subtitle: "Elindeki davet linkini yapıştırabilir veya arkadaşlarının (Veli Adı/Soyadı, E-posta veya Telefon) bilgileriyle arama yapabilirsin.",
-      dash_search_placeholder: "Veli adı, e-posta, telefon veya davet linki...",
-      dash_search_results: "Arama Sonuçları",
-      dash_search_clear: "Temizle",
+      dash_search_title: "Davet Linkini Aç",
+      dash_search_subtitle: "Sana gönderilen davet linkini yapıştır, liste açılsın. Listeler yalnızca linkle bulunur.",
+      dash_search_placeholder: "https://gozbebegim.com/...",
+      dash_search_open: "Aç",
+      dash_search_invalid: "Bu link bir davet listesine ait görünmüyor. Lütfen sana gönderilen linkin tamamını yapıştır.",
 
       // Cover & Header
       badge_active: "● Aktif",
@@ -500,8 +491,6 @@
       hero_badge: "Smart children's gift registry & family memories",
       hero_title: "Before <span class=\"accent\">5 people buy</span><br />the same gift,<br />we are here",
       hero_sub: "Create a gift registry for births, birthdays, circumcisions, and graduations. Share it on WhatsApp so loved ones see what's bought in real-time.",
-      search_placeholder: "Search for a loved one's registry (Child's name, parent's name...)",
-      btn_search: "Search",
       hero_btn_create: "Create Free Registry →",
       hero_btn_how: "How it works?",
       social_proof_text: "Completely free · No credit card · Guests join without signing up",
@@ -686,13 +675,6 @@
       footer_rights: "© 2026 gözbebeğim.com — All rights reserved.",
 
       // Landing Inline Search Results translations
-      search_error: "An error occurred during search.",
-      search_conn_error: "Connection error occurred.",
-      search_no_results: "No matching gift registry found.",
-      search_btn_view: "View List",
-      search_parent_label: "Parent",
-      search_default_baby: "My Baby",
-      search_default_title: "Gift Registry",
 
       // Auth Pages (Login / Signup / Forgot Password)
       login_subtitle: "Log in and manage your children's gift registries.",
@@ -742,11 +724,11 @@
       dash_tab_ai: "AI Gift Assistant",
       dash_tab_circles: "My Family Circle",
       dash_tab_catcher: "Social Leads",
-      dash_search_title: "Find Registry Link",
-      dash_search_subtitle: "Paste the registry link or search by friends' details (Parent Name, Email, or Phone).",
-      dash_search_placeholder: "Parent name, email, phone, or registry link...",
-      dash_search_results: "Search Results",
-      dash_search_clear: "Clear",
+      dash_search_title: "Open an Invitation Link",
+      dash_search_subtitle: "Paste the invitation link you received to open the registry. Registries can only be found by link.",
+      dash_search_placeholder: "https://gozbebegim.com/...",
+      dash_search_open: "Open",
+      dash_search_invalid: "This link doesn't look like a gift registry. Please paste the full link you received.",
 
       // Cover & Header
       badge_active: "● Active",
@@ -984,8 +966,6 @@
       hero_badge: "Smarte Kinder-Wunschliste & Familienerinnerungen",
       hero_title: "Bevor <span class=\"accent\">5 Personen</span><br />dasselbe Geschenk kaufen,<br />sind wir da",
       hero_sub: "Erstellen Sie eine Wunschliste für Geburt, Geburtstag, Beschneidung oder Schulabschluss. Teilen Sie sie auf WhatsApp und sehen Sie in Echtzeit, was bereits gekauft wurde.",
-      search_placeholder: "Nach der Liste eines lieben Menschen suchen (Name des Kindes, Name der Eltern...)",
-      btn_search: "Suchen",
       hero_btn_create: "Kostenlose Liste erstellen →",
       hero_btn_how: "Wie funktioniert es?",
       social_proof_text: "Kostenlos · Keine Kreditkarte · Gäste nehmen ohne Konto teil",
@@ -1170,13 +1150,6 @@
       footer_rights: "© 2026 gözbebeğim.com — Alle Rechte vorbehalten.",
 
       // Landing Inline Search Results translations
-      search_error: "Ein Fehler ist bei der Suche aufgetreten.",
-      search_conn_error: "Verbindungsfehler aufgetreten.",
-      search_no_results: "Keine passende Wunschliste gefunden.",
-      search_btn_view: "Liste ansehen",
-      search_parent_label: "Elternteil",
-      search_default_baby: "Mein Baby",
-      search_default_title: "Wunschliste",
 
       // Auth Pages (Login / Signup / Forgot Password)
       login_subtitle: "Melden Sie sich an und verwalten Sie die Wunschlisten Ihrer Kinder.",
@@ -1226,11 +1199,11 @@
       dash_tab_ai: "KI-Geschenkeassistent",
       dash_tab_circles: "Mein Familienkreis",
       dash_tab_catcher: "Social-Leads",
-      dash_search_title: "Wunschliste finden",
-      dash_search_subtitle: "Fügen Sie den Einladungslink ein oder suchen Sie nach Daten von Freunden (Name der Eltern, E-Mail oder Telefon).",
-      dash_search_placeholder: "Elternname, E-Mail, Telefon oder Wunschlisten-Link...",
-      dash_search_results: "Suchergebnisse",
-      dash_search_clear: "Löschen",
+      dash_search_title: "Einladungslink öffnen",
+      dash_search_subtitle: "Fügen Sie den erhaltenen Einladungslink ein, um die Wunschliste zu öffnen. Wunschlisten sind nur über den Link zu finden.",
+      dash_search_placeholder: "https://gozbebegim.com/...",
+      dash_search_open: "Öffnen",
+      dash_search_invalid: "Dieser Link scheint zu keiner Wunschliste zu gehören. Bitte fügen Sie den vollständigen Link ein.",
 
       // Cover & Header
       badge_active: "● Aktiv",

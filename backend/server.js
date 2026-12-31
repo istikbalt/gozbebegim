@@ -28,8 +28,18 @@ function getOccasionOgImage(type) {
   return "https://gozbebegim.com/assets/occasion-dogum.jpg";
 }
 
+// Ana sayfada gösterilen örnek listeler; diğer listeler arama motorlarına kapalıdır
+const SAMPLE_LISTS = new Set([
+  "ayse-demir/zeynep-dogum-2027",
+  "elif-kaya/efe-yasgunu-2027",
+  "merve-yilmaz/kaan-sunnet-2027"
+]);
+
 async function renderProfileWithMeta(req, res) {
   const { parentSlug, orgSlug } = req.params;
+  if (!SAMPLE_LISTS.has(`${parentSlug}/${orgSlug}`)) {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
   try {
     const html = fs.readFileSync(PROFIL_HTML_PATH, "utf8");
     const [rows] = await pool.query(

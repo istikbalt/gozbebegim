@@ -316,24 +316,15 @@
     <!-- ARAMA BÖLÜMÜ -->
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.01);">
       <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--pink-dark); display: flex; align-items: center; gap: 6px;" data-i18n="dash_search_title">
-        Davet Listesi Bul
+        Davet Linkini Aç
       </h3>
       <p style="font-size: 12px; color: var(--text-sec); margin-bottom: 12px;" data-i18n="dash_search_subtitle">
-        Elindeki davet linkini yapıştırabilir veya arkadaşlarının (Veli Adı/Soyadı, E-posta veya Telefon) bilgileriyle arama yapabilirsin.
+        Sana gönderilen davet linkini yapıştır, liste açılsın. Listeler yalnızca linkle bulunur.
       </p>
       <div style="display: flex; gap: 8px;">
-        <input type="text" id="searchInput" data-i18n="dash_search_placeholder" placeholder="Veli adı, e-posta, telefon veya davet linki..." style="flex: 1; padding: 10px 14px; border: var(--border); border-radius: 20px; font-family: inherit; font-size: 13.5px; outline: none; background: #fafafa; transition: all 0.2s;" />
-        <button onclick="performSearch()" style="background: var(--pink); color: #fff; border: none; padding: 10px 20px; border-radius: 20px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.2s;" data-i18n="btn_search">Ara</button>
+        <input type="text" id="searchInput" data-i18n="dash_search_placeholder" placeholder="https://gozbebegim.com/..." style="flex: 1; padding: 10px 14px; border: var(--border); border-radius: 20px; font-family: inherit; font-size: 13.5px; outline: none; background: #fafafa; transition: all 0.2s;" />
+        <button onclick="openInviteLink()" style="background: var(--pink); color: #fff; border: none; padding: 10px 20px; border-radius: 20px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.2s;" data-i18n="dash_search_open">Aç</button>
       </div>
-    </div>
-
-    <!-- ARAMA SONUÇLARI KONTEYNERI -->
-    <div id="searchResultsSection" style="display: none; margin-bottom: 2rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 500;" data-i18n="dash_search_results">Arama Sonuçları</h2>
-        <button onclick="clearSearch()" style="font-size: 12px; color: var(--pink-dark); background: var(--pink-light); border: 1px solid var(--pink-border); padding: 5px 12px; border-radius: 20px; cursor: pointer; font-weight: 600;" data-i18n="dash_search_clear">Temizle</button>
-      </div>
-      <div class="card-list" id="searchResultsContainer"></div>
     </div>
 
     <div class="card-list" id="orgsContainer">
@@ -512,7 +503,7 @@
 
   <script src="/js/config.js?v=5"></script>
   <script src="/js/alerts.js?v=4"></script>
-  <script src="/js/i18n.js?v=6"></script>
+  <script src="/js/i18n.js?v=7"></script>
 <script>
   // Auth Kontrolü
   const userData = localStorage.getItem("user");
@@ -686,95 +677,27 @@
     });
   }
 
-  function performSearch() {
-    const q = document.getElementById("searchInput").value.trim();
-    if (!q) {
-      clearSearch();
+  // Yapıştırılan davet linkini (ya da linki içeren mesajı) açar
+  function openInviteLink() {
+    const text = document.getElementById("searchInput").value.trim();
+    if (!text) return;
+
+    const link = (text.match(/(?:https?:\/\/|(?:www\.)?gozbebegim\.com\/)\S+/i) || [text])[0];
+    const path = link.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "");
+    const parts = path.split("/").filter(Boolean);
+    if (parts.length > 2) parts.shift();
+    if (["tr", "en", "de"].includes(parts[0])) parts.shift();
+
+    if (parts.length !== 2 || !parts.every(part => /^[a-z0-9-]+$/i.test(part))) {
+      alert(getTransVal("dash_search_invalid", "Bu link bir davet listesine ait görünmüyor. Lütfen sana gönderilen linkin tamamını yapıştır."));
       return;
     }
-
-    // 1. Direct link / URL control
-    if (q.includes("/")) {
-      let path = q;
-      if (q.startsWith("http://") || q.startsWith("https://")) {
-        try {
-          const urlObj = new URL(q);
-          path = urlObj.pathname;
-        } catch(e) {}
-      } else if (q.includes("gozbebegim.com")) {
-        path = q.substring(q.indexOf("gozbebegim.com") + 14);
-      }
-      // If we have parentSlug and orgSlug
-      if (path.split("/").filter(p => p).length >= 2) {
-        window.location.href = path.startsWith("/") ? path : "/" + path;
-        return;
-      }
-    }
-
-    // 2. Database search
-    const resultsSection = document.getElementById("searchResultsSection");
-    const resultsContainer = document.getElementById("searchResultsContainer");
-    const orgsContainer = document.getElementById("orgsContainer");
-
-    resultsContainer.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-sec)">Aranıyor...</div>';
-    resultsSection.style.display = "block";
-    orgsContainer.style.display = "none";
-
-    fetch(`/api/organizations/search?q=${encodeURIComponent(q)}`)
-      .then(res => res.json())
-      .then(data => {
-        resultsContainer.innerHTML = "";
-        if (data.success && data.organizations.length > 0) {
-          const classNames = { "Doğum": "theme-dogum", "Sünnet": "theme-sunnet", "Yaş Günü": "theme-yasgunu", "Mezuniyet": "theme-mezuniyet" };
-
-          data.organizations.forEach(org => {
-            const card = document.createElement("div");
-            const themeClass = classNames[org.type] || "theme-dogum";
-            card.className = `org-card ${themeClass}`;
-
-            const dateStr = new Date(org.date).toLocaleDateString("tr-TR", {
-              day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
-            });
-
-            card.innerHTML = `
-              <div class="org-header">
-                <div class="org-avatar"><img src="/assets/occasion-${occasionPhotos[org.type] || "dogum"}.webp?v=2" alt="" /></div>
-                <div class="org-title">
-                  <h3>${escapeHtml(genitive(org.child_name))} ${org.type} Listesi</h3>
-                  <p>Veli: ${escapeHtml(org.parent_first_name)} ${escapeHtml(org.parent_last_name)} &nbsp;·&nbsp; ${escapeHtml(org.city)}</p>
-                  <p style="font-size: 11px; color: var(--text-sec); margin-top: 2px;">Tarih: ${dateStr}</p>
-                </div>
-                <span class="org-badge">${org.type}</span>
-              </div>
-              <div class="org-footer" style="justify-content: flex-end;">
-                <a href="${window.getProfileLink(org.parent_slug, org.slug)}" class="btn-view">Hediyeleri Gör &rarr;</a>
-              </div>
-            `;
-            resultsContainer.appendChild(card);
-          });
-        } else {
-          resultsContainer.innerHTML = `
-            <div style="text-align:center;padding:2rem;color:var(--text-sec)">
-              Aramanızla eşleşen herhangi bir aktif davet listesi bulunamadı.
-            </div>
-          `;
-        }
-      })
-      .catch(err => {
-        console.error("Search error:", err);
-        resultsContainer.innerHTML = '<div style="text-align:center;padding:2rem;color:red">Arama sırasında bir hata oluştu.</div>';
-      });
-  }
-
-  function clearSearch() {
-    document.getElementById("searchInput").value = "";
-    document.getElementById("searchResultsSection").style.display = "none";
-    document.getElementById("orgsContainer").style.display = "flex";
+    window.location.href = window.getProfileLink(parts[0], parts[1]);
   }
 
   document.getElementById("searchInput").addEventListener("keypress", e => {
     if (e.key === "Enter") {
-      performSearch();
+      openInviteLink();
     }
   });
 

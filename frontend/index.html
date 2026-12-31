@@ -97,7 +97,7 @@
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/site.css?v=1" />
-  <link rel="stylesheet" href="/css/home.css?v=1" />
+  <link rel="stylesheet" href="/css/home.css?v=2" />
 </head>
 <body>
   <nav class="site-nav"><div class="wrap">
@@ -153,16 +153,6 @@
         </div>
         <div class="social-proof">
           <span data-i18n="social_proof_text">Tamamen ücretsiz · Kredi kartı gerekmez · Misafirler üye olmadan katılır</span>
-        </div>
-
-        <!-- Dinamik Hediye Listesi Arama Kutusu -->
-        <div class="search-container">
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-            <input type="text" id="search-input" data-i18n="search_placeholder" placeholder="Sevdiklerinizin listesini arayın (Çocuk adı, veli adı...)" autocomplete="off" />
-            <button type="button" id="search-btn" class="btn-search" data-i18n="btn_search">Ara</button>
-          </div>
-          <div id="search-results" class="search-results-dropdown hidden"></div>
         </div>
       </div>
 
@@ -575,122 +565,7 @@
         });
       });
 
-      // 2. Canlı Liste Arama Mekanizması
-      const searchInput = document.getElementById('search-input');
-      const searchResults = document.getElementById('search-results');
-      const searchBtn = document.getElementById('search-btn');
-
-      if (searchInput && searchResults) {
-        let debounceTimer;
-
-        const performSearch = async (query) => {
-          if (!query || query.trim().length === 0) {
-            searchResults.classList.add('hidden');
-            searchResults.innerHTML = '';
-            return;
-          }
-
-          try {
-            const response = await fetch(`/api/organizations/search?q=${encodeURIComponent(query)}`);
-            const data = await response.json();
-
-            if (data.success) {
-              renderResults(data.organizations);
-            } else {
-              searchResults.innerHTML = `<div class="search-no-results">${getTransVal('search_error', 'Arama sırasında bir hata oluştu.')}</div>`;
-              searchResults.classList.remove('hidden');
-            }
-          } catch (err) {
-            console.error('Search error:', err);
-            searchResults.innerHTML = `<div class="search-no-results">${getTransVal('search_conn_error', 'Bağlantı hatası oluştu.')}</div>`;
-            searchResults.classList.remove('hidden');
-          }
-        };
-
-        const escapeHtml = (value) =>
-          String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-
-        const renderResults = (orgs) => {
-          if (!orgs || orgs.length === 0) {
-            searchResults.innerHTML = `<div class="search-no-results">${getTransVal('search_no_results', 'Eşleşen hediye listesi bulunamadı.')}</div>`;
-            searchResults.classList.remove('hidden');
-            return;
-          }
-
-          searchResults.innerHTML = '';
-          orgs.forEach(org => {
-            const item = document.createElement('a');
-            
-            // Set dynamic gender style
-            let themeClass = 'result-theme-bilinmeyen';
-            let genderEmoji = '👶';
-            if (org.child_gender === 'Kız') {
-              themeClass = 'result-theme-kiz';
-              genderEmoji = '🎀';
-            } else if (org.child_gender === 'Erkek') {
-              themeClass = 'result-theme-erkek';
-              genderEmoji = '🪁';
-            }
-
-            item.className = `search-result-item ${themeClass}`;
-            
-            // Dynamic routing for web versus native applications
-            item.href = window.getProfileLink(org.parent_slug, org.slug);
-
-            const parentName = `${org.parent_first_name || ''} ${org.parent_last_name || ''}`.trim();
-            
-            // Format date based on active locale
-            const localeMap = { tr: 'tr-TR', en: 'en-US', de: 'de-DE' };
-            const activeLang = document.documentElement.lang || 'tr';
-            const activeLocale = localeMap[activeLang] || 'tr-TR';
-            const dateStr = org.date ? new Date(org.date).toLocaleDateString(activeLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: "UTC" }) : '';
-            
-            item.innerHTML = `
-              <div class="result-info">
-                <div class="result-child-name">
-                  <span class="gender-emoji">${genderEmoji}</span> ${escapeHtml(org.child_name || getTransVal('search_default_baby', 'Bebeğim'))}
-                </div>
-                <div class="result-title">${escapeHtml(org.title || getTransVal('search_default_title', 'Hediye Listesi'))} (${org.type || ''})</div>
-                <div class="result-parent">${getTransVal('search_parent_label', 'Veli')}: ${escapeHtml(parentName)} · ${escapeHtml(org.city)} · ${dateStr}</div>
-              </div>
-              <button type="button" class="btn-view-list">${getTransVal('search_btn_view', 'Listeyi Gör')}</button>
-            `;
-            searchResults.appendChild(item);
-          });
-          searchResults.classList.remove('hidden');
-        };
-
-        searchInput.addEventListener('input', (e) => {
-          clearTimeout(debounceTimer);
-          const val = e.target.value;
-          debounceTimer = setTimeout(() => {
-            performSearch(val);
-          }, 300);
-        });
-
-        // Hide results dropdown on click outside
-        document.addEventListener('click', (e) => {
-          if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
-            searchResults.classList.add('hidden');
-          }
-        });
-
-        // Search button click
-        if (searchBtn) {
-          searchBtn.addEventListener('click', () => {
-            performSearch(searchInput.value);
-          });
-        }
-
-        // Search input enter key
-        searchInput.addEventListener('keypress', (e) => {
-          if (e.key === 'Enter') {
-            performSearch(searchInput.value);
-          }
-        });
-      }
-
-      // 3. Animasyon & FAQ
+      // 2. Animasyon & FAQ
       var reveals = document.querySelectorAll('.reveal');
       if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         var io = new IntersectionObserver(function (entries) {
@@ -722,7 +597,7 @@
     })();
   </script>
   <script src="/js/config.js?v=5"></script>
-  <script src="/js/i18n.js?v=6"></script>
+  <script src="/js/i18n.js?v=7"></script>
   <script src="/js/alerts.js?v=4"></script>
 </body>
 </html>
