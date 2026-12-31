@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS `gifts` (
 CREATE TABLE IF NOT EXISTS `gift_comments` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `gift_id` INT NOT NULL,
+  `user_id` INT DEFAULT NULL, -- yorumu yazan oturum sahibi (varsa)
   `user_name` VARCHAR(100) NOT NULL,
   `comment` TEXT NOT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

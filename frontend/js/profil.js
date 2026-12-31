@@ -132,7 +132,6 @@
     if (!body || body.dataset.rendered) return; // Zaten render edilmiş
     
     const currentUser = JSON.parse(localStorage.getItem("user") || "null");
-    const currentUserName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : "";
     
     let bodyHtml = "";
     
@@ -156,10 +155,10 @@
 
       parentComments.forEach(p => {
         let parentActions = "";
-        if (currentUser && p.user_name === currentUserName) {
+        if (p.can_edit || p.can_delete) {
           parentActions = `
-            <span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${p.id}, this)">${getTransVal("act_edit", "Düzenle")}</span>
-            <span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${p.id}, this)">${getTransVal("act_delete", "Sil")}</span>
+            ${p.can_edit ? `<span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${p.id}, this)">${getTransVal("act_edit", "Düzenle")}</span>` : ""}
+            ${p.can_delete ? `<span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${p.id}, this)">${getTransVal("act_delete", "Sil")}</span>` : ""}
           `;
         }
 
@@ -190,10 +189,10 @@
         const replies = childComments.filter(c => c.parent_id === p.id);
         replies.forEach(r => {
           let childActions = "";
-          if (currentUser && r.user_name === currentUserName) {
+          if (r.can_edit || r.can_delete) {
             childActions = `
-              <span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${r.id}, this)">${getTransVal("act_edit", "Düzenle")}</span>
-              <span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${r.id}, this)">${getTransVal("act_delete", "Sil")}</span>
+              ${r.can_edit ? `<span class="reply-act" style="cursor:pointer;" onclick="startEditGiftComment(${r.id}, this)">${getTransVal("act_edit", "Düzenle")}</span>` : ""}
+              ${r.can_delete ? `<span class="reply-act delete" style="cursor:pointer; color:#E24B4A;" onclick="deleteGiftComment(${r.id}, this)">${getTransVal("act_delete", "Sil")}</span>` : ""}
             `;
           }
 
@@ -871,7 +870,6 @@
     if (currentUser) {
       const buyerName = `${currentUser.first_name} ${currentUser.last_name}`;
       const buyerPhone = currentUser.phone_number || currentUser.email || "";
-      const buyerUserId = currentUser.id;
 
       fetch(`/api/gifts/buy/${currentGiftId}`, {
         method: "POST",
@@ -879,7 +877,6 @@
         body: JSON.stringify({
           buyer_name: buyerName,
           buyer_phone: buyerPhone,
-          buyer_user_id: buyerUserId,
           is_anonymous: anon
         })
       }).then(r => r.json()).then(d => {
@@ -936,7 +933,6 @@
           body: JSON.stringify({
             buyer_name: fullName,
             buyer_phone: contact,
-            buyer_user_id: authData.user.id,
             is_anonymous: anon
           })
         });
@@ -1018,7 +1014,11 @@
           gift_photo: base64Photo,
           is_anonymous: anon 
         })
-      }).then(() => { closeModal("boughtModal"); location.reload(); });
+      }).then(r => r.json()).then(d => {
+        if (!d.success) { alert(d.error || "Bir hata oluştu."); return; }
+        closeModal("boughtModal");
+        location.reload();
+      });
     };
 
     if (photoInput.files && photoInput.files[0]) {
@@ -1335,7 +1335,6 @@
         buyer_name: buyerName,
         buyer_phone: buyerPhone,
         is_bought: 1, // Rezerve edildi olarak ekle
-        buyer_user_id: currentUser.id,
         is_anonymous: false
       })
     })
@@ -1915,6 +1914,8 @@
           textEl.textContent = newText;
           editContainer.remove();
           delete gcItem.dataset.editing;
+        } else {
+          alert(d.error || "Yorum güncellenemedi.");
         }
       });
     };
@@ -1946,6 +1947,8 @@
       if (d.success) {
         const gcItem = btn.closest(".gc-item");
         if (gcItem) gcItem.remove();
+      } else {
+        alert(d.error || "Yorum silinemedi.");
       }
     });
   }

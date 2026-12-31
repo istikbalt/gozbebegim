@@ -1,12 +1,37 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
+const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
 
 const ANONYMOUS_LABEL = "🎁 Sürpriz Misafir";
 
+// Yorumu yazan kişi düzenleyip silebilir; liste sahibi ebeveyn yalnızca silebilir
+function requireCommentAccess({ allowOwner }) {
+  return async (req, res, next) => {
+    try {
+      const [comments] = await pool.query(
+        "SELECT c.user_id, g.org_id FROM gift_comments c JOIN gifts g ON c.gift_id = g.id WHERE c.id = ?",
+        [req.params.commentId]
+      );
+      if (comments.length === 0) {
+        return res.status(404).json({ success: false, error: "Yorum bulunamadı." });
+      }
+
+      const { user_id, org_id } = comments[0];
+      if (user_id !== req.userId && !(allowOwner && await isOrgOwner(req.userId, org_id))) {
+        return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+      }
+      next();
+    } catch (error) {
+      console.error("Comment access check error:", error);
+      res.status(500).json({ success: false, error: "Sunucu hatası." });
+    }
+  };
+}
+
 // POST /api/gifts - Manuel hediye ekleme (Misafir veya Ebeveyn listeye olmayan bir hediye eklediğinde)
-router.post("/", async (req, res) => {
-  const { org_id, name, category, buyer_name, buyer_phone, is_anonymous, is_bought, buyer_user_id } = req.body;
+router.post("/", optionalAuth, async (req, res) => {
+  const { org_id, name, category, buyer_name, buyer_phone, is_anonymous, is_bought } = req.body;
 
   if (!org_id || !name || !category) {
     return res.status(400).json({ success: false, error: "Organizasyon, hediye adı ve kategori zorunludur." });
@@ -24,7 +49,7 @@ router.post("/", async (req, res) => {
         buyer_phone || null,
         is_bought !== undefined ? is_bought : (buyer_name ? 2 : 0),
         is_anonymous ? 1 : 0,
-        buyer_user_id || null
+        buyer_name ? req.userId : null
       ]
     );
 
@@ -40,9 +65,9 @@ router.post("/", async (req, res) => {
 });
 
 // POST /api/gifts/buy/:giftId - Hediyeyi Rezerve Et / Biri Alacak Olarak İşaretle (Aşama 1)
-router.post("/buy/:giftId", async (req, res) => {
+router.post("/buy/:giftId", optionalAuth, async (req, res) => {
   const { giftId } = req.params;
-  const { buyer_name, buyer_phone, buyer_user_id, is_anonymous } = req.body;
+  const { buyer_name, buyer_phone, is_anonymous } = req.body;
 
   if (!buyer_name) {
     return res.status(400).json({ success: false, error: "İsim doğrulaması zorunludur." });
@@ -72,7 +97,7 @@ router.post("/buy/:giftId", async (req, res) => {
              buyer_name = CASE WHEN buyer_name IS NULL OR buyer_name = '' THEN ? ELSE CONCAT(buyer_name, ' · ', ?) END,
              buyer_phone = ?, buyer_user_id = ?, is_anonymous = 0
          WHERE id = ? AND is_bought <> 2 AND group_current < group_target`,
-        [participant, participant, buyer_phone || null, buyer_user_id || null, giftId]
+        [participant, participant, buyer_phone || null, req.userId, giftId]
       );
       if (result.affectedRows === 0) {
         return res.status(409).json({ success: false, error: "Bu grup hediyesi zaten tamamlanmış." });
@@ -94,7 +119,7 @@ router.post("/buy/:giftId", async (req, res) => {
         `UPDATE gifts 
          SET is_bought = 1, buyer_name = ?, buyer_phone = ?, buyer_user_id = ?, is_anonymous = ?
          WHERE id = ? AND is_bought = 0`,
-        [buyer_name, buyer_phone || null, buyer_user_id || null, is_anonymous ? 1 : 0, giftId]
+        [buyer_name, buyer_phone || null, req.userId, is_anonymous ? 1 : 0, giftId]
       );
       if (result.affectedRows === 0) {
         return res.status(409).json({ success: false, error: "Bu hediye başka bir misafir tarafından rezerve edilmiş." });
@@ -113,7 +138,7 @@ router.post("/buy/:giftId", async (req, res) => {
 });
 
 // POST /api/gifts/bought/:giftId - Hediyenin Alındığını/Satın Alındığını Doğrula (Aşama 3)
-router.post("/bought/:giftId", async (req, res) => {
+router.post("/bought/:giftId", requireAuth, async (req, res) => {
   const { giftId } = req.params;
   const { gift_link, gift_photo, buyer_name, is_anonymous } = req.body;
 
@@ -121,6 +146,11 @@ router.post("/bought/:giftId", async (req, res) => {
     const [gifts] = await pool.query("SELECT * FROM gifts WHERE id = ?", [giftId]);
     if (gifts.length === 0) {
       return res.status(404).json({ success: false, error: "Hediye bulunamadı." });
+    }
+
+    // Yalnızca hediyeyi rezerve eden kişi veya liste sahibi ebeveyn onaylayabilir
+    if (gifts[0].buyer_user_id !== req.userId && !(await isOrgOwner(req.userId, gifts[0].org_id))) {
+      return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
     }
 
     // Grup hediyesinde durum ve isim listesi katılımlarla yönetilir; burada yalnızca link/fotoğraf eklenir
@@ -161,7 +191,7 @@ router.post("/bought/:giftId", async (req, res) => {
 });
 
 // POST /api/gifts/comment/:giftId - Hediyenin altına mikro yorum yaz (veya cevap yaz)
-router.post("/comment/:giftId", async (req, res) => {
+router.post("/comment/:giftId", optionalAuth, async (req, res) => {
   const { giftId } = req.params;
   const { user_name, comment, parent_id } = req.body;
 
@@ -171,8 +201,8 @@ router.post("/comment/:giftId", async (req, res) => {
 
   try {
     const [result] = await pool.query(
-      "INSERT INTO gift_comments (gift_id, user_name, comment, parent_id) VALUES (?, ?, ?, ?)",
-      [giftId, user_name, comment, parent_id || null]
+      "INSERT INTO gift_comments (gift_id, user_id, user_name, comment, parent_id) VALUES (?, ?, ?, ?, ?)",
+      [giftId, req.userId, user_name, comment, parent_id || null]
     );
 
     res.status(201).json({
@@ -227,7 +257,7 @@ router.post("/comment/:commentId/react", async (req, res) => {
 });
 
 // PUT /api/gifts/comment/:commentId - Hediye altı yorumu düzenle
-router.put("/comment/:commentId", async (req, res) => {
+router.put("/comment/:commentId", requireAuth, requireCommentAccess({ allowOwner: false }), async (req, res) => {
   const { commentId } = req.params;
   const { comment } = req.body;
 
@@ -245,7 +275,7 @@ router.put("/comment/:commentId", async (req, res) => {
 });
 
 // DELETE /api/gifts/comment/:commentId - Hediye altı yorumu sil
-router.delete("/comment/:commentId", async (req, res) => {
+router.delete("/comment/:commentId", requireAuth, requireCommentAccess({ allowOwner: true }), async (req, res) => {
   const { commentId } = req.params;
 
   try {

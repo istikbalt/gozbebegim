@@ -561,7 +561,13 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
         maskedGift.buyer_name = "🎁 Sürpriz Misafir";
       }
 
-      const filteredComments = comments.filter(c => c.gift_id === g.id);
+      // Yazanın kimlik numarası gönderilmez; yalnızca bu ziyaretçinin ne yapabileceği bildirilir
+      const filteredComments = comments
+        .filter(c => c.gift_id === g.id)
+        .map(({ user_id, ...c }) => {
+          const isAuthor = Boolean(req.userId) && user_id === req.userId;
+          return { ...c, can_edit: isAuthor, can_delete: isAuthor || (Boolean(req.userId) && org.parent_id === req.userId) };
+        });
 
       return {
         ...maskedGift,

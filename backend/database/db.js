@@ -142,6 +142,7 @@ async function initDatabase(attempt = 1) {
       \`parent_id\` INT DEFAULT NULL,
       \`likes\` INT DEFAULT 0,
       \`laughs\` INT DEFAULT 0,
+      \`user_id\` INT DEFAULT NULL,
       \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (\`gift_id\`) REFERENCES \`gifts\`(\`id\`) ON DELETE CASCADE,
       FOREIGN KEY (\`parent_id\`) REFERENCES \`gift_comments\`(\`id\`) ON DELETE CASCADE
@@ -227,6 +228,7 @@ async function initDatabase(attempt = 1) {
     "ALTER TABLE `gift_comments` ADD COLUMN `laughs` INT DEFAULT 0",
     "ALTER TABLE `users` ADD COLUMN `reset_attempts` INT NOT NULL DEFAULT 0",
     "ALTER TABLE `general_messages` ADD COLUMN `user_id` INT DEFAULT NULL",
+    "ALTER TABLE `gift_comments` ADD COLUMN `user_id` INT DEFAULT NULL",
     // Misafirler telefon yerine e-posta da girebildiği için iletişim alanları genişletilir (tekrar çalışması zararsız)
     "ALTER TABLE `gold_and_cash_gifts` MODIFY COLUMN `buyer_phone` VARCHAR(100) NOT NULL",
     "ALTER TABLE `gifts` MODIFY COLUMN `buyer_phone` VARCHAR(100) DEFAULT NULL"
