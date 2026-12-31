@@ -522,7 +522,8 @@
     iconWrapper.textContent = icon;
     
     titleEl.textContent = titleText;
-    messageEl.innerHTML = msgStr.replace(/\n/g, '<br>');
+    messageEl.textContent = msgStr;
+    messageEl.style.whiteSpace = 'pre-line'; // satır sonlarını koru
     
     btnEl.classList.add(type);
     btnEl.textContent = 'Tamam';

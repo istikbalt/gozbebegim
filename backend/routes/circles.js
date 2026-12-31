@@ -1,12 +1,18 @@
+const crypto = require("crypto");
 const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
+const { requireAuth } = require("../middleware/auth");
+
+// Çember verileri yalnızca oturum açmış üyelere açıktır; kimlik istek gövdesinden değil oturumdan alınır
+router.use(requireAuth);
 
 // POST /api/circles - Yeni Aile Çemberi Oluştur
 router.post("/", async (req, res) => {
-  const { creator_id, name } = req.body;
+  const { name } = req.body;
+  const creator_id = req.userId;
 
-  if (!creator_id || !name) {
+  if (!name) {
     return res.status(400).json({ success: false, error: "Eksik bilgi girdiniz." });
   }
 
@@ -19,7 +25,7 @@ router.post("/", async (req, res) => {
     let inviteCode = "";
     let exists = true;
     while (exists) {
-      inviteCode = "FAM" + Math.floor(100 + Math.random() * 900); // Örn: FAM482
+      inviteCode = crypto.randomBytes(3).toString("hex").toUpperCase(); // Örn: 9F3A1C
       const [rows] = await connection.query("SELECT id FROM family_circles WHERE invite_code = ?", [inviteCode]);
       if (rows.length === 0) exists = false;
     }
@@ -59,13 +65,14 @@ router.post("/", async (req, res) => {
 
 // POST /api/circles/join - Davet Kodu ile Çembere Katıl
 router.post("/join", async (req, res) => {
-  const { user_id, invite_code } = req.body;
+  const { invite_code } = req.body;
+  const user_id = req.userId;
 
-  if (!user_id || !invite_code) {
+  if (!invite_code) {
     return res.status(400).json({ success: false, error: "Lütfen davet kodunu girin." });
   }
 
-  const codeUpper = invite_code.trim().toUpperCase();
+  const codeUpper = String(invite_code).trim().toUpperCase();
 
   try {
     // Çemberi bul
@@ -105,6 +112,10 @@ router.post("/join", async (req, res) => {
 
 // GET /api/circles/user/:userId - Kullanıcının dahil olduğu çemberleri ve üyelerini getir
 router.get("/user/:userId", async (req, res) => {
+  if (Number(req.params.userId) !== req.userId) {
+    return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+  }
+
   try {
     // Kullanıcının üye olduğu çemberler
     const [circles] = await pool.query(
@@ -120,7 +131,7 @@ router.get("/user/:userId", async (req, res) => {
     let allMembers = [];
     if (circleIds.length > 0) {
       const [members] = await pool.query(
-        `SELECT cm.circle_id, cm.role, u.id AS user_id, u.first_name, u.last_name, u.email, u.phone_number
+        `SELECT cm.circle_id, cm.role, u.id AS user_id, u.first_name, u.last_name
          FROM circle_members cm
          JOIN users u ON cm.user_id = u.id
          WHERE cm.circle_id IN (?)`,
@@ -145,15 +156,23 @@ router.get("/user/:userId", async (req, res) => {
 // GET /api/circles/events/:circleId - Aile Çemberindeki çocukların yaklaşan etkinliklerini/doğum günlerini listele
 router.get("/events/:circleId", async (req, res) => {
   try {
-    // Çember üyelerinin çocuklarına ait organizasyonları getir
+    const [membership] = await pool.query(
+      "SELECT role FROM circle_members WHERE circle_id = ? AND user_id = ?",
+      [req.params.circleId, req.userId]
+    );
+    if (membership.length === 0) {
+      return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+    }
+
+    // Çember üyelerinin çocuklarına ait aktif organizasyonların yalnızca takvim alanlarını getir
     const [events] = await pool.query(
-      `SELECT o.*, c.name AS child_name, c.gender AS child_gender, c.age AS child_age,
+      `SELECT o.id, o.type, o.title, o.date, o.city, o.slug, o.parent_slug, c.name AS child_name,
               u.first_name AS parent_first_name, u.last_name AS parent_last_name
        FROM circle_members cm
        JOIN children c ON cm.user_id = c.parent_id
        JOIN organizations o ON c.id = o.child_id
        JOIN users u ON cm.user_id = u.id
-       WHERE cm.circle_id = ?
+       WHERE cm.circle_id = ? AND o.status = 'Active'
        ORDER BY o.date ASC`,
       [req.params.circleId]
     );

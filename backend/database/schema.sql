@@ -12,6 +12,9 @@ CREATE TABLE IF NOT EXISTS `users` (
   `password_hash` VARCHAR(255) NOT NULL,
   `first_name` VARCHAR(100) NOT NULL,
   `last_name` VARCHAR(100) NOT NULL,
+  `reset_code` VARCHAR(10) DEFAULT NULL,
+  `reset_expires` TIMESTAMP NULL DEFAULT NULL,
+  `reset_attempts` INT NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -65,7 +68,7 @@ CREATE TABLE IF NOT EXISTS `gifts` (
   `category` VARCHAR(100) NOT NULL,
   `sub_category` VARCHAR(100) DEFAULT NULL,
   `buyer_name` VARCHAR(255) DEFAULT NULL,
-  `buyer_phone` VARCHAR(15) DEFAULT NULL,
+  `buyer_phone` VARCHAR(100) DEFAULT NULL,
   `buyer_user_id` INT DEFAULT NULL,
   `is_bought` TINYINT DEFAULT 0, -- 0: open, 1: reserved, 2: bought
   `is_anonymous` TINYINT(1) DEFAULT 0,
@@ -94,6 +97,7 @@ CREATE TABLE IF NOT EXISTS `gift_comments` (
 CREATE TABLE IF NOT EXISTS `general_messages` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `org_id` INT NOT NULL,
+  `user_id` INT DEFAULT NULL, -- mesajı yazan oturum sahibi (varsa)
   `user_name` VARCHAR(100) NOT NULL,
   `message` TEXT NOT NULL,
   `parent_id` INT DEFAULT NULL,
@@ -133,11 +137,20 @@ CREATE TABLE IF NOT EXISTS `gold_and_cash_gifts` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `org_id` INT NOT NULL,
   `buyer_name` VARCHAR(255) NOT NULL,
-  `buyer_phone` VARCHAR(15) NOT NULL,
+  `buyer_phone` VARCHAR(100) NOT NULL,
   `gift_type` ENUM('Ceyrek Altin', 'Gram Altin', 'Nakit Para') NOT NULL,
   `amount` DECIMAL(10,2) DEFAULT NULL,
   `status` ENUM('Pending', 'Confirmed') DEFAULT 'Pending',
   `is_anonymous` TINYINT(1) DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10. User Sessions table (Oturum anahtarları - yalnızca SHA-256 özeti saklanır)
+CREATE TABLE IF NOT EXISTS `user_sessions` (
+  `token_hash` CHAR(64) PRIMARY KEY,
+  `user_id` INT NOT NULL,
+  `expires_at` DATETIME NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

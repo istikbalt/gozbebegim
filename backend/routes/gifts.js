@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
 
+const ANONYMOUS_LABEL = "🎁 Sürpriz Misafir";
+
 // POST /api/gifts - Manuel hediye ekleme (Misafir veya Ebeveyn listeye olmayan bir hediye eklediğinde)
 router.post("/", async (req, res) => {
   const { org_id, name, category, buyer_name, buyer_phone, is_anonymous, is_bought, buyer_user_id } = req.body;
@@ -56,45 +58,52 @@ router.post("/buy/:giftId", async (req, res) => {
     const gift = gifts[0];
 
     if (gift.is_bought === 2) {
-      return res.status(400).json({ success: false, error: "Bu hediye zaten alınmış." });
+      return res.status(409).json({ success: false, error: "Bu hediye zaten alınmış." });
     }
 
     if (gift.is_group) {
-      // Grup hediyesi katkısı
-      const newCurrent = gift.group_current + 1;
-      const isNowBought = newCurrent >= gift.group_target ? 2 : 0; // Hedef tamamlandıysa Alındı (2), yoksa Açık (0)
-
-      // Katılımcı ismini ekle
-      let newBuyerName = gift.buyer_name ? `${gift.buyer_name} · ${buyer_name}` : buyer_name;
-      if (is_anonymous) {
-        newBuyerName = gift.buyer_name ? `${gift.buyer_name} · Anonim` : "Anonim";
+      // Grup hediyesi katkısı: her katılımcı kendi gizlilik seçimine göre listelenir.
+      // Kontenjan ve isim listesi tek UPDATE içinde güncellenir ki eşzamanlı katılımlar birbirini ezmesin.
+      const participant = is_anonymous ? ANONYMOUS_LABEL : buyer_name;
+      const [result] = await pool.query(
+        `UPDATE gifts 
+         SET is_bought = CASE WHEN group_current + 1 >= group_target THEN 2 ELSE 0 END,
+             group_current = group_current + 1,
+             buyer_name = CASE WHEN buyer_name IS NULL OR buyer_name = '' THEN ? ELSE CONCAT(buyer_name, ' · ', ?) END,
+             buyer_phone = ?, buyer_user_id = ?, is_anonymous = 0
+         WHERE id = ? AND is_bought <> 2 AND group_current < group_target`,
+        [participant, participant, buyer_phone || null, buyer_user_id || null, giftId]
+      );
+      if (result.affectedRows === 0) {
+        return res.status(409).json({ success: false, error: "Bu grup hediyesi zaten tamamlanmış." });
       }
 
-      await pool.query(
-        `UPDATE gifts 
-         SET group_current = ?, is_bought = ?, buyer_name = ?, buyer_phone = ?, buyer_user_id = ?, is_anonymous = ?
-         WHERE id = ?`,
-        [newCurrent, isNowBought, newBuyerName, buyer_phone || null, buyer_user_id || null, is_anonymous ? 1 : 0, giftId]
+      const [updated] = await pool.query(
+        "SELECT group_current, is_bought, buyer_name FROM gifts WHERE id = ?",
+        [giftId]
       );
 
       res.json({
         success: true,
-        message: isNowBought === 2 ? "Tebrikler, grup hediyesi tamamlandı!" : "Grup hediyesine katkınız eklendi.",
-        gift: { ...gift, group_current: newCurrent, is_bought: isNowBought, buyer_name: newBuyerName }
+        message: updated[0].is_bought === 2 ? "Tebrikler, grup hediyesi tamamlandı!" : "Grup hediyesine katkınız eklendi.",
+        gift: { id: gift.id, name: gift.name, is_group: gift.is_group, group_target: gift.group_target, ...updated[0] }
       });
     } else {
       // Normal hediye için Rezerve Etme (Aşama 1 -> is_bought = 1)
-      await pool.query(
+      const [result] = await pool.query(
         `UPDATE gifts 
          SET is_bought = 1, buyer_name = ?, buyer_phone = ?, buyer_user_id = ?, is_anonymous = ?
-         WHERE id = ?`,
+         WHERE id = ? AND is_bought = 0`,
         [buyer_name, buyer_phone || null, buyer_user_id || null, is_anonymous ? 1 : 0, giftId]
       );
+      if (result.affectedRows === 0) {
+        return res.status(409).json({ success: false, error: "Bu hediye başka bir misafir tarafından rezerve edilmiş." });
+      }
 
       res.json({
         success: true,
         message: "Hediye başarıyla rezerve edildi.",
-        gift: { ...gift, is_bought: 1, buyer_name: is_anonymous ? "Anonim" : buyer_name }
+        gift: { id: gift.id, name: gift.name, is_bought: 1, buyer_name: is_anonymous ? ANONYMOUS_LABEL : buyer_name }
       });
     }
   } catch (error) {
@@ -112,6 +121,15 @@ router.post("/bought/:giftId", async (req, res) => {
     const [gifts] = await pool.query("SELECT * FROM gifts WHERE id = ?", [giftId]);
     if (gifts.length === 0) {
       return res.status(404).json({ success: false, error: "Hediye bulunamadı." });
+    }
+
+    // Grup hediyesinde durum ve isim listesi katılımlarla yönetilir; burada yalnızca link/fotoğraf eklenir
+    if (gifts[0].is_group) {
+      await pool.query(
+        "UPDATE gifts SET gift_link = COALESCE(?, gift_link), gift_photo = COALESCE(?, gift_photo) WHERE id = ?",
+        [gift_link || null, gift_photo || null, giftId]
+      );
+      return res.json({ success: true, message: "Grup hediyesi bilgileri güncellendi." });
     }
 
     // Alındı (2) durumuna çek, link/fotoğrafı kaydet, ve opsiyonel olarak ismi/anonimliği güncelle

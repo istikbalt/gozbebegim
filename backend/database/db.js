@@ -58,8 +58,17 @@ async function initDatabase(attempt = 1) {
       \`last_name\` VARCHAR(100) NOT NULL,
       \`reset_code\` VARCHAR(10) DEFAULT NULL,
       \`reset_expires\` TIMESTAMP NULL DEFAULT NULL,
+      \`reset_attempts\` INT NOT NULL DEFAULT 0,
       \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       \`updated_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`user_sessions\` (
+      \`token_hash\` CHAR(64) PRIMARY KEY,
+      \`user_id\` INT NOT NULL,
+      \`expires_at\` DATETIME NOT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (\`user_id\`) REFERENCES \`users\`(\`id\`) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
     `CREATE TABLE IF NOT EXISTS \`children\` (
@@ -110,7 +119,7 @@ async function initDatabase(attempt = 1) {
       \`category\` VARCHAR(100) NOT NULL,
       \`sub_category\` VARCHAR(100) DEFAULT NULL,
       \`buyer_name\` VARCHAR(255) DEFAULT NULL,
-      \`buyer_phone\` VARCHAR(15) DEFAULT NULL,
+      \`buyer_phone\` VARCHAR(100) DEFAULT NULL,
       \`buyer_user_id\` INT DEFAULT NULL,
       \`is_bought\` TINYINT DEFAULT 0,
       \`is_anonymous\` TINYINT(1) DEFAULT 0,
@@ -141,6 +150,7 @@ async function initDatabase(attempt = 1) {
     `CREATE TABLE IF NOT EXISTS \`general_messages\` (
       \`id\` INT AUTO_INCREMENT PRIMARY KEY,
       \`org_id\` INT NOT NULL,
+      \`user_id\` INT DEFAULT NULL,
       \`user_name\` VARCHAR(100) NOT NULL,
       \`message\` TEXT NOT NULL,
       \`parent_id\` INT DEFAULT NULL,
@@ -177,7 +187,7 @@ async function initDatabase(attempt = 1) {
       \`id\` INT AUTO_INCREMENT PRIMARY KEY,
       \`org_id\` INT NOT NULL,
       \`buyer_name\` VARCHAR(255) NOT NULL,
-      \`buyer_phone\` VARCHAR(15) NOT NULL,
+      \`buyer_phone\` VARCHAR(100) NOT NULL,
       \`gift_type\` ENUM('Ceyrek Altin', 'Gram Altin', 'Nakit Para') NOT NULL,
       \`amount\` DECIMAL(10,2) DEFAULT NULL,
       \`status\` ENUM('Pending', 'Confirmed') DEFAULT 'Pending',
@@ -214,7 +224,12 @@ async function initDatabase(attempt = 1) {
     "ALTER TABLE `organizations` ADD COLUMN `iban_name` VARCHAR(255) DEFAULT NULL",
     "ALTER TABLE `gift_comments` ADD COLUMN `parent_id` INT DEFAULT NULL",
     "ALTER TABLE `gift_comments` ADD COLUMN `likes` INT DEFAULT 0",
-    "ALTER TABLE `gift_comments` ADD COLUMN `laughs` INT DEFAULT 0"
+    "ALTER TABLE `gift_comments` ADD COLUMN `laughs` INT DEFAULT 0",
+    "ALTER TABLE `users` ADD COLUMN `reset_attempts` INT NOT NULL DEFAULT 0",
+    "ALTER TABLE `general_messages` ADD COLUMN `user_id` INT DEFAULT NULL",
+    // Misafirler telefon yerine e-posta da girebildiği için iletişim alanları genişletilir (tekrar çalışması zararsız)
+    "ALTER TABLE `gold_and_cash_gifts` MODIFY COLUMN `buyer_phone` VARCHAR(100) NOT NULL",
+    "ALTER TABLE `gifts` MODIFY COLUMN `buyer_phone` VARCHAR(100) DEFAULT NULL"
   ];
 
   try {
@@ -225,7 +240,8 @@ async function initDatabase(attempt = 1) {
       try {
         await pool.query(sql);
       } catch (err) {
-        // Sütun zaten varsa yoksay
+        // Sütun zaten varsa yoksay, diğer hataları görünür kıl
+        if (err.code !== "ER_DUP_FIELDNAME") console.error("[DB] Migration warning:", err.message);
       }
     }
     // Clean up any synthetic automated QA test accounts if present
@@ -233,7 +249,7 @@ async function initDatabase(attempt = 1) {
     // Fix legacy Turkish hyphenated slugs on sample registries if present
     await pool.query("UPDATE `organizations` SET `parent_slug` = 'ayse-demir' WHERE `parent_slug` = 'ay-e-demir'");
     await pool.query("UPDATE `organizations` SET `parent_slug` = 'merve-yilmaz' WHERE `parent_slug` = 'merve-y-lmaz'");
-    console.log("[DB] Schema verified & initialized successfully (all 11 tables ready).");
+    console.log("[DB] Schema verified & initialized successfully (all 12 tables ready).");
   } catch (err) {
     console.error(`[DB] Initialization attempt ${attempt} failed:`, err.message);
     if (attempt < 5) {

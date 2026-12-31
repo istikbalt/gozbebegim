@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
+const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
+const { escapeHtml } = require("../utils/html");
 const { SESClient, SendEmailCommand } = require("@aws-sdk/client-ses");
 
 let sesClient = null;
@@ -13,8 +15,30 @@ if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
   sesClient = new SESClient({ region, credentials });
 }
 
+// Mesajı yalnızca organizasyon sahibi ebeveyn veya mesajı yazan kişi değiştirebilir
+async function requireMessageAccess(req, res, next) {
+  try {
+    const [messages] = await pool.query(
+      "SELECT org_id, user_id FROM general_messages WHERE id = ?",
+      [req.params.messageId]
+    );
+    if (messages.length === 0) {
+      return res.status(404).json({ success: false, error: "Mesaj bulunamadı." });
+    }
+
+    const { org_id, user_id } = messages[0];
+    if (user_id !== req.userId && !(await isOrgOwner(req.userId, org_id))) {
+      return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+    }
+    next();
+  } catch (error) {
+    console.error("Message access check error:", error);
+    res.status(500).json({ success: false, error: "Sunucu hatası." });
+  }
+}
+
 // POST /api/messages - Genel pano tebrik mesajı ekleme
-router.post("/", async (req, res) => {
+router.post("/", optionalAuth, async (req, res) => {
   const { org_id, user_name, message, parent_id, is_time_capsule, unlock_date, media_url, media_type } = req.body;
 
   if (!org_id || !user_name || !message) {
@@ -24,10 +48,11 @@ router.post("/", async (req, res) => {
   try {
     const [result] = await pool.query(
       `INSERT INTO general_messages 
-       (org_id, user_name, message, parent_id, likes, is_time_capsule, unlock_date, media_url, media_type) 
-       VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?)`,
+       (org_id, user_id, user_name, message, parent_id, likes, is_time_capsule, unlock_date, media_url, media_type) 
+       VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`,
       [
         org_id,
+        req.userId,
         user_name,
         message,
         parent_id || null,
@@ -88,7 +113,7 @@ router.post("/like/:messageId", async (req, res) => {
 });
 
 // PUT /api/messages/:messageId - Mesajı düzenle
-router.put("/:messageId", async (req, res) => {
+router.put("/:messageId", requireAuth, requireMessageAccess, async (req, res) => {
   const { messageId } = req.params;
   const { message } = req.body;
 
@@ -106,7 +131,7 @@ router.put("/:messageId", async (req, res) => {
 });
 
 // DELETE /api/messages/:messageId - Mesajı sil
-router.delete("/:messageId", async (req, res) => {
+router.delete("/:messageId", requireAuth, requireMessageAccess, async (req, res) => {
   const { messageId } = req.params;
 
   try {
@@ -148,11 +173,11 @@ router.post("/contact-form", async (req, res) => {
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
             <tr style="border-bottom: 1px solid #fcf2f5;">
               <td style="padding: 8px 0; font-weight: bold; color: #888; width: 120px;">Adı Soyadı:</td>
-              <td style="padding: 8px 0; color: #1a1a1a;"><strong>${name}</strong></td>
+              <td style="padding: 8px 0; color: #1a1a1a;"><strong>${escapeHtml(name)}</strong></td>
             </tr>
             <tr style="border-bottom: 1px solid #fcf2f5;">
               <td style="padding: 8px 0; font-weight: bold; color: #888;">E-posta Adresi:</td>
-              <td style="padding: 8px 0; color: #1a1a1a;">${email}</td>
+              <td style="padding: 8px 0; color: #1a1a1a;">${escapeHtml(email)}</td>
             </tr>
             <tr style="border-bottom: 1px solid #fcf2f5;">
               <td style="padding: 8px 0; font-weight: bold; color: #888;">Tarih:</td>
@@ -160,12 +185,12 @@ router.post("/contact-form", async (req, res) => {
             </tr>
             <tr style="border-bottom: 1px solid #fcf2f5;">
               <td style="padding: 8px 0; font-weight: bold; color: #888;">Konu:</td>
-              <td style="padding: 8px 0; color: #D4537E; font-weight: bold;">${sub}</td>
+              <td style="padding: 8px 0; color: #D4537E; font-weight: bold;">${escapeHtml(sub)}</td>
             </tr>
           </table>
 
           <div style="background: #fafafa; border-radius: 10px; padding: 18px; line-height: 1.6; font-size: 14.5px; border: 0.5px solid #e8e0e4; white-space: pre-wrap;">
-${message}
+${escapeHtml(message)}
           </div>
 
           <div style="margin-top: 25px; padding-top: 15px; border-top: 1px dashed #f4c0d1; text-align: center; font-size: 12px; color: #888;">

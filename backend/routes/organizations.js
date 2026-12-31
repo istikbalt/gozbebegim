@@ -1,6 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
+const { requireAuth, isOrgOwner } = require("../middleware/auth");
+const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
+
+const MAX_SLUG_ATTEMPTS = 100;
 
 const templateTranslations = {
   de: {
@@ -554,8 +558,13 @@ router.get("/slug/:parentSlug/:orgSlug", async (req, res) => {
 
     // Hediyeleri yorumlarıyla birleştir (Misafir anonim/sürpriz seçtiyse ismi sürpriz olarak göster)
     const giftsWithComments = gifts.map(g => {
-      const maskedGift = { ...g };
-      if (g.is_bought && g.is_anonymous) {
+      // Telefon/e-posta herkese açık sayfada hiçbir zaman gönderilmez
+      const { buyer_phone, ...maskedGift } = g;
+      // Grup hediyesinde gizlilik kişi bazlıdır: anonim katılımcılar isim listesinde zaten gizli yazılıdır
+      const hasPerPersonPrivacy = g.is_group && /Anonim|Sürpriz Misafir/.test(g.buyer_name || "");
+      if (hasPerPersonPrivacy) {
+        maskedGift.is_anonymous = 0;
+      } else if (g.is_bought && g.is_anonymous) {
         maskedGift.buyer_name = "🎁 Sürpriz Misafir";
       }
 
@@ -573,7 +582,7 @@ router.get("/slug/:parentSlug/:orgSlug", async (req, res) => {
       [org.id]
     );
 
-    const maskedMessages = messages.map(m => {
+    const maskedMessages = messages.map(({ user_id, ...m }) => {
       const isLocked = m.is_time_capsule && m.unlock_date && (new Date(m.unlock_date) > new Date());
       if (isLocked) {
         return {
@@ -681,12 +690,12 @@ router.post("/", async (req, res) => {
     // Örn: Zeynep Doğum 2027 -> zeynep-dogum-2027
     const year = new Date(date).getFullYear();
     const typeEnglish = type === "Doğum" ? "dogum" : type === "Sünnet" ? "sunnet" : type === "Yaş Günü" ? "yasgunu" : "mezuniyet";
-    const slug = toCleanSlug(`${childName}-${typeEnglish}-${year}`);
+    const baseSlug = toCleanSlug(`${childName}-${typeEnglish}-${year}`);
 
     // Kaçıncı yaş günü olduğunu başlığa ekle
-    let title = `${childName}'in ${type} Organizasyonu`;
+    let title = `${withTurkishGenitive(childName)} ${type} Organizasyonu`;
     if (type === "Yaş Günü" && age_milestone) {
-      title = `${childName}'in ${age_milestone}. Yaş Günü Kutlaması`;
+      title = `${withTurkishGenitive(childName)} ${age_milestone}. Yaş Günü Kutlaması`;
     }
 
     // Dili kontrol et ve varsayılan yap
@@ -700,18 +709,30 @@ router.post("/", async (req, res) => {
       else if (type === "Mezuniyet") title = `Abschlussfeier von ${childName}`;
     } else if (activeLang === "en") {
       if (type === "Doğum") title = `${childName}'s Baby Shower & Registry`;
-      else if (type === "Yaş Günü") title = `${childName}'s ${age_milestone ? `${age_milestone}th ` : ""}Birthday Party`;
+      else if (type === "Yaş Günü") title = `${childName}'s ${age_milestone ? `${toEnglishOrdinal(age_milestone)} ` : ""}Birthday Party`;
       else if (type === "Sünnet") title = `${childName}'s Circumcision Celebration`;
       else if (type === "Mezuniyet") title = `${childName}'s Graduation Party`;
     }
 
-    // 2. Organizasyonu ekle
-    const [orgResult] = await connection.query(
+    // 2. Organizasyonu ekle. Aynı adres alınmışsa -2, -3... sonekiyle tekrar dene;
+    // benzersizliği unique_slugs indeksi garanti ettiği için eşzamanlı isteklerde de çakışmaz.
+    const insertOrganization = (slug) => connection.query(
       `INSERT INTO organizations (parent_id, child_id, type, slug, parent_slug, title, date, city, hospital, notes, age_milestone, surprise_mode, hospital_name, hospital_room, visit_hours, maps_link, flower_link, lang)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [parent_id, finalChildId, type, slug, parentSlug, title, date, city, hospital || null, notes || null, age_milestone || null, surprise_mode ? 1 : 0, hospital_name || null, hospital_room || null, visit_hours || null, maps_link || null, flower_link || null, activeLang]
     );
-    const orgId = orgResult.insertId;
+
+    let slug = baseSlug;
+    let orgId = null;
+    for (let attempt = 1; orgId === null; attempt++) {
+      slug = attempt === 1 ? baseSlug : `${baseSlug}-${attempt}`;
+      try {
+        const [orgResult] = await insertOrganization(slug);
+        orgId = orgResult.insertId;
+      } catch (error) {
+        if (error.code !== "ER_DUP_ENTRY" || attempt >= MAX_SLUG_ATTEMPTS) throw error;
+      }
+    }
 
     // 3. Yaşa göre dinamik şablon listeyi belirle ve ekle
     const selectedAge = age_milestone || childAge || 0;
@@ -755,10 +776,14 @@ router.post("/", async (req, res) => {
   }
 });
 
-// PUT /api/organizations/iban/:orgId - IBAN bilgilerini güncelle
-router.put("/iban/:orgId", async (req, res) => {
+// PUT /api/organizations/iban/:orgId - IBAN bilgilerini güncelle (yalnızca organizasyon sahibi ebeveyn)
+router.put("/iban/:orgId", requireAuth, async (req, res) => {
   const { iban, iban_name } = req.body;
   try {
+    if (!(await isOrgOwner(req.userId, req.params.orgId))) {
+      return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+    }
+
     await pool.query(
       "UPDATE organizations SET iban = ?, iban_name = ? WHERE id = ?",
       [iban || null, iban_name || null, req.params.orgId]

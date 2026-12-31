@@ -9,7 +9,7 @@
   let giftsData = [];
   let messagesData = [];
   let allMessagesData = [];
-  let selectedTakiType = "Çeyrek Altın";
+  let selectedTakiType = "Ceyrek Altin";
   let activeGiftFilter = "ALL";
 
   const urlParams = new URLSearchParams(window.location.search);
@@ -30,6 +30,20 @@
   // Fallback defaults
   parentSlug = parentSlug || "ayse-demir";
   orgSlug = orgSlug || "zeynep-dogum-2025";
+
+  // Kullanıcıdan gelen metni innerHTML içine güvenle yerleştirmek için kaçış uygular
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+
+  // Yalnızca http(s) adreslerine izin verir (javascript: vb. bağlantılar boş döner)
+  function safeUrl(value) {
+    try {
+      return ["http:", "https:"].includes(new URL(value, window.location.href).protocol) ? value : "";
+    } catch (e) {
+      return "";
+    }
+  }
 
   // Helper to dynamically get translation value
   const getTransVal = (key, defaultVal) => {
@@ -65,7 +79,7 @@
       
       const subMeta = document.getElementById("subMeta");
       if (subMeta) {
-        subMeta.innerHTML = `📍 ${orgData.city}<span>·</span>📅 ${formattedDate}<span>·</span>${orgData.parent_first_name} ${orgData.parent_last_name}`;
+        subMeta.innerHTML = `📍 ${escapeHtml(orgData.city)}<span>·</span>📅 ${formattedDate}<span>·</span>${escapeHtml(orgData.parent_first_name)} ${escapeHtml(orgData.parent_last_name)}`;
       }
       
       const infoDate = document.getElementById("infoDate");
@@ -126,12 +140,12 @@
       // Alındı (Aşama 3)
       let photoHtml = "";
       if (gift.gift_photo) {
-        photoHtml = `<div style="margin-top:8px;"><img src="${gift.gift_photo}" alt="Hediye Fotoğrafı" style="max-width:100%;max-height:140px;border-radius:var(--radius-sm);border:var(--border);" /></div>`;
+        photoHtml = `<div style="margin-top:8px;"><img src="${escapeHtml(gift.gift_photo)}" alt="Hediye Fotoğrafı" style="max-width:100%;max-height:140px;border-radius:var(--radius-sm);border:var(--border);" /></div>`;
       }
 
       let linkHtml = "";
       if (gift.gift_link) {
-        linkHtml = `<a class="gift-act" href="${gift.gift_link}" target="_blank" style="color:var(--pink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:3px;">🔗 ${getTransVal("gift_inspect_product", "Ürünü İncele")}</a>`;
+        linkHtml = `<a class="gift-act" href="${escapeHtml(safeUrl(gift.gift_link))}" target="_blank" rel="noopener" style="color:var(--pink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:3px;">🔗 ${getTransVal("gift_inspect_product", "Ürünü İncele")}</a>`;
       }
 
       // Threaded yorum yapısı
@@ -152,21 +166,21 @@
         commentsHtml += `
           <div class="gc-item" data-comment-id="${p.id}" style="border: var(--border); border-radius: 12px; padding: 12px; background: white; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.01);">
             <div style="display: flex; gap: 10px; align-items: flex-start; width: 100%;">
-              <div class="gc-avatar" style="background:var(--surface);color:var(--text-sec); flex-shrink:0; font-weight:700; font-size:12px;">${p.user_name.substring(0,2).toUpperCase()}</div>
+              <div class="gc-avatar" style="background:var(--surface);color:var(--text-sec); flex-shrink:0; font-weight:700; font-size:12px;">${escapeHtml(p.user_name.substring(0,2).toUpperCase())}</div>
               <div class="gc-text" style="flex:1; text-align: left;">
                 <div style="display: flex; align-items: center; justify-content: space-between; width:100%;">
-                  <strong style="font-size: 13.5px; color: var(--text);">${p.user_name}</strong>
+                  <strong style="font-size: 13.5px; color: var(--text);">${escapeHtml(p.user_name)}</strong>
                   <div class="gc-actions" style="display: flex; gap: 8px; font-size: 11px; color: var(--text-sec);">
                     ${parentActions}
                   </div>
                 </div>
-                <span class="comment-msg-text" style="font-size: 13.5px; color: var(--text); display: block; margin-top: 4px; line-height: 1.5;">${p.comment}</span>
+                <span class="comment-msg-text" style="font-size: 13.5px; color: var(--text); display: block; margin-top: 4px; line-height: 1.5;">${escapeHtml(p.comment)}</span>
                 
                 <!-- Reaksiyon Barı & Cevapla -->
                 <div style="display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 11.5px; color: var(--text-sec);">
                   <span onclick="reactToComment(${p.id}, 'like', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">❤️ <span id="react-like-${p.id}">${p.likes || 0}</span></span>
                   <span onclick="reactToComment(${p.id}, 'laugh', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">😂 <span id="react-laugh-${p.id}">${p.laughs || 0}</span></span>
-                  <span onclick="setReplyCommentState(${p.id}, '${p.user_name}', ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">${getTransVal("act_reply", "Cevapla")}</span>
+                  <span data-author="${escapeHtml(p.user_name)}" onclick="setReplyCommentState(${p.id}, this.dataset.author, ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">${getTransVal("act_reply", "Cevapla")}</span>
                 </div>
               </div>
             </div>
@@ -186,24 +200,24 @@
           commentsHtml += `
             <div class="gc-item gc-reply" data-comment-id="${r.id}" style="border: var(--border); border-radius: 12px; padding: 10px 12px; background: #faf5f7; margin-left: 2.25rem; margin-bottom: 8px; border-left: 3px solid var(--pink-border);">
               <div style="display: flex; gap: 10px; align-items: flex-start; width: 100%;">
-                <div class="gc-avatar" style="background:white; color:var(--text-sec); border: var(--border); flex-shrink:0; font-weight:700; font-size:11px;">${r.user_name.substring(0,2).toUpperCase()}</div>
+                <div class="gc-avatar" style="background:white; color:var(--text-sec); border: var(--border); flex-shrink:0; font-weight:700; font-size:11px;">${escapeHtml(r.user_name.substring(0,2).toUpperCase())}</div>
                 <div class="gc-text" style="flex:1; text-align: left;">
                   <div style="display: flex; align-items: center; justify-content: space-between; width:100%;">
                     <div style="display: flex; align-items: center; gap: 5px;">
-                      <strong style="font-size: 13px; color: var(--text);">${r.user_name}</strong>
+                      <strong style="font-size: 13px; color: var(--text);">${escapeHtml(r.user_name)}</strong>
                       <span style="font-size: 10.5px; color: var(--text-ter); font-weight:600;">${getTransVal("txt_replied", "cevapladı")}</span>
                     </div>
                     <div class="gc-actions" style="display: flex; gap: 8px; font-size: 11px; color: var(--text-sec);">
                       ${childActions}
                     </div>
                   </div>
-                  <span class="comment-msg-text" style="font-size: 13px; color: var(--text); display: block; margin-top: 4px; line-height: 1.5;">${r.comment}</span>
+                  <span class="comment-msg-text" style="font-size: 13px; color: var(--text); display: block; margin-top: 4px; line-height: 1.5;">${escapeHtml(r.comment)}</span>
                   
                   <!-- Reaksiyon Barı -->
                   <div style="display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 11px; color: var(--text-sec);">
                     <span onclick="reactToComment(${r.id}, 'like', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">❤️ <span id="react-like-${r.id}">${r.likes || 0}</span></span>
                     <span onclick="reactToComment(${r.id}, 'laugh', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">😂 <span id="react-laugh-${r.id}">${r.laughs || 0}</span></span>
-                    <span onclick="setReplyCommentState(${p.id}, '${r.user_name}', ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">${getTransVal("act_reply", "Cevapla")}</span>
+                    <span data-author="${escapeHtml(r.user_name)}" onclick="setReplyCommentState(${p.id}, this.dataset.author, ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">${getTransVal("act_reply", "Cevapla")}</span>
                   </div>
                 </div>
               </div>
@@ -212,7 +226,7 @@
         });
       });
 
-      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "🔒 Anonim") : `🔓 ${gift.buyer_name} ${getTransVal("gift_status_bought_action", "aldı")}`;
+      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "🔒 Anonim") : `🔓 ${escapeHtml(gift.buyer_name)} ${getTransVal("gift_status_bought_action", "aldı")}`;
       const gcListId = `gc-list-${gift.id}`;
 
       bodyHtml = `
@@ -264,7 +278,7 @@
         `;
       }
 
-      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "🔒 Anonim") : `🔓 ${gift.buyer_name} ${getTransVal("gift_status_reserved_action", "rezerve etti")}`;
+      const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "🔒 Anonim") : `🔓 ${escapeHtml(gift.buyer_name)} ${getTransVal("gift_status_reserved_action", "rezerve etti")}`;
 
       bodyHtml = `
         <div class="gift-acc-details-row">
@@ -329,10 +343,10 @@
       const repInitials = r.user_name.substring(0,2).toUpperCase();
       return `
         <div class="reply-bubble" data-id="${r.id}">
-          <div class="gc-avatar">${repInitials}</div>
+          <div class="gc-avatar">${escapeHtml(repInitials)}</div>
           <div class="reply-content">
-            <strong>${r.user_name}</strong>
-            <div class="msg-text">${r.message}</div>
+            <strong>${escapeHtml(r.user_name)}</strong>
+            <div class="msg-text">${escapeHtml(r.message)}</div>
             <div class="reply-footer-row">
               <span class="reply-time">${getTransVal("txt_just_now", "şimdi")}</span> ${replyActions}
             </div>
@@ -344,11 +358,11 @@
     let mediaHtml = "";
     if (msg.media_url) {
       if (msg.media_type === "Video") {
-        mediaHtml = `<video src="${msg.media_url}" controls style="max-width:100%; border-radius: var(--radius-md); max-height: 250px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);"></video>`;
+        mediaHtml = `<video src="${escapeHtml(safeUrl(msg.media_url))}" controls style="max-width:100%; border-radius: var(--radius-md); max-height: 250px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);"></video>`;
       } else if (msg.media_type === "Image") {
-        mediaHtml = `<img src="${msg.media_url}" style="max-width:100%; border-radius: var(--radius-md); max-height: 250px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); cursor: pointer;" onclick="window.open('${msg.media_url}', '_blank')" />`;
+        mediaHtml = `<img src="${escapeHtml(safeUrl(msg.media_url))}" style="max-width:100%; border-radius: var(--radius-md); max-height: 250px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); cursor: pointer;" onclick="window.open(this.src, '_blank')" />`;
       } else if (msg.media_type === "Audio") {
-        mediaHtml = `<audio src="${msg.media_url}" controls style="width:100%; margin-top: 10px;"></audio>`;
+        mediaHtml = `<audio src="${escapeHtml(safeUrl(msg.media_url))}" controls style="width:100%; margin-top: 10px;"></audio>`;
       }
     }
 
@@ -379,7 +393,7 @@
 
     body.innerHTML = `
       <div class="msg-body" data-id="${msg.id}" style="margin-bottom: 12px;">
-        <div class="msg-text" style="font-size: 13.5px; line-height: 1.5; color: var(--text);">${bodyText}</div>
+        <div class="msg-text" style="font-size: 13.5px; line-height: 1.5; color: var(--text);">${escapeHtml(bodyText)}</div>
         ${timeCapsuleHtml}
         ${mediaHtml}
       </div>
@@ -1369,7 +1383,7 @@
     const d = new Date(org.date);
     const formattedDate = d.toLocaleDateString(activeLang === "de" ? "de-DE" : activeLang === "en" ? "en-US" : "tr-TR", { day:"numeric", month:"long", year:"numeric" });
 
-    document.getElementById("subMeta").innerHTML = `📍 ${org.city}<span>·</span>📅 ${formattedDate}<span>·</span>${org.parent_first_name} ${org.parent_last_name}`;
+    document.getElementById("subMeta").innerHTML = `📍 ${escapeHtml(org.city)}<span>·</span>📅 ${formattedDate}<span>·</span>${escapeHtml(org.parent_first_name)} ${escapeHtml(org.parent_last_name)}`;
     document.getElementById("statusBadge").textContent = org.status === "Active" ? (activeLang === "de" ? "● Aktiv" : activeLang === "en" ? "● Active" : "● Aktif") : (activeLang === "de" ? "● Archiviert" : activeLang === "en" ? "● Archived" : "● Arşivlendi");
     document.getElementById("infoChildName").textContent = org.child_name;
     document.getElementById("infoGender").textContent = org.child_gender === "Kız" ? (activeLang === "tr" ? "Kız 🩷" : activeLang === "de" ? "Mädchen 🩷" : "Girl 🩷") : org.child_gender === "Erkek" ? (activeLang === "tr" ? "Erkek 💙" : activeLang === "de" ? "Junge 💙" : "Boy 💙") : "👶";
@@ -1391,7 +1405,7 @@
         mapsUrl = "https://www.google.com/maps/search/?api=1&query=Ac%C4%B1badem+Maslak+Hastanesi";
       }
       if (mapsUrl) {
-        btnMaps.href = mapsUrl;
+        btnMaps.href = safeUrl(mapsUrl);
         btnMaps.style.display = "flex";
       } else {
         btnMaps.style.display = "none";
@@ -1544,11 +1558,11 @@
           <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
             <div class="gift-acc-left">
               <span class="gift-acc-icon" style="background:var(--green-bg);">✅</span>
-              <span class="gift-acc-name">${gift.name}</span>
+              <span class="gift-acc-name">${escapeHtml(gift.name)}</span>
             </div>
             <div class="gift-acc-right">
               <span class="gift-acc-status-badge status-done">${getTransVal("status_done", "Alındı")}</span>
-              <span class="gift-acc-cat">${gift.category}</span>
+              <span class="gift-acc-cat">${escapeHtml(gift.category)}</span>
               <span class="gift-acc-chevron">▼</span>
             </div>
           </div>
@@ -1562,11 +1576,11 @@
           <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
             <div class="gift-acc-left">
               <span class="gift-acc-icon" style="background:#FFF3E0;color:#E65100;">🔵</span>
-              <span class="gift-acc-name">${gift.name}</span>
+              <span class="gift-acc-name">${escapeHtml(gift.name)}</span>
             </div>
             <div class="gift-acc-right">
               <span class="gift-acc-status-badge status-reserved">${getTransVal("status_reserved", "Alınacak")}</span>
-              <span class="gift-acc-cat">${gift.category}</span>
+              <span class="gift-acc-cat">${escapeHtml(gift.category)}</span>
               <span class="gift-acc-chevron">▼</span>
             </div>
           </div>
@@ -1590,11 +1604,11 @@
           <div class="gift-acc-header" onclick="toggleGiftAccordion(this, ${gift.id})">
             <div class="gift-acc-left">
               <span class="gift-acc-icon" style="${headerIconStyle}">${headerIcon}</span>
-              <span class="gift-acc-name">${gift.name}</span>
+              <span class="gift-acc-name">${escapeHtml(gift.name)}</span>
             </div>
             <div class="gift-acc-right">
               <button type="button" class="quick-reserve-btn" onclick="event.stopPropagation(); openBuyModal(${gift.id})">${quickActionText}</button>
-              <span class="gift-acc-cat">${gift.category}</span>
+              <span class="gift-acc-cat">${escapeHtml(gift.category)}</span>
               <span class="gift-acc-chevron">▼</span>
             </div>
           </div>
@@ -1640,8 +1654,8 @@
         <div class="msg-acc-header" onclick="toggleMsgAccordion(this, ${msg.id})">
           <div class="msg-acc-left">
             <span class="msg-acc-icon">${isLocked ? "🔒" : "💬"}</span>
-            <span class="msg-acc-name">${msg.user_name}</span>
-            <span class="msg-acc-preview">${previewText}</span>
+            <span class="msg-acc-name">${escapeHtml(msg.user_name)}</span>
+            <span class="msg-acc-preview">${escapeHtml(previewText)}</span>
           </div>
           <div class="msg-acc-right">
             <span class="msg-acc-date">❤️ ${msg.likes||0} · 💬 ${msgReplies.length}</span>
@@ -1757,10 +1771,10 @@
     `;
 
     div.innerHTML = `
-      <div class="gc-avatar">${initials}</div>
+      <div class="gc-avatar">${escapeHtml(initials)}</div>
       <div class="reply-content">
-        <strong>${name}</strong>
-        <div class="msg-text">${text}</div>
+        <strong>${escapeHtml(name)}</strong>
+        <div class="msg-text">${escapeHtml(text)}</div>
         <div class="reply-footer-row">
           <span class="reply-time">şimdi</span> ${actionButtons}
         </div>
@@ -1812,6 +1826,8 @@
           textEl.textContent = newText;
           editContainer.remove();
           delete msgBody.dataset.editing;
+        } else {
+          alert(d.error || "Mesaj güncellenemedi.");
         }
       });
     };
@@ -1853,6 +1869,8 @@
           }
         }
         msgItem.remove();
+      } else {
+        alert(d.error || "Mesaj silinemedi.");
       }
     });
   }

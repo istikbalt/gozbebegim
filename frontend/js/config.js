@@ -8,6 +8,15 @@
   
   const API_BASE_URL = isApp ? 'https://gozbebegim.com' : '';
 
+  function getSessionToken() {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      return user && user.token;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // Intercept and wrap global fetch requests to automatically prepend API base URL for mobile/desktop apps
   const originalFetch = window.fetch;
   window.fetch = function(input, init) {
@@ -23,6 +32,14 @@
       } else if (input instanceof Request) {
         // Clone the request with the new absolute target URL
         input = new Request(targetUrl, input);
+      }
+
+      // Attach the session token so the backend can verify ownership
+      const token = getSessionToken();
+      if (token) {
+        const headers = new Headers((init && init.headers) || (input instanceof Request ? input.headers : undefined));
+        headers.set("Authorization", `Bearer ${token}`);
+        init = { ...init, headers };
       }
     }
     

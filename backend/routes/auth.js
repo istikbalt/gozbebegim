@@ -2,6 +2,10 @@ const express = require("express");
 const crypto = require("crypto");
 const router = express.Router();
 const pool = require("../database/db");
+const { createSession } = require("../middleware/auth");
+const { escapeHtml } = require("../utils/html");
+
+const MAX_RESET_ATTEMPTS = 5;
 
 // Strong password hashing using Node.js built-in scrypt
 function hashPassword(password) {
@@ -48,7 +52,7 @@ async function sendResetEmail(toEmail, firstName, resetCode) {
         html: `
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #f4c0d1; border-radius: 14px; padding: 24px; background: #fff;">
             <h2 style="color: #D4537E; margin-top: 0;">gözbebeğim.com</h2>
-            <p>Merhaba <strong>${firstName || ""}</strong>,</p>
+            <p>Merhaba <strong>${escapeHtml(firstName)}</strong>,</p>
             <p>Şifrenizi sıfırlamak için 6 haneli güvenlik kodunuz (15 dakika geçerlidir):</p>
             <div style="font-size: 28px; font-weight: 700; letter-spacing: 6px; text-align: center; padding: 14px; background: #FBEAF0; color: #993556; border-radius: 10px; margin: 18px 0;">
               ${resetCode}
@@ -109,6 +113,7 @@ router.post("/signup", async (req, res) => {
       message: "Kayıt başarıyla tamamlandı.",
       user: {
         id: result.insertId,
+        token: await createSession(result.insertId),
         phone_number: phone_number || null,
         email: email || null,
         first_name,
@@ -162,6 +167,7 @@ router.post("/login", async (req, res) => {
       message: "Giriş başarılı.",
       user: {
         id: user.id,
+        token: await createSession(user.id),
         phone_number: user.phone_number,
         email: user.email,
         first_name: user.first_name,
@@ -221,6 +227,7 @@ router.post("/guest-signup", async (req, res) => {
       message: "Misafir hesabınız başarıyla oluşturuldu ve oturum açıldı.",
       user: {
         id: result.insertId,
+        token: await createSession(result.insertId),
         phone_number: phone_number || null,
         email: email || null,
         first_name,
@@ -267,7 +274,7 @@ router.post("/forgot-password", async (req, res) => {
       const resetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 dakika geçerli
 
       await pool.query(
-        "UPDATE users SET reset_code = ?, reset_expires = ? WHERE id = ?",
+        "UPDATE users SET reset_code = ?, reset_expires = ?, reset_attempts = 0 WHERE id = ?",
         [resetCode, resetExpires, user.id]
       );
 
@@ -311,7 +318,20 @@ router.post("/reset-password", async (req, res) => {
 
     const user = users[0];
 
-    if (!user.reset_code || user.reset_code !== String(resetCode)) {
+    if (!user.reset_code) {
+      return res.status(400).json({ success: false, error: "Sıfırlama kodu geçersiz veya süresi dolmuş." });
+    }
+
+    // Deneme hakkı kod karşılaştırılmadan önce atomik olarak düşülür; paralel istekler sınırı aşamaz
+    const [attempt] = await pool.query(
+      "UPDATE users SET reset_attempts = reset_attempts + 1 WHERE id = ? AND reset_code = ? AND reset_attempts < ?",
+      [user.id, user.reset_code, MAX_RESET_ATTEMPTS]
+    );
+    if (attempt.affectedRows === 0) {
+      return res.status(429).json({ success: false, error: "Çok fazla hatalı deneme yapıldı. Lütfen yeni bir kod talep edin." });
+    }
+
+    if (user.reset_code !== String(resetCode)) {
       return res.status(400).json({ success: false, error: "Girdiğiniz sıfırlama kodu geçersiz." });
     }
 
@@ -321,9 +341,11 @@ router.post("/reset-password", async (req, res) => {
 
     const newPasswordHash = hashPassword(newPassword);
     await pool.query(
-      "UPDATE users SET password_hash = ?, reset_code = NULL, reset_expires = NULL WHERE id = ?",
+      "UPDATE users SET password_hash = ?, reset_code = NULL, reset_expires = NULL, reset_attempts = 0 WHERE id = ?",
       [newPasswordHash, user.id]
     );
+    // Şifre değişince açık tüm oturumları kapat
+    await pool.query("DELETE FROM user_sessions WHERE user_id = ?", [user.id]);
 
     res.json({
       success: true,
