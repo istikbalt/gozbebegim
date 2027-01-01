@@ -35,7 +35,7 @@
     </div>
 
     <div class="legal-card">
-      <div class="policy-update-date">Last Updated: May 31, 2026</div>
+      <div class="policy-update-date">Last Updated: January 1, 2027</div>
 
       <p class="legal-intro">
         gözbebeğim.com, operated by Datominds Solutions Inc., based in Toronto, Canada, takes the protection of your personal data very seriously. This Privacy Policy informs you about what data we collect, how we use it, and your rights regarding your personal information.
@@ -56,52 +56,70 @@
         <div class="accordion-item">
           <button class="accordion-header" onclick="toggleAccordion(this)">2. Data We Collect and Purpose</button>
           <div class="accordion-content">
-            <p>We collect the following personal data solely to provide our platform services:</p>
+            <p>We collect the following data to provide our platform:</p>
             <ul>
-              <li><strong>Account Info:</strong> First name, last name, email address, and phone number upon registration. These are used for security, password reset, and service updates.</li>
-              <li><strong>Registry/Event Info:</strong> Title, date, location, name, and gender of the child for created wishlists. This data is used to generate personalized registry pages.</li>
-              <li><strong>Media Files:</strong> Photos and videos uploaded to registries. These are securely hosted on Amazon S3 (AWS) and only displayed on your specific registry pages.</li>
-              <li><strong>Contact Inquiries:</strong> Name, email, and message content sent via our contact form. This is saved in our database to resolve support tickets.</li>
+              <li><strong>Account Info:</strong> First name, last name, email address, phone number, and password. Used for signing in, password reset, and contacting you.</li>
+              <li><strong>List Info:</strong> The type, title, date, and city of the list; the child's name (you can use a nickname instead of the real name), gender, and age; and, if you add them, a family note and hospital, room, and visiting hour details. Used to build your list page.</li>
+              <li><strong>Guest Info:</strong> The name of anyone who reserves a gift or writes a message, what they write, and their phone number or email if they share it. Used to avoid duplicate gifts and to show the family who is giving what.</li>
+              <li><strong>Photos and Videos:</strong> Files uploaded to lists. They are shown on the list page.</li>
+              <li><strong>Family Circle, Report, and Block Records:</strong> Circle memberships, reported content, and blocked people. Kept so these features work and inappropriate content can be removed.</li>
+              <li><strong>Contact Inquiries:</strong> The name, email, and message you send through our contact form. Kept so we can reply.</li>
+              <li><strong>Gift Suggestions:</strong> The age, gender, interests, and budget you enter when asking for suggestions. To prepare suggestions, these may be sent to Google's AI service (Gemini). The child's name on your list is not sent.</li>
             </ul>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">3. Cookies and Analytics</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">3. Who Can See Your List?</button>
           <div class="accordion-content">
-            <p>Our platform uses cookies and similar technologies to improve user experience:</p>
             <ul>
-              <li><strong>Session Cookies:</strong> Strictly necessary cookies to keep you securely logged in.</li>
-              <li><strong>Google Analytics (G-DBSFPNVFRN):</strong> We use Google Analytics to analyze traffic. It collects anonymized IP addresses, page views, and session times. The data is processed by Google LLC (USA).</li>
-              <li><strong>Language Preferences:</strong> Your selected language (TR/EN/DE) is saved locally in your browser's localStorage.</li>
+              <li><strong>Protected lists:</strong> Newly created lists are protected by an invitation link. Someone who tries to open the list without your link cannot see the child's name, the date, the gifts, or the messages.</li>
+              <li><strong>Sharing the link:</strong> Anyone who has the invitation link can see the list, and people who receive it can pass it on. If you think it has reached the wrong person, you can renew the link; the old one will no longer open the list.</li>
+              <li><strong>Older lists:</strong> Lists created before this protection was added are open to anyone who knows their address until the owner turns protection on.</li>
+              <li><strong>Photos and videos:</strong> Each file has its own long web address that cannot be guessed. Anyone who knows a file's exact address can open that file, even if the list is protected or the link has been renewed.</li>
             </ul>
-            <p>You can manage and disable cookies at any time via your browser settings.</p>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">4. Data Storage and Security</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">4. Cookies, Browser Storage, and Google Services</button>
           <div class="accordion-content">
-            <p>Your personal data is securely hosted on Amazon Web Services (AWS) servers in the us-east-1 region (USA).</p>
             <ul>
-              <li><strong>Database:</strong> AWS RDS (relational database) with encrypted connections.</li>
-              <li><strong>Media Storage:</strong> Secure AWS S3 buckets with strict access policies.</li>
-              <li><strong>Passwords:</strong> Strictly cryptographically hashed, never stored in plain text.</li>
+              <li><strong>Stored in your browser:</strong> Your sign-in (for up to 180 days), language choice, the name you enter as a guest, invitation codes you have received, and content you have hidden are kept in your own browser's localStorage.</li>
+              <li><strong>Google Analytics (G-DBSFPNVFRN):</strong> Used to count visits on the home, about, contact, and legal pages. On these pages Google may use cookies and receives your IP address, the page you view, and device information. Google Analytics is not on list pages or account pages.</li>
+              <li><strong>Google AdSense:</strong> Only on the home page. Google and its advertising partners may use cookies to show ads based on your visits to this and other websites. For details and your choices, see <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener" style="color:var(--pink); text-decoration:none; font-weight:600;">Google's advertising and privacy page</a>.</li>
+              <li><strong>Google Fonts:</strong> Many pages, including list pages, load fonts from Google. Your IP address reaches Google when this happens.</li>
             </ul>
-            <p>We do not sell, rent, or trade your personal data with third parties for commercial purposes.</p>
+            <p>You can delete or block cookies and browser storage in your browser settings. If you clear browser storage, you will need to sign in again and reopen your invitation link.</p>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">5. Affiliate Links</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">5. Data Storage, Security, and Sharing</button>
           <div class="accordion-content">
-            <p>Our platform may display product links to third-party stores (e.g., Amazon, Trendyol). Some of these may contain affiliate parameters, meaning we earn a small commission upon your purchase at no extra cost to you.</p>
+            <p>We use these services to run the site:</p>
+            <ul>
+              <li><strong>Railway:</strong> Our site and database run on Railway. Our site's server is in the United States.</li>
+              <li><strong>Cloudflare:</strong> Uploaded photos and videos and daily database backups are stored on Cloudflare R2. Backups are kept in a separate, private area.</li>
+              <li><strong>Resend:</strong> Sends password reset emails and contact form and content report notifications.</li>
+              <li><strong>Google:</strong> The services described in section 4 and the gift suggestions described in section 2.</li>
+            </ul>
+            <p>Your password is never stored in plain text; only a hash that cannot be read back is kept.</p>
+            <p>We do not sell or rent your personal data. We do not give it to third parties other than the services above, unless the law requires it.</p>
+            <p>When you delete your account, your account, lists, child details, messages, and comments are deleted. Gifts you reserved on other people's lists stay marked as reserved; your contact details are removed, and so is your name, although it may remain on some older group gifts. Deleted data may remain in backups that were already made.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">6. Affiliate Links</button>
+          <div class="accordion-content">
+            <p>Our platform may display links to third-party stores (e.g., Amazon, Trendyol). On some pages, when you click an Amazon or Trendyol link, a code showing that the visit came from us is added automatically. We may earn a commission on purchases, at no extra cost to you. This code does not contain your name or list details.</p>
             <p>We have no control over the content or privacy practices of these external websites.</p>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">6. Your Rights</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">7. Your Rights</button>
           <div class="accordion-content">
             <p>You have the following rights regarding your personal data:</p>
             <ul>

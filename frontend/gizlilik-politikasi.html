@@ -36,7 +36,7 @@
     </div>
 
     <div class="legal-card">
-      <div class="policy-update-date">Son Güncelleme Tarihi: 27 Mayıs 2026</div>
+      <div class="policy-update-date">Son Güncelleme Tarihi: 1 Ocak 2027</div>
       
       <p class="legal-intro">
         gözbebeğim.com ("Platform") olarak, kullanıcılarımızın ("Kullanıcı") kişisel verilerinin korunması ve gizliliğinin sağlanması konusunda azami hassasiyeti göstermekteyiz. 
@@ -48,49 +48,73 @@
         <div class="accordion-item active">
           <button class="accordion-header" onclick="toggleAccordion(this)">1. Toplanan Bilgiler ve Toplanma Amacı</button>
           <div class="accordion-content">
-            <p>Platformumuzdan yararlanabilmeniz amacıyla aşağıdaki bilgileri yasalara uygun bir şekilde topluyoruz:</p>
+            <p>Platformumuzu kullanabilmeniz için aşağıdaki bilgileri topluyoruz:</p>
             <ul>
-              <li><strong>Hesap Bilgileri:</strong> Kayıt olurken veya profilinizi güncellerken verdiğiniz ad, soyadı, e-posta adresi ve telefon numarası. Bu bilgiler hesabınızın güvenliği, şifre sıfırlama süreçleri ve sizinle iletişim kurulması için kullanılır.</li>
-              <li><strong>Organizasyon/Etkinlik Bilgileri:</strong> Oluşturduğunuz baby shower, sünnet, doğum günü veya mezuniyet etkinliklerinin başlığı, tarihi, konumu, çocuğunuzun adı, cinsiyeti ve yaş kırılımı. Bu veriler etkinliğe özel hediye listesi şablonları hazırlamak için kullanılır.</li>
-              <li><strong>Medya Dosyaları (S3):</strong> Etkinlik tebrik panolarına yüklediğiniz anı fotoğrafları veya videoları. Bu dosyalar Amazon S3 altyapısında güvenli bir şekilde depolanır ve yalnızca organizasyon sayfalarında görüntülenir.</li>
-              <li><strong>İletişim Mesajları:</strong> İletişim formumuzu kullanarak gönderdiğiniz ad, e-posta adresi ve mesaj içeriği. Bu bilgiler taleplerinizi yanıtlamak ve teknik destek sağlamak amacıyla RDS veritabanımızda saklanır.</li>
+              <li><strong>Hesap Bilgileri:</strong> Ad, soyadı, e-posta adresi, telefon numarası ve şifre. Hesabınıza giriş, şifre sıfırlama ve sizinle iletişim için kullanılır.</li>
+              <li><strong>Liste Bilgileri:</strong> Listenin türü, başlığı, tarihi ve şehri; çocuğun adı (gerçek adı yerine takma ad da yazabilirsiniz), cinsiyeti ve yaşı; eklerseniz aile notu ile hastane, oda ve ziyaret saati bilgileri. Liste sayfanızı hazırlamak için kullanılır.</li>
+              <li><strong>Davetlilerin Bilgileri:</strong> Hediye ayıran veya mesaj yazan kişilerin adı, yazdıkları ve paylaştılarsa telefon ya da e-posta bilgisi. Aynı hediyenin iki kez alınmaması ve aileye kimin ne aldığının gösterilmesi için kullanılır.</li>
+              <li><strong>Fotoğraf ve Videolar:</strong> Listelere yüklenen dosyalar. Liste sayfasında gösterilir.</li>
+              <li><strong>Aile Çemberi, Şikâyet ve Engelleme Kayıtları:</strong> Çember üyelikleri, bildirilen içerikler ve engellenen kişiler. Bu özelliklerin çalışması ve uygunsuz içeriğin kaldırılması için tutulur.</li>
+              <li><strong>İletişim Mesajları:</strong> İletişim formuna yazdığınız ad, e-posta adresi ve mesaj. Size yanıt verebilmek için saklanır.</li>
+              <li><strong>Hediye Önerileri:</strong> Öneri istediğinizde yazdığınız yaş, cinsiyet, ilgi alanı ve bütçe. Öneri hazırlamak için bu bilgiler Google'ın yapay zekâ hizmetine (Gemini) iletilebilir. Listenizdeki çocuk adı gönderilmez.</li>
             </ul>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">2. Çerezler (Cookies) ve Google AdSense</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">2. Listenizi Kimler Görebilir?</button>
           <div class="accordion-content">
-            <p>Platformumuz, kullanıcı deneyimini zenginleştirmek, performansı artırmak ve reklam hizmetleri sunmak amacıyla çerezleri (cookies) ve benzer teknolojileri kullanmaktadır:</p>
             <ul>
-              <li><strong>Oturum Çerezleri:</strong> Sisteme giriş yaptığınızda oturumunuzun aktif kalmasını sağlayan geçici teknik çerezler.</li>
-              <li><strong>Google AdSense ve DoubleClick Çerezleri:</strong> Google, üçüncü taraf bir sağlayıcı olarak Platformumuzda reklam yayınlamak üzere çerezlerden yararlanır. Google, DART çerezlerini kullanarak kullanıcılarımızın Platformumuza ve internetteki diğer sitelere yaptıkları ziyaretlere dayalı olarak reklamlar sunar.</li>
-              <li>Kullanıcılar, <a href="https://policies.google.com/technologies/ads" target="_blank" style="color:var(--pink); text-decoration:none; font-weight:600;">Google Reklam ve İçerik Ağı Gizlilik Politikası</a> sayfasını ziyaret ederek DART çerezinin kullanılmasını engelleyebilirler.</li>
+              <li><strong>Korunan listeler:</strong> Yeni oluşturulan listeler davet linkiyle korunur. Linkinizi almamış biri listeyi açmaya çalıştığında çocuğun adını, tarihi, hediyeleri ve mesajları göremez.</li>
+              <li><strong>Linki paylaşırken:</strong> Davet linkine sahip olan herkes listeyi görebilir; linki alan biri onu başkasına da iletebilir. Linkin yanlış ellere geçtiğini düşünürseniz linki yenileyebilirsiniz; eski link artık listeyi açmaz.</li>
+              <li><strong>Eski listeler:</strong> Bu koruma gelmeden önce oluşturulan listeler, sahibi "Korumaya al" düğmesine basana kadar adresini bilen herkese açıktır.</li>
+              <li><strong>Fotoğraf ve videolar:</strong> Her dosyanın tahmin edilemeyecek kadar uzun, kendine ait bir internet adresi vardır. Bir dosyanın tam adresini bilen kişi, liste korunsa veya link yenilense bile o dosyayı açabilir.</li>
             </ul>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">3. Üçüncü Taraf İş Ortakları ve Affiliate Açıklaması</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">3. Çerezler, Tarayıcı Kaydı ve Google Hizmetleri</button>
           <div class="accordion-content">
-            <p>Platformumuzda yer alan hediye listelerindeki ürünlerin satın alınmasını kolaylaştırmak amacıyla üçüncü taraf e-ticaret platformlarına (örneğin Trendyol, Amazon) ait ürün yönlendirme bağlantıları yer alabilir:</p>
             <ul>
-              <li><strong>Affiliate (Ortaklık) Bağlantıları:</strong> Ziyaretçiler hediye listelerinden bir ürünü incelemek amacıyla bu bağlantılara tıkladıklarında, Platformumuz otomatik olarak kendi ortaklık kodlarını bağlantıya ekleyebilir. Bu durum, yapılan alışverişlerden Platformumuzun komisyon almasını sağlar ancak kullanıcılara veya hediye alan kişilere ekstra hiçbir ek maliyet çıkarmaz.</li>
-              <li>Yönlendirilen e-ticaret sitelerinin kendi bağımsız gizlilik ve güvenlik politikaları bulunmaktadır. Platformumuz, bu üçüncü taraf sitelerin içeriklerinden veya gizlilik uygulamalarından sorumlu tutulamaz.</li>
+              <li><strong>Tarayıcınızda saklananlar:</strong> Girişinizin açık kalması (en fazla 180 gün), dil seçiminiz, davetli olarak yazdığınız ad, aldığınız davet kodları ve gizlediğiniz içerikler kendi tarayıcınızın yerel deposunda (localStorage) tutulur.</li>
+              <li><strong>Google Analytics:</strong> Ana sayfa ile hakkımızda, iletişim ve yasal bilgi sayfalarında ziyaretleri saymak için kullanılır. Google bu sayfalarda çerez kullanabilir; IP adresinizi, baktığınız sayfayı ve cihaz bilgilerinizi alır. Liste sayfalarında ve hesap sayfalarında Google Analytics yoktur.</li>
+              <li><strong>Google AdSense:</strong> Yalnızca ana sayfada bulunur. Google ve reklam ortakları, bu siteye ve diğer sitelere yaptığınız ziyaretlere dayalı reklam göstermek için çerez kullanabilir. Ayrıntılar ve tercihleriniz için <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener" style="color:var(--pink); text-decoration:none; font-weight:600;">Google'ın reklam ve gizlilik sayfasına</a> bakabilirsiniz.</li>
+              <li><strong>Google Fonts:</strong> Liste sayfaları dahil birçok sayfada yazı tipleri Google'dan yüklenir. Bu sırada IP adresiniz Google'a ulaşır.</li>
+            </ul>
+            <p>Çerezleri ve tarayıcıda saklanan bilgileri tarayıcınızın ayarlarından silebilir veya engelleyebilirsiniz. Tarayıcı kaydını silerseniz yeniden giriş yapmanız ve davet linkini yeniden açmanız gerekir.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">4. Alışveriş Bağlantıları ve Ortaklık Açıklaması</button>
+          <div class="accordion-content">
+            <p>Listelerde ve önerilerde Trendyol veya Amazon gibi mağazaların bağlantıları yer alabilir.</p>
+            <ul>
+              <li><strong>Ortaklık (Affiliate) Bağlantıları:</strong> Bazı sayfalarda Amazon ve Trendyol bağlantılarına tıkladığınızda, ziyaretin bizden geldiğini gösteren bir kod otomatik olarak eklenir. Alışverişten komisyon kazanabiliriz; bu size ek bir maliyet getirmez. Bu kod adınızı veya liste bilgilerinizi içermez.</li>
+              <li>Bu mağazaların kendi gizlilik politikaları vardır; içeriklerinden ve uygulamalarından sorumlu değiliz.</li>
             </ul>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">4. Verilerin Saklanması, Güvenliği ve Paylaşımı</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">5. Verilerin Saklanması, Güvenliği ve Paylaşımı</button>
           <div class="accordion-content">
-            <p>Kişisel verileriniz AWS RDS (İlişkisel Veritabanı Servisi) üzerinde, şifreleriniz ise modern şifreleme yöntemleriyle (hash) koruma altında tutulmaktadır. Yüklenen fotoğraflarınız AWS S3 üzerinde barındırılmaktadır.</p>
-            <p>Kişisel verileriniz, yasal zorunluluklar veya resmi makamların talepleri haricinde hiçbir üçüncü şahıs, kurum ya da reklam şirketi ile kesinlikle ticari amaçlarla paylaşılmaz, satılmaz veya kiralanmaz.</p>
+            <p>Siteyi çalıştırmak için şu hizmetleri kullanıyoruz:</p>
+            <ul>
+              <li><strong>Railway:</strong> Sitemiz ve veritabanımız Railway altyapısında çalışır. Sitemizin sunucusu Amerika Birleşik Devletleri'ndedir.</li>
+              <li><strong>Cloudflare:</strong> Yüklenen fotoğraf ve videolar ile veritabanının günlük yedekleri Cloudflare R2'de saklanır. Yedekler herkese kapalı, ayrı bir alandadır.</li>
+              <li><strong>Resend:</strong> Şifre sıfırlama e-postaları ile iletişim formu ve şikâyet bildirimleri bu hizmetle gönderilir.</li>
+              <li><strong>Google:</strong> 3. bölümde anlatılan hizmetler ve 1. bölümde anlatılan hediye önerileri.</li>
+            </ul>
+            <p>Şifreniz açık haliyle saklanmaz; geri okunamayan bir özet (hash) olarak tutulur.</p>
+            <p>Kişisel verilerinizi satmayız ve kiralamayız. Yukarıdaki hizmetler ve yasal zorunluluklar dışında üçüncü kişilere vermeyiz.</p>
+            <p>Hesabınızı sildiğinizde hesabınız, listeleriniz, çocuk bilgileri, mesajlarınız ve yorumlarınız silinir. Başkalarının listelerinde ayırdığınız hediyeler ayrılmış görünmeye devam eder; iletişim bilginiz kaldırılır, adınız da kaldırılır ancak bazı eski ortak hediyelerde kalabilir. Silinen bilgiler, daha önce alınmış yedeklerde bulunmaya devam edebilir.</p>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">5. Kullanıcı Hakları ve İletişim</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">6. Kullanıcı Hakları ve İletişim</button>
           <div class="accordion-content">
             <p>Kullanıcılar olarak, KVKK (Kişisel Verilerin Korunması Kanunu) ve ilgili mevzuat uyarınca aşağıdaki haklara sahipsiniz:</p>
             <ul>

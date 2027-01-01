@@ -35,7 +35,7 @@
     </div>
 
     <div class="legal-card">
-      <div class="policy-update-date">Letzte Aktualisierung: 31. Mai 2026</div>
+      <div class="policy-update-date">Letzte Aktualisierung: 1. Januar 2027</div>
 
       <p class="legal-intro">
         gözbebeğim.com, betrieben von Datominds Solutions Inc. mit Sitz in Toronto, Kanada, nimmt den Schutz Ihrer personenbezogenen Daten sehr ernst. Diese Datenschutzerklärung informiert Sie darüber, welche Daten wir erheben, wie wir sie verwenden und welche Rechte Sie gemäß der Datenschutz-Grundverordnung (DSGVO) haben.
@@ -56,52 +56,70 @@
         <div class="accordion-item">
           <button class="accordion-header" onclick="toggleAccordion(this)">2. Erhobene Daten und Zweck</button>
           <div class="accordion-content">
-            <p>Wir erheben folgende personenbezogene Daten ausschließlich zur Bereitstellung unserer Plattformdienste:</p>
+            <p>Wir erheben folgende Daten, um unsere Plattform bereitzustellen:</p>
             <ul>
-              <li><strong>Kontodaten:</strong> Vorname, Nachname, E-Mail-Adresse und Telefonnummer bei der Registrierung. Diese werden für die Kontosicherheit, Passwortzurücksetzung und Kommunikation verwendet.</li>
-              <li><strong>Veranstaltungsdaten:</strong> Titel, Datum, Ort, Name und Geschlecht des Kindes für erstellte Wunschlisten. Diese Daten dienen der Erstellung personalisierter Geschenklistenvorlagen.</li>
-              <li><strong>Mediendateien:</strong> Fotos und Videos, die auf Veranstaltungsseiten hochgeladen werden. Diese werden sicher auf Amazon S3 (AWS) gespeichert und nur auf der jeweiligen Veranstaltungsseite angezeigt.</li>
-              <li><strong>Kontaktanfragen:</strong> Name, E-Mail und Nachrichteninhalt über das Kontaktformular. Diese Daten werden zur Bearbeitung Ihrer Anfragen in unserer Datenbank gespeichert.</li>
+              <li><strong>Kontodaten:</strong> Vorname, Nachname, E-Mail-Adresse, Telefonnummer und Passwort. Sie dienen der Anmeldung, der Passwortzurücksetzung und der Kommunikation mit Ihnen.</li>
+              <li><strong>Listendaten:</strong> Art, Titel, Datum und Stadt der Liste; Name des Kindes (Sie können statt des echten Namens einen Spitznamen angeben), Geschlecht und Alter; falls von Ihnen ergänzt, eine Nachricht der Familie sowie Angaben zu Krankenhaus, Zimmer und Besuchszeiten. Daraus wird Ihre Listenseite erstellt.</li>
+              <li><strong>Daten der Gäste:</strong> Name der Personen, die ein Geschenk reservieren oder eine Nachricht schreiben, deren Texte und, falls angegeben, Telefonnummer oder E-Mail-Adresse. So werden doppelte Geschenke vermieden und die Familie sieht, wer was schenkt.</li>
+              <li><strong>Fotos und Videos:</strong> Auf Listen hochgeladene Dateien. Sie werden auf der Listenseite angezeigt.</li>
+              <li><strong>Familienkreis, Meldungen und Blockierungen:</strong> Mitgliedschaften in Familienkreisen, gemeldete Inhalte und blockierte Personen. Sie werden gespeichert, damit diese Funktionen arbeiten und unangemessene Inhalte entfernt werden können.</li>
+              <li><strong>Kontaktanfragen:</strong> Name, E-Mail-Adresse und Nachricht aus dem Kontaktformular. Sie werden gespeichert, damit wir Ihnen antworten können.</li>
+              <li><strong>Geschenkvorschläge:</strong> Alter, Geschlecht, Interessen und Budget, die Sie für Vorschläge eingeben. Zur Erstellung der Vorschläge können diese Angaben an den KI-Dienst von Google (Gemini) übermittelt werden. Der Name des Kindes aus Ihrer Liste wird nicht gesendet.</li>
             </ul>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">3. Cookies und Google Analytics</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">3. Wer kann Ihre Liste sehen?</button>
           <div class="accordion-content">
-            <p>Unsere Plattform verwendet Cookies und ähnliche Technologien zur Verbesserung der Nutzererfahrung und zur Analyse des Nutzerverhaltens:</p>
             <ul>
-              <li><strong>Sitzungs-Cookies:</strong> Technisch notwendige Cookies, die Ihre Anmeldesitzung aktiv halten.</li>
-              <li><strong>Google Analytics (G-DBSFPNVFRN):</strong> Wir nutzen Google Analytics zur Analyse des Website-Verkehrs. Dabei werden Daten wie IP-Adresse (anonymisiert), Seitenaufrufe und Verweildauer erfasst. Die Daten werden an Google LLC (USA) übermittelt. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse).</li>
-              <li><strong>Sprachpräferenz:</strong> Ihre gewählte Sprache (TR/EN/DE) wird im localStorage Ihres Browsers gespeichert.</li>
+              <li><strong>Geschützte Listen:</strong> Neu erstellte Listen sind durch einen Einladungslink geschützt. Wer die Liste ohne Ihren Link öffnen möchte, sieht weder den Namen des Kindes noch Datum, Geschenke oder Nachrichten.</li>
+              <li><strong>Weitergabe des Links:</strong> Alle, die den Einladungslink haben, können die Liste sehen und den Link auch weitergeben. Wenn Sie glauben, dass er in falsche Hände geraten ist, können Sie ihn erneuern; der alte Link öffnet die Liste dann nicht mehr.</li>
+              <li><strong>Ältere Listen:</strong> Listen, die vor Einführung dieses Schutzes erstellt wurden, sind für alle offen, die ihre Adresse kennen, bis der Eigentümer den Schutz einschaltet.</li>
+              <li><strong>Fotos und Videos:</strong> Jede Datei hat eine eigene lange Internetadresse, die sich nicht erraten lässt. Wer die genaue Adresse einer Datei kennt, kann sie öffnen, auch wenn die Liste geschützt ist oder der Link erneuert wurde.</li>
             </ul>
-            <p>Sie können die Verwendung von Cookies in Ihren Browsereinstellungen jederzeit deaktivieren.</p>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">4. Datenspeicherung und Sicherheit</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">4. Cookies, Browserspeicher und Google-Dienste</button>
           <div class="accordion-content">
-            <p>Ihre personenbezogenen Daten werden auf Servern von Amazon Web Services (AWS) in der Region us-east-1 (USA) gespeichert. Die Übertragung erfolgt im Rahmen von Standardvertragsklauseln gemäß Art. 46 DSGVO.</p>
             <ul>
-              <li><strong>Datenbank:</strong> AWS RDS (relationale Datenbank) mit verschlüsselter Verbindung.</li>
-              <li><strong>Mediendateien:</strong> AWS S3 mit Zugriffskontrollen.</li>
-              <li><strong>Passwörter:</strong> Werden ausschließlich als Hash-Wert gespeichert, niemals im Klartext.</li>
+              <li><strong>In Ihrem Browser gespeichert:</strong> Ihre Anmeldung (bis zu 180 Tage), die Sprachauswahl, der als Gast eingegebene Name, erhaltene Einladungscodes und von Ihnen ausgeblendete Inhalte werden im localStorage Ihres eigenen Browsers gespeichert.</li>
+              <li><strong>Google Analytics (G-DBSFPNVFRN):</strong> Zählt Besuche auf der Startseite sowie auf den Seiten "Über uns", "Kontakt" und den rechtlichen Seiten. Google kann dort Cookies verwenden und erhält Ihre IP-Adresse, die aufgerufene Seite und Geräteinformationen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse). Auf Listen- und Kontoseiten wird Google Analytics nicht eingesetzt.</li>
+              <li><strong>Google AdSense:</strong> Nur auf der Startseite. Google und seine Werbepartner können Cookies verwenden, um Anzeigen auf Grundlage Ihrer Besuche auf dieser und anderen Websites zu zeigen. Einzelheiten und Ihre Wahlmöglichkeiten finden Sie auf der <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener" style="color:var(--pink); text-decoration:none; font-weight:600;">Google-Seite zu Werbung und Datenschutz</a>.</li>
+              <li><strong>Google Fonts:</strong> Viele Seiten, auch Listenseiten, laden Schriftarten von Google. Dabei wird Ihre IP-Adresse an Google übermittelt.</li>
             </ul>
-            <p>Ihre Daten werden nicht verkauft, vermietet oder zu kommerziellen Zwecken an Dritte weitergegeben. Eine Weitergabe erfolgt nur bei gesetzlicher Verpflichtung.</p>
+            <p>Sie können Cookies und den Browserspeicher in den Einstellungen Ihres Browsers löschen oder blockieren. Wenn Sie den Browserspeicher löschen, müssen Sie sich neu anmelden und den Einladungslink erneut öffnen.</p>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">5. Affiliate-Links</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">5. Datenspeicherung, Sicherheit und Weitergabe</button>
           <div class="accordion-content">
-            <p>Auf unserer Plattform können Produktlinks zu Drittanbieter-Shops (z. B. Amazon) erscheinen. Diese können Affiliate-Links enthalten, über die wir beim Kauf eine Provision erhalten – ohne Mehrkosten für Sie.</p>
+            <p>Für den Betrieb der Website nutzen wir folgende Dienste:</p>
+            <ul>
+              <li><strong>Railway:</strong> Unsere Website und unsere Datenbank laufen bei Railway. Der Server unserer Website steht in den USA.</li>
+              <li><strong>Cloudflare:</strong> Hochgeladene Fotos und Videos sowie tägliche Sicherungskopien der Datenbank werden bei Cloudflare R2 gespeichert. Die Sicherungskopien liegen in einem getrennten, nicht öffentlichen Bereich.</li>
+              <li><strong>Resend:</strong> Versendet E-Mails zur Passwortzurücksetzung sowie Benachrichtigungen über Kontaktanfragen und gemeldete Inhalte.</li>
+              <li><strong>Google:</strong> Die in Abschnitt 4 beschriebenen Dienste und die in Abschnitt 2 beschriebenen Geschenkvorschläge.</li>
+            </ul>
+            <p>Ihr Passwort wird nie im Klartext gespeichert, sondern nur als nicht zurücklesbarer Hash-Wert.</p>
+            <p>Wir verkaufen und vermieten Ihre personenbezogenen Daten nicht. An Dritte außer den oben genannten Diensten geben wir sie nur bei gesetzlicher Verpflichtung weiter.</p>
+            <p>Wenn Sie Ihr Konto löschen, werden Konto, Listen, Angaben zum Kind, Nachrichten und Kommentare gelöscht. Geschenke, die Sie auf Listen anderer reserviert haben, bleiben als reserviert markiert; Ihre Kontaktdaten werden entfernt, ebenso Ihr Name, der jedoch bei einigen älteren Gemeinschaftsgeschenken bestehen bleiben kann. Gelöschte Daten können in bereits erstellten Sicherungskopien weiter enthalten sein.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">6. Affiliate-Links</button>
+          <div class="accordion-content">
+            <p>Auf unserer Plattform können Links zu Shops von Drittanbietern (z. B. Amazon, Trendyol) erscheinen. Auf einigen Seiten wird beim Anklicken eines Amazon- oder Trendyol-Links automatisch ein Code ergänzt, der zeigt, dass der Besuch von uns kommt. Beim Kauf können wir eine Provision erhalten, ohne Mehrkosten für Sie. Dieser Code enthält weder Ihren Namen noch Angaben aus Ihrer Liste.</p>
             <p>Die verlinkten Shops haben eigene Datenschutzrichtlinien. Wir übernehmen keine Haftung für deren Inhalte oder Datenschutzpraktiken.</p>
           </div>
         </div>
 
         <div class="accordion-item">
-          <button class="accordion-header" onclick="toggleAccordion(this)">6. Ihre Rechte gemäß DSGVO</button>
+          <button class="accordion-header" onclick="toggleAccordion(this)">7. Ihre Rechte gemäß DSGVO</button>
           <div class="accordion-content">
             <p>Als betroffene Person haben Sie folgende Rechte:</p>
             <ul>
