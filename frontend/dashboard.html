@@ -273,7 +273,7 @@
     }
   </style>
   <link rel="stylesheet" href="/css/site.css?v=1" />
-  <link rel="stylesheet" href="/css/app.css?v=2" />
+  <link rel="stylesheet" href="/css/app.css?v=3" />
 </head>
 <body>
 
@@ -528,9 +528,9 @@
   </div>
 </div>
 
-  <script src="/js/config.js?v=6"></script>
+  <script src="/js/config.js?v=7"></script>
   <script src="/js/alerts.js?v=4"></script>
-  <script src="/js/i18n.js?v=10"></script>
+  <script src="/js/i18n.js?v=11"></script>
 <script>
   // Auth Kontrolü
   const userData = localStorage.getItem("user");
@@ -633,7 +633,7 @@
         day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
       });
 
-      const fullUrl = window.getShareLink(org.parent_slug, org.slug);
+      const fullUrl = window.getShareLink(org.parent_slug, org.slug, org.guest_code);
 
       // Translate organization type
       let typeTranslated = org.type;
@@ -674,8 +674,54 @@
             <a href="${window.getProfileLink(org.parent_slug, org.slug)}" class="btn-view">${getTransVal("dash_view_page", "Sayfayı Gör")}</a>
           </div>
         </div>
+        <div class="org-privacy">
+          <p>${org.guest_code
+            ? `${getTransVal("dash_protected", "Korumalı: yalnızca davet linkinizi alanlar görebilir.")} ${getTransVal("dash_code", "Davetli kodu:")} <strong>${escapeHtml(org.guest_code.replace(/^(.{4})(.+)$/, "$1-$2"))}</strong>`
+            : getTransVal("dash_unprotected", "Bu liste henüz korumalı değil: linki bilen herkes açabilir.")}</p>
+          <div>
+            <button type="button" onclick="renewLink(${org.id}, this)">${org.guest_code ? getTransVal("dash_renew", "Linki yenile") : getTransVal("dash_protect", "Korumaya al")}</button>
+            <button type="button" onclick="renameChild(${org.id}, this)">${getTransVal("dash_rename", "Görünen adı değiştir")}</button>
+          </div>
+        </div>
       `;
       container.appendChild(card);
+    });
+  }
+
+  function sendListChange(path, method, body, button) {
+    button.disabled = true;
+    return fetch(`/api/organizations/${path}`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(parseAuthResponse)
+      .catch(() => ({ success: false }))
+      .then(data => {
+        button.disabled = false;
+        if (!data.success) alert(data.error || getTransVal("dash_change_failed", "İşlem yapılamadı. Lütfen tekrar deneyin."));
+        return data;
+      });
+  }
+
+  // Yeni link ve kod üretir; eski linkle liste artık açılmaz
+  function renewLink(orgId, button) {
+    if (!confirm(getTransVal("dash_renew_confirm", "Eski link hemen kapanır ve kimse onunla listeyi açamaz. Misafirlerinize yeni linki göndermeniz gerekir. Devam edilsin mi?"))) return;
+    sendListChange(`${orgId}/renew-link`, "POST", {}, button).then(data => {
+      if (!data.success) return;
+      Object.assign(myOrganizations.find(o => o.id === orgId), { parent_slug: data.parent_slug, slug: data.slug, guest_code: data.guest_code });
+      renderOrganizations(myOrganizations);
+      alert(getTransVal("dash_renewed", "Yeni linkiniz hazır. WhatsApp'ta Paylaş düğmesiyle misafirlerinize gönderebilirsiniz."));
+    });
+  }
+
+  function renameChild(orgId, button) {
+    const org = myOrganizations.find(o => o.id === orgId);
+    const oldName = org.child_name;
+    const name = (prompt(getTransVal("dash_rename_prompt", "Listede hangi ad görünsün? Minik Prenses gibi bir takma ad da yazabilirsiniz."), oldName) || "").trim();
+    if (!name || name === oldName) return;
+    sendListChange(`${orgId}/child-name`, "PUT", { name }, button).then(data => {
+      if (!data.success) return;
+      myOrganizations.forEach(o => { if (o.child_id === data.child_id) o.child_name = data.name; });
+      renderOrganizations(myOrganizations);
+      const inNote = (org.notes || "").toLocaleLowerCase("tr").includes(oldName.toLocaleLowerCase("tr"));
+      if (inNote) alert(getTransVal("dash_rename_note", "Ad değişti. Aile notunuzda eski ad hâlâ geçiyor, davetliler onu görebilir."));
     });
   }
 
@@ -713,6 +759,7 @@
 
     const link = (text.match(/(?:https?:\/\/|(?:www\.)?gozbebegim\.com\/)\S+/i) || [text])[0];
     const path = link.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "");
+    const guestCode = window.readGuestCode(link);
     const parts = path.split("/").filter(Boolean);
     if (parts.length > 2) parts.shift();
     if (["tr", "en", "de"].includes(parts[0])) parts.shift();
@@ -721,7 +768,7 @@
       alert(getTransVal("dash_search_invalid", "Bu link bir davet listesine ait görünmüyor. Lütfen sana gönderilen linkin tamamını yapıştır."));
       return;
     }
-    window.location.href = window.getProfileLink(parts[0], parts[1]);
+    window.location.href = window.getProfileLink(parts[0], parts[1], guestCode);
   }
 
   document.getElementById("searchInput").addEventListener("keypress", e => {
@@ -1187,7 +1234,7 @@
             </div>
             <div style="text-align: right; display: flex; flex-direction: column; gap: 3px; align-items: flex-end;">
               <span style="font-size: 12px; font-weight: 700; color: var(--pink);">${formattedDate}</span>
-              <a href="${window.getProfileLink(e.parent_slug, e.slug)}" style="font-size: 10px; font-weight: 700; color: var(--pink-dark); text-decoration: none; background: var(--pink-light); padding: 3px 8px; border-radius: 10px;">Listeyi Gör &rarr;</a>
+              <a href="${window.getProfileLink(e.parent_slug, e.slug, e.guest_code)}" style="font-size: 10px; font-weight: 700; color: var(--pink-dark); text-decoration: none; background: var(--pink-light); padding: 3px 8px; border-radius: 10px;">Listeyi Gör &rarr;</a>
             </div>
           `;
           container.appendChild(item);

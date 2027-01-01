@@ -33,4 +33,24 @@ function toEnglishOrdinal(value) {
   return `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"}`;
 }
 
-module.exports = { withTurkishGenitive, toEnglishOrdinal };
+// Listenin başlığı, listenin dilinde
+function buildListTitle({ childName, type, ageMilestone, lang }) {
+  const age = type === "Yaş Günü" && ageMilestone ? ageMilestone : null;
+  if (lang === "de") {
+    if (type === "Doğum") return `Baby-Wunschliste von ${childName}`;
+    if (type === "Yaş Günü") return `${age ? `${age}. ` : ""}Geburtstagsfeier von ${childName}`;
+    if (type === "Sünnet") return `Beschneidungsfeier von ${childName}`;
+    if (type === "Mezuniyet") return `Abschlussfeier von ${childName}`;
+  }
+  if (lang === "en") {
+    if (type === "Doğum") return `${childName}'s Baby Shower & Registry`;
+    if (type === "Yaş Günü") return `${childName}'s ${age ? `${toEnglishOrdinal(age)} ` : ""}Birthday Party`;
+    if (type === "Sünnet") return `${childName}'s Circumcision Celebration`;
+    if (type === "Mezuniyet") return `${childName}'s Graduation Party`;
+  }
+  return age
+    ? `${withTurkishGenitive(childName)} ${age}. Yaş Günü Kutlaması`
+    : `${withTurkishGenitive(childName)} ${type} Organizasyonu`;
+}
+
+module.exports = { withTurkishGenitive, toEnglishOrdinal, buildListTitle };

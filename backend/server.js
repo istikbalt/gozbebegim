@@ -31,8 +31,10 @@ function getOccasionOgImage(type) {
 
 async function renderProfileWithMeta(req, res) {
   const { parentSlug, orgSlug } = req.params;
+  // Aile listelerinde sayfa başlığı ve WhatsApp önizlemesi hep geneldir: çocuğun adı, yeri ve notu yazılmaz
   if (!SAMPLE_LISTS.has(`${parentSlug}/${orgSlug}`)) {
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return res.sendFile(PROFIL_HTML_PATH);
   }
   try {
     const html = fs.readFileSync(PROFIL_HTML_PATH, "utf8");

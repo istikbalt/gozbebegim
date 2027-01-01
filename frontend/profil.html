@@ -1,17 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DBSFPNVFRN"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-DBSFPNVFRN');
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Liste adresi başka sayfalara ve sitelere iletilmesin. Bu sayfaya bilerek Google Analytics konmaz. -->
+  <meta name="referrer" content="strict-origin" />
   <title>gözbebeğim.com</title>
   <meta name="description" content="Çocuğumuzun özel günü için hazırladığımız hediye listesini inceleyebilir, almak istediğiniz hediyeleri kolayca rezerve edebilirsiniz." />
   <meta property="og:title" content="gözbebeğim.com — Bebek Hediye Listesi" />
@@ -30,12 +23,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="/css/profil.css?v=4" />
+  <link rel="stylesheet" href="/css/profil.css?v=5" />
   <link rel="stylesheet" href="/css/site.css?v=1" />
-  <link rel="stylesheet" href="/css/app.css?v=2" />
-  <script src="/js/config.js?v=6"></script>
-  <script src="/js/i18n.js?v=10"></script>
-  <script defer src="/js/profil.js?v=14"></script>
+  <link rel="stylesheet" href="/css/app.css?v=3" />
+  <script src="/js/config.js?v=7"></script>
+  <script src="/js/i18n.js?v=11"></script>
+  <script defer src="/js/profil.js?v=15"></script>
   <script defer src="/js/alerts.js?v=4"></script>
 </head>
 <body>
@@ -65,6 +58,23 @@
     <a class="nav-link" id="navAuthLink" href="/login" data-i18n="nav_login">Giriş yap</a>
   </div>
 </nav>
+
+<main class="list-gate" id="listGate" hidden>
+  <div id="gateLocked">
+    <h1 data-i18n="gate_title">Bu liste yalnızca davetlilere açık</h1>
+    <p data-i18n="gate_text">Ailenin size gönderdiği davet linkine dokunun. Linkiniz yoksa aileden isteyin ya da size verilen kodu yazın.</p>
+    <form onsubmit="submitGuestCode(event)">
+      <label for="gateCode" data-i18n="gate_code_label">Davetli kodu</label>
+      <input type="text" id="gateCode" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="gateError" />
+      <p class="gate-error" id="gateError" role="alert" hidden></p>
+      <button type="submit" class="buy-btn" id="gateSubmit" data-i18n="gate_open">Listeyi aç</button>
+    </form>
+  </div>
+  <div id="gateClosed" hidden>
+    <h1 data-i18n="gate_closed_title">Bu davet linki artık geçerli değil</h1>
+    <p data-i18n="gate_closed_text">Aile linki yenilemiş olabilir. Lütfen onlardan yeni davet linkini isteyin.</p>
+  </div>
+</main>
 
 <div class="page">
   <div class="cover"><div class="cover-shine"></div></div>
