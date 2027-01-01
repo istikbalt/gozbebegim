@@ -38,7 +38,7 @@ workflows:
       - name: Build iOS
         script: |
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.1" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.2" ios/App/App/Info.plist
           xcode-project use-profiles
           xcode-project build-ipa \
             --project "$XCODE_PROJECT" \
