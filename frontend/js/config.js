@@ -62,6 +62,18 @@
     return match ? match[1].toLowerCase() : null;
   };
 
+  // Yapıştırılan davet linkini (ya da linki içeren mesajı) açar; liste linki değilse false döner
+  window.openInviteText = function(text) {
+    const link = (text.match(/(?:https?:\/\/|(?:www\.)?gozbebegim\.com\/)\S+/i) || [text])[0];
+    const path = link.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "");
+    const parts = path.split("/").filter(Boolean);
+    if (parts.length > 2) parts.shift();
+    if (["tr", "en", "de"].includes(parts[0])) parts.shift();
+    if (parts.length !== 2 || !parts.every(part => /^[a-z0-9-]+$/i.test(part))) return false;
+    window.location.href = window.getProfileLink(parts[0], parts[1], window.readGuestCode(link));
+    return true;
+  };
+
   // Export helper to resolve dynamic routing for mobile and desktop apps versus pretty web URLs
   window.getProfileLink = function(parentSlug, orgSlug, guestCode) {
     if (isApp) {
@@ -90,7 +102,7 @@
       }
       // /ayse-demir/zeynep-dogum-2027 gibi liste adresleri
       if (parts.length === 2 && parts.every(part => /^[a-z0-9-]+$/i.test(part))) {
-        return window.getProfileLink(parts[0], parts[1]);
+        return window.getProfileLink(parts[0], parts[1], window.readGuestCode(suffix));
       }
     }
     return path;

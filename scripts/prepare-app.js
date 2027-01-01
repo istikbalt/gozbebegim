@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const TARGETS = { ios: "ios/App/App/public", android: "android/app/src/main/assets/public" };
-const SITE_ONLY = ["preview", "uploads", "google06c41aa10988c1ee.html", "robots.txt", "sitemap.xml"];
+const SITE_ONLY = ["preview", "uploads", "yonetim.html", "google06c41aa10988c1ee.html", "robots.txt", "sitemap.xml"];
 
 function prepareHtml(html) {
   let out = html
