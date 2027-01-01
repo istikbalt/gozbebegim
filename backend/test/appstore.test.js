@@ -8,7 +8,12 @@ const PORT=5055, B=`http://127.0.0.1:${PORT}`, tmp=fs.mkdtempSync(path.join(os.t
 fs.mkdirSync(UP); fs.writeFileSync(MAIL,'');
 // E-postalar gönderilmez, dosyaya yazılır
 fs.writeFileSync(path.join(tmp,'mail.js'),`const f=global.fetch;global.fetch=(u,o)=>{if(String(u)==='https://api.resend.com/emails'){require('fs').appendFileSync(${JSON.stringify(MAIL)},o.body+'\\n');return Promise.resolve({ok:true,status:200})}return Promise.reject(new Error('ağ kapalı: '+u))}`);
-const server=spawn(process.execPath,['-r',path.join(tmp,'mail.js'),path.join(__dirname,'..','server.js')],{env:{PATH:process.env.PATH,PORT,DB_HOST,DB_PORT,DB_USER,DB_PASSWORD,DB_NAME,UPLOADS_DIR:UP,RESEND_API_KEY:'deneme',CONTACT_NOTIFY_EMAIL:'bildirim@ornek.test'},stdio:['ignore','pipe','pipe']});
+// Sunucu backend/.env dosyasını da okur. dotenv tanımlı adların üzerine yazmadığı için, testi başka bir
+// veritabanına veya gerçek depolama ve e-posta hesaplarına yönlendirebilecek bütün adlar boş verilir.
+const BLANK=Object.fromEntries(['MYSQL_URL','DATABASE_URL','MYSQLHOST','MYSQLPORT','MYSQLUSER','MYSQLPASSWORD','MYSQLDATABASE','DB_SSL',
+ 'R2_ENDPOINT','R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY','R2_REGION','R2_BUCKET_NAME','R2_PUBLIC_URL','R2_BACKUP_BUCKET',
+ 'AWS_ACCESS_KEY_ID','AWS_SECRET_ACCESS_KEY','AWS_REGION','AWS_S3_BUCKET','ENABLE_AWS_EMAIL_FORWARDER','GEMINI_API_KEY','MONEY_GIFTS_ENABLED','RESEND_FROM_EMAIL'].map(n=>[n,'']));
+const server=spawn(process.execPath,['-r',path.join(tmp,'mail.js'),path.join(__dirname,'..','server.js')],{env:{...BLANK,PATH:process.env.PATH,PORT,DB_HOST,DB_PORT:DB_PORT||'3306',DB_USER:DB_USER||'',DB_PASSWORD:DB_PASSWORD||'',DB_NAME,UPLOADS_DIR:UP,RESEND_API_KEY:'deneme',CONTACT_NOTIFY_EMAIL:'bildirim@ornek.test'},stdio:['ignore','pipe','pipe']});
 let log=''; server.stdout.on('data',d=>log+=d); server.stderr.on('data',d=>log+=d);
 const mails=()=>fs.readFileSync(MAIL,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
 const {hasBlockedWords}=require('../utils/wordFilter');
