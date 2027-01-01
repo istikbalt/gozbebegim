@@ -41,7 +41,85 @@
 
   // Uygulamada sayfa adresi telefona özeldir; paylaşırken sitedeki adresi kullan
   function shareLink() {
-    return window.GozbebegimAppConfig.isApp ? window.getShareLink(parentSlug, orgSlug) : window.location.href;
+    const code = orgData && orgData.guest_code; // yalnızca liste sahibine gelir
+    return window.GozbebegimAppConfig.isApp || code ? window.getShareLink(parentSlug, orgSlug, code) : window.location.href;
+  }
+
+  // ── DAVETLİ KODU ──
+  // Linkteki kod bu cihazda saklanır ve adres çubuğundan silinir; kopyalanan adres tek başına listeyi açmaz
+  const listKey = `${parentSlug}/${orgSlug}`;
+
+  function savedGuestCodes() {
+    try {
+      return JSON.parse(localStorage.getItem("guest_codes") || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveGuestCode(code) {
+    const codes = savedGuestCodes();
+    if (code) codes[listKey] = code;
+    else delete codes[listKey];
+    try { localStorage.setItem("guest_codes", JSON.stringify(codes)); } catch (e) { /* gizli pencerede saklanamayabilir */ }
+  }
+
+  function takeCodeFromAddress() {
+    const code = window.readGuestCode(window.location.hash);
+    if (code) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    return code;
+  }
+
+  // Sayfa açıkken aynı listenin yeni linkine dokunulursa tarayıcı sayfayı yeniden yüklemez
+  window.addEventListener("hashchange", () => {
+    const code = takeCodeFromAddress();
+    if (code) { saveGuestCode(code); window.location.reload(); }
+  });
+
+  // state: "locked" (kod gerekli) veya "closed" (link artık geçerli değil)
+  function showGate(state, error) {
+    document.querySelector(".page").hidden = true;
+    document.getElementById("listGate").hidden = false;
+    document.getElementById("gateLocked").hidden = state !== "locked";
+    document.getElementById("gateClosed").hidden = state !== "closed";
+    const errorEl = document.getElementById("gateError");
+    errorEl.textContent = error || "";
+    errorEl.hidden = !error;
+  }
+
+  function loadList(code) {
+    window.GozbebegimGuestCode = code || null;
+    return fetch(`/api/organizations/slug/${parentSlug}/${orgSlug}`)
+      .then(res => {
+        if (res.status === 404) return { closed: true };
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then(data => {
+        if (data.closed) return showGate("closed");
+        if (data.locked) {
+          window.GozbebegimGuestCode = null;
+          if (!data.error) saveGuestCode(null);
+          return showGate("locked", data.error || (code ? getTransVal("gate_wrong", "Bu kod geçerli değil. Aileden güncel davet linkini isteyin.") : ""));
+        }
+        if (!data.success) return;
+        if (code) saveGuestCode(code);
+        document.getElementById("listGate").hidden = true;
+        document.querySelector(".page").hidden = false;
+        renderPage(data);
+      });
+  }
+
+  function submitGuestCode(event) {
+    event.preventDefault();
+    const value = document.getElementById("gateCode").value;
+    const code = window.readGuestCode(value) || value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!code) return;
+    const button = document.getElementById("gateSubmit");
+    button.disabled = true;
+    loadList(code)
+      .catch(() => showGate("locked", getTransVal("gate_offline", "Bağlantı kurulamadı. Lütfen tekrar deneyin.")))
+      .finally(() => { button.disabled = false; });
   }
 
   // Yalnızca http(s) adreslerine izin verir (javascript: vb. bağlantılar boş döner)
@@ -70,10 +148,7 @@
       navLink.href = window.getRouteLink("/dashboard");
     }
 
-    fetch(`/api/organizations/slug/${parentSlug}/${orgSlug}`)
-      .then(res => { if (!res.ok) throw new Error(); return res.json(); })
-      .then(data => { if (data.success) renderPage(data); })
-      .catch(() => loadMockData());
+    loadList(takeCodeFromAddress() || savedGuestCodes()[listKey]).catch(() => loadMockData());
   });
 
   document.addEventListener("languageChanged", (e) => {
@@ -1529,6 +1604,8 @@
     }
 
     document.title = `${org.title} — gözbebeğim.com`;
+    // Korumalı listenin linkini yalnızca aile paylaşır
+    document.querySelector(".share-row").hidden = Boolean(org.is_protected) && !org.is_owner;
     document.getElementById("pageTitle").textContent = org.title;
     document.getElementById("urlSpan").textContent = `gozbebegim.com/${parentSlug}/${orgSlug}`;
 
@@ -2251,6 +2328,7 @@
   window.toggleComments = toggleComments;
   window.copyUrl = copyUrl;
   window.shareOnWhatsApp = shareOnWhatsApp;
+  window.submitGuestCode = submitGuestCode;
   window.setGiftFilter = setGiftFilter;
   window.proceedToBoughtAfterReserve = proceedToBoughtAfterReserve;
 

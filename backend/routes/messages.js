@@ -8,6 +8,10 @@ const { hasBlockedWords, BLOCKED_WORDS_ERROR } = require("../utils/wordFilter");
 const { canNotify } = require("../utils/notifyQuota");
 const { isBlockedByOwner, BLOCKED_BY_OWNER_ERROR } = require("../utils/blocks");
 
+const { requireListAccess } = require("../utils/guestAccess");
+
+const orgOfMessage = async (req) => (await pool.query("SELECT org_id FROM general_messages WHERE id = ?", [req.params.messageId]))[0][0]?.org_id;
+
 // Mesajı yalnızca organizasyon sahibi ebeveyn veya mesajı yazan kişi değiştirebilir
 async function requireMessageAccess(req, res, next) {
   try {
@@ -31,7 +35,7 @@ async function requireMessageAccess(req, res, next) {
 }
 
 // POST /api/messages - Genel pano tebrik mesajı ekleme
-router.post("/", optionalAuth, async (req, res) => {
+router.post("/", optionalAuth, requireListAccess(req => req.body?.org_id), async (req, res) => {
   const { org_id, user_name, message, parent_id, is_time_capsule, unlock_date, media_url, media_type } = req.body;
 
   if (!org_id || !user_name || !message) {
@@ -86,7 +90,7 @@ router.post("/", optionalAuth, async (req, res) => {
 });
 
 // POST /api/messages/like/:messageId - Mesajı beğen
-router.post("/like/:messageId", async (req, res) => {
+router.post("/like/:messageId", optionalAuth, requireListAccess(orgOfMessage), async (req, res) => {
   const { messageId } = req.params;
 
   try {

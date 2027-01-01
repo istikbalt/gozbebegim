@@ -6,17 +6,12 @@ const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
 const { addGroupBuyerNames } = require("../utils/participants");
 const { getHiddenAuthorIds } = require("../utils/blocks");
 const { moneyGiftsEnabled, requireMoneyGifts, hideMoneyFields } = require("../utils/features");
-const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
+const { buildListTitle } = require("../utils/naming");
+const { randomKey, randomListSlug, checkListAccess, BLOCKED_ERROR } = require("../utils/guestAccess");
+const { SAMPLE_LISTS } = require("../utils/sampleLists");
 
 const MAX_SLUG_ATTEMPTS = 100;
 const SLUG_LOCK_TIMEOUT_SECONDS = 10;
-// Birbirine karışan karakterler (0/o, 1/l/i) yok
-const SLUG_KEY_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
-const SLUG_KEY_LENGTH = 8;
-
-// Aile listeleri yalnızca linkle bulunur; link isimlerden tahmin edilememeli
-const randomSlugKey = () =>
-  Array.from({ length: SLUG_KEY_LENGTH }, () => SLUG_KEY_CHARS[crypto.randomInt(SLUG_KEY_CHARS.length)]).join("");
 
 const templateTranslations = {
   de: {
@@ -530,7 +525,26 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
       return res.status(404).json({ success: false, error: "Organizasyon bulunamadı." });
     }
 
-    const org = orgs[0];
+    res.setHeader("Cache-Control", "no-store");
+    const { guest_code, ...org } = orgs[0];
+    const isOwner = Boolean(req.userId) && org.parent_id === req.userId;
+
+    const access = checkListAccess(req, orgs[0]);
+    if (access !== "ok") {
+      // Listeye ait hiçbir bilgi dönmez. Yer tutucu alanlar, "locked" alanını tanımayan eski uygulama içindir.
+      return res.json({
+        success: true,
+        locked: true,
+        error: access === "blocked" ? BLOCKED_ERROR : null,
+        organization: {
+          id: 0, type: "", title: "Bu liste yalnızca davetlilere açık", date: new Date(), city: "",
+          child_name: "—", parent_first_name: "", parent_last_name: "", status: "Active",
+          notes: "Ailenin gönderdiği davet linkini telefonunuzun tarayıcısında açın."
+        },
+        gifts: [],
+        messages: []
+      });
+    }
 
     const hiddenAuthors = await getHiddenAuthorIds(req.userId, org.parent_id);
 
@@ -623,7 +637,12 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
 
     res.json({
       success: true,
-      organization: hideMoneyFields(org),
+      organization: {
+        ...hideMoneyFields(org),
+        is_owner: isOwner,
+        is_protected: Boolean(guest_code),
+        guest_code: isOwner ? guest_code : undefined // davetli, aldığı kodu kendi cihazında tutar
+      },
       gifts: giftsWithComments,
       messages: maskedMessages
     });
@@ -654,7 +673,8 @@ router.post("/", requireAuth, async (req, res) => {
     visit_hours,
     maps_link,
     flower_link,
-    lang               // Organizasyon tercih dili (tr, en, de)
+    lang,              // Organizasyon tercih dili (tr, en, de)
+    guest_link         // Sayfa kodlu davet linkini destekliyor mu? Eski uygulama göndermez, listesi kodsuz açılır
   } = req.body;
 
   if (!type || !date || !city) {
@@ -711,32 +731,11 @@ router.post("/", requireAuth, async (req, res) => {
 
     const parentSlug = toCleanSlug(`${parent.first_name}-${parent.last_name}`);
 
-    // Örn: Zeynep Doğum 2027 -> zeynep-dogum-2027
-    const year = new Date(date).getFullYear();
-    const typeEnglish = type === "Doğum" ? "dogum" : type === "Sünnet" ? "sunnet" : type === "Yaş Günü" ? "yasgunu" : "mezuniyet";
-    const baseSlug = toCleanSlug(`${childName}-${typeEnglish}-${year}`);
-
-    // Kaçıncı yaş günü olduğunu başlığa ekle
-    let title = `${withTurkishGenitive(childName)} ${type} Organizasyonu`;
-    if (type === "Yaş Günü" && age_milestone) {
-      title = `${withTurkishGenitive(childName)} ${age_milestone}. Yaş Günü Kutlaması`;
-    }
-
     // Dili kontrol et ve varsayılan yap
     const activeLang = (lang === "en" || lang === "de") ? lang : "tr";
 
-    // Almanca/İngilizce başlık yerelleştirmesi
-    if (activeLang === "de") {
-      if (type === "Doğum") title = `Baby-Wunschliste von ${childName}`;
-      else if (type === "Yaş Günü") title = `${age_milestone ? `${age_milestone}. ` : ""}Geburtstagsfeier von ${childName}`;
-      else if (type === "Sünnet") title = `Beschneidungsfeier von ${childName}`;
-      else if (type === "Mezuniyet") title = `Abschlussfeier von ${childName}`;
-    } else if (activeLang === "en") {
-      if (type === "Doğum") title = `${childName}'s Baby Shower & Registry`;
-      else if (type === "Yaş Günü") title = `${childName}'s ${age_milestone ? `${toEnglishOrdinal(age_milestone)} ` : ""}Birthday Party`;
-      else if (type === "Sünnet") title = `${childName}'s Circumcision Celebration`;
-      else if (type === "Mezuniyet") title = `${childName}'s Graduation Party`;
-    }
+    const title = buildListTitle({ childName, type, ageMilestone: age_milestone, lang: activeLang });
+    const guestCode = guest_link ? randomKey() : null;
 
     // Aynı aile adresine eşzamanlı eklemeler InnoDB'de kilitlenmeye (deadlock) yol açar; sıraya sok
     const lockName = `org-slug-${crypto.createHash("sha1").update(parentSlug).digest("hex")}`;
@@ -748,15 +747,15 @@ router.post("/", requireAuth, async (req, res) => {
 
     // 2. Organizasyonu ekle. Rastgele ek çakışırsa yenisiyle tekrar dene
     const insertOrganization = (slug) => connection.query(
-      `INSERT INTO organizations (parent_id, child_id, type, slug, parent_slug, title, date, city, hospital, notes, age_milestone, surprise_mode, hospital_name, hospital_room, visit_hours, maps_link, flower_link, lang)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [parent_id, finalChildId, type, slug, parentSlug, title, date, city, hospital || null, notes || null, age_milestone || null, surprise_mode ? 1 : 0, hospital_name || null, hospital_room || null, visit_hours || null, maps_link || null, flower_link || null, activeLang]
+      `INSERT INTO organizations (parent_id, child_id, type, slug, parent_slug, title, date, city, hospital, notes, age_milestone, surprise_mode, hospital_name, hospital_room, visit_hours, maps_link, flower_link, lang, guest_code)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [parent_id, finalChildId, type, slug, parentSlug, title, date, city, hospital || null, notes || null, age_milestone || null, surprise_mode ? 1 : 0, hospital_name || null, hospital_room || null, visit_hours || null, maps_link || null, flower_link || null, activeLang, guestCode]
     );
 
     let slug;
     let orgId = null;
     for (let attempt = 1; orgId === null; attempt++) {
-      slug = `${baseSlug}-${randomSlugKey()}`;
+      slug = randomListSlug(type);
       try {
         const [orgResult] = await insertOrganization(slug);
         orgId = orgResult.insertId;
@@ -797,6 +796,7 @@ router.post("/", requireAuth, async (req, res) => {
       success: true,
       message: "Organizasyon ve hediye listesi başarıyla oluşturuldu.",
       url: `/${parentSlug}/${slug}`,
+      guest_code: guestCode,
       org_id: orgId
     });
   } catch (error) {
@@ -812,6 +812,63 @@ router.post("/", requireAuth, async (req, res) => {
       console.error("Slug lock release error:", releaseError.message);
       connection.destroy();
     }
+  }
+});
+
+// POST /api/organizations/:orgId/renew-link - Davet linkini yenile: eski link ve kod hemen geçersiz olur.
+// Kodsuz eski listeler de bu işlemle korumalı hale gelir.
+router.post("/:orgId/renew-link", requireAuth, async (req, res) => {
+  try {
+    const [[org]] = await pool.query("SELECT parent_id, parent_slug, slug, type FROM organizations WHERE id = ?", [req.params.orgId]);
+    if (!org || org.parent_id !== req.userId) {
+      return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+    }
+    if (SAMPLE_LISTS.has(`${org.parent_slug}/${org.slug}`)) {
+      return res.status(400).json({ success: false, error: "Ana sayfadaki örnek listenin linki değiştirilemez." });
+    }
+
+    const slug = randomListSlug(org.type);
+    const guestCode = randomKey();
+    await pool.query("UPDATE organizations SET slug = ?, guest_code = ? WHERE id = ?", [slug, guestCode, req.params.orgId]);
+    res.json({ success: true, parent_slug: org.parent_slug, slug, guest_code: guestCode });
+  } catch (error) {
+    console.error("Renew list link error:", error);
+    res.status(500).json({ success: false, error: "Link yenilenemedi. Lütfen tekrar deneyin." });
+  }
+});
+
+// PUT /api/organizations/:orgId/child-name - Çocuğun listelerde görünen adını değiştir (takma ad olabilir)
+router.put("/:orgId/child-name", requireAuth, async (req, res) => {
+  const name = String(req.body?.name || "").trim();
+  if (!name || name.length > 100) {
+    return res.status(400).json({ success: false, error: "Lütfen en fazla 100 karakterlik bir ad yazın." });
+  }
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[org]] = await connection.query("SELECT parent_id, child_id FROM organizations WHERE id = ?", [req.params.orgId]);
+    if (!org || org.parent_id !== req.userId) {
+      await connection.rollback();
+      return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+    }
+
+    await connection.query("UPDATE children SET name = ? WHERE id = ?", [name, org.child_id]);
+    // Ad, çocuğun bütün listelerinin başlığında geçer
+    const [lists] = await connection.query("SELECT id, type, age_milestone, lang FROM organizations WHERE child_id = ?", [org.child_id]);
+    for (const list of lists) {
+      await connection.query("UPDATE organizations SET title = ? WHERE id = ?", [
+        buildListTitle({ childName: name, type: list.type, ageMilestone: list.age_milestone, lang: list.lang }), list.id
+      ]);
+    }
+    await connection.commit();
+    res.json({ success: true, child_id: org.child_id, name });
+  } catch (error) {
+    await connection.rollback();
+    console.error("Rename child error:", error);
+    res.status(500).json({ success: false, error: "Ad değiştirilemedi. Lütfen tekrar deneyin." });
+  } finally {
+    connection.release();
   }
 });
 

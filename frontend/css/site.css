@@ -118,3 +118,11 @@ h1, h2, h3 { letter-spacing: -.018em; text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Ana sayfada davet linkini açma (yalnızca uygulamada görünür) */
+.app-invite { margin: 22px 0 18px; max-width: 460px; }
+.app-invite[hidden] { display: none; }
+.app-invite label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.app-invite > div { display: flex; gap: 8px; }
+.app-invite input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; font: inherit; font-size: 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--text); }
+.app-invite button { height: 48px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--pink-dark); background: #fff; border: 1px solid var(--pink-border); border-radius: 10px; cursor: pointer; }

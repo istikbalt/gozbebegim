@@ -3,6 +3,10 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
 const { requireAuth } = require("../middleware/auth");
+const { createAttemptLimit } = require("../utils/attemptLimit");
+
+// Çember üyeleri listelerin davet linklerini gördüğü için kısa davet kodu denenerek bulunamamalı
+const wrongInviteCodes = createAttemptLimit(20);
 
 // Çember verileri yalnızca oturum açmış üyelere açıktır; kimlik istek gövdesinden değil oturumdan alınır
 router.use(requireAuth);
@@ -72,12 +76,17 @@ router.post("/join", async (req, res) => {
     return res.status(400).json({ success: false, error: "Lütfen davet kodunu girin." });
   }
 
+  if (wrongInviteCodes.isBlocked(req)) {
+    return res.status(429).json({ success: false, error: "Çok fazla yanlış kod denendi. Lütfen bir saat sonra tekrar deneyin." });
+  }
+
   const codeUpper = String(invite_code).trim().toUpperCase();
 
   try {
     // Çemberi bul
     const [circles] = await pool.query("SELECT * FROM family_circles WHERE invite_code = ?", [codeUpper]);
     if (circles.length === 0) {
+      wrongInviteCodes.recordFailure(req);
       return res.status(404).json({ success: false, error: "Geçersiz davet kodu! Lütfen kontrol edin." });
     }
 
@@ -166,7 +175,7 @@ router.get("/events/:circleId", async (req, res) => {
 
     // Çember üyelerinin çocuklarına ait aktif organizasyonların yalnızca takvim alanlarını getir
     const [events] = await pool.query(
-      `SELECT o.id, o.type, o.title, o.date, o.city, o.slug, o.parent_slug, c.name AS child_name,
+      `SELECT o.id, o.type, o.title, o.date, o.city, o.slug, o.parent_slug, o.guest_code, c.name AS child_name,
               u.first_name AS parent_first_name, u.last_name AS parent_last_name
        FROM circle_members cm
        JOIN children c ON cm.user_id = c.parent_id

@@ -272,8 +272,8 @@
       nav { padding: 0 1rem; }
     }
   </style>
-  <link rel="stylesheet" href="/css/site.css?v=1" />
-  <link rel="stylesheet" href="/css/app.css?v=2" />
+  <link rel="stylesheet" href="/css/site.css?v=2" />
+  <link rel="stylesheet" href="/css/app.css?v=3" />
 </head>
 <body>
 
@@ -306,7 +306,7 @@
   <div class="dash-tabs">
     <span id="tabLists" onclick="switchDashboardTab('lists')" style="font-weight: 700; font-size: 14px; color: var(--pink); border-bottom: 2px solid var(--pink); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_lists">Listelerim</span>
     <span id="tabChest" onclick="switchDashboardTab('chest')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_chest">Takı Sandığı</span>
-    <span id="tabAi" onclick="switchDashboardTab('ai')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_ai">AI Hediye Asistanı</span>
+    <span id="tabAi" onclick="switchDashboardTab('ai')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_ai">Hediye Asistanı</span>
     <span id="tabCircles" onclick="switchDashboardTab('circles')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_circles">Aile Çemberim</span>
     <span id="tabAccount" onclick="switchDashboardTab('account')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_account">Hesap</span>
     <span id="tabCatcher" onclick="switchDashboardTab('catcher')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_catcher">Müşteri Bulucu</span>
@@ -393,11 +393,11 @@
     </div>
   </div>
 
-  <!-- 3. AI Hediye Öneri Bölümü -->
+  <!-- 3. Hediye Öneri Bölümü -->
   <div id="sectionAi" style="display: none; flex-direction: column; gap: 1.25rem;">
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 12px;">
       <h3 style="font-size: 15px; font-weight: 700; color: var(--pink-dark); display: flex; align-items: center; gap: 6px;">
-        AI Hediye Asistanı
+        Hediye Asistanı
       </h3>
       <div style="font-size: 12px; color: var(--text-sec); line-height: 1.5;">
         Çocuğunuzun yaşına, ilgi alanlarına ve bütçenize göre hediye önerileri alın. Beğendiğiniz hediyeleri tek tıkla ihtiyaç listenize ekleyin.
@@ -419,15 +419,14 @@
       </div>
       
       <button onclick="getAISuggestions()" style="background: var(--pink); color: white; border: none; padding: 10px; border-radius: 20px; font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: center; margin-top: 6px;">
-        AI Hediye Önerilerini Getir
+        Hediye Önerilerini Getir
       </button>
     </div>
 
-    <!-- AI Öneriler Sonuç Paneli -->
+    <!-- Öneri Sonuç Paneli -->
     <div id="aiResultsBox" style="display: none; background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; flex-direction: column; gap: 12px;">
       <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: var(--border); padding-bottom: 8px;">
-        <h4 style="font-size: 14px; font-weight: 700; color: var(--text);">AI Önerileri</h4>
-        <span style="font-size: 11px; color: var(--pink-dark); background: var(--pink-light); padding: 3px 8px; border-radius: 12px; font-weight: 700;" id="aiEngineLabel">AI Engine</span>
+        <h4 style="font-size: 14px; font-weight: 700; color: var(--text);">Öneriler</h4>
       </div>
       <div id="aiSuggestionsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
@@ -528,9 +527,9 @@
   </div>
 </div>
 
-  <script src="/js/config.js?v=6"></script>
+  <script src="/js/config.js?v=8"></script>
   <script src="/js/alerts.js?v=4"></script>
-  <script src="/js/i18n.js?v=11"></script>
+  <script src="/js/i18n.js?v=12"></script>
 <script>
   // Auth Kontrolü
   const userData = localStorage.getItem("user");
@@ -633,7 +632,7 @@
         day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
       });
 
-      const fullUrl = window.getShareLink(org.parent_slug, org.slug);
+      const fullUrl = window.getShareLink(org.parent_slug, org.slug, org.guest_code);
 
       // Translate organization type
       let typeTranslated = org.type;
@@ -674,8 +673,54 @@
             <a href="${window.getProfileLink(org.parent_slug, org.slug)}" class="btn-view">${getTransVal("dash_view_page", "Sayfayı Gör")}</a>
           </div>
         </div>
+        <div class="org-privacy">
+          <p>${org.guest_code
+            ? `${getTransVal("dash_protected", "Korumalı: yalnızca davet linkinizi alanlar görebilir.")} ${getTransVal("dash_code", "Davetli kodu:")} <strong>${escapeHtml(org.guest_code.replace(/^(.{4})(.+)$/, "$1-$2"))}</strong>`
+            : getTransVal("dash_unprotected", "Bu liste henüz korumalı değil: linki bilen herkes açabilir.")}</p>
+          <div>
+            <button type="button" onclick="renewLink(${org.id}, this)">${org.guest_code ? getTransVal("dash_renew", "Linki yenile") : getTransVal("dash_protect", "Korumaya al")}</button>
+            <button type="button" onclick="renameChild(${org.id}, this)">${getTransVal("dash_rename", "Görünen adı değiştir")}</button>
+          </div>
+        </div>
       `;
       container.appendChild(card);
+    });
+  }
+
+  function sendListChange(path, method, body, button) {
+    button.disabled = true;
+    return fetch(`/api/organizations/${path}`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(parseAuthResponse)
+      .catch(() => ({ success: false }))
+      .then(data => {
+        button.disabled = false;
+        if (!data.success) alert(data.error || getTransVal("dash_change_failed", "İşlem yapılamadı. Lütfen tekrar deneyin."));
+        return data;
+      });
+  }
+
+  // Yeni link ve kod üretir; eski linkle liste artık açılmaz
+  function renewLink(orgId, button) {
+    if (!confirm(getTransVal("dash_renew_confirm", "Eski link hemen kapanır ve kimse onunla listeyi açamaz. Misafirlerinize yeni linki göndermeniz gerekir. Devam edilsin mi?"))) return;
+    sendListChange(`${orgId}/renew-link`, "POST", {}, button).then(data => {
+      if (!data.success) return;
+      Object.assign(myOrganizations.find(o => o.id === orgId), { parent_slug: data.parent_slug, slug: data.slug, guest_code: data.guest_code });
+      renderOrganizations(myOrganizations);
+      alert(getTransVal("dash_renewed", "Yeni linkiniz hazır. WhatsApp'ta Paylaş düğmesiyle misafirlerinize gönderebilirsiniz."));
+    });
+  }
+
+  function renameChild(orgId, button) {
+    const org = myOrganizations.find(o => o.id === orgId);
+    const oldName = org.child_name;
+    const name = (prompt(getTransVal("dash_rename_prompt", "Listede hangi ad görünsün? Minik Prenses gibi bir takma ad da yazabilirsiniz."), oldName) || "").trim();
+    if (!name || name === oldName) return;
+    sendListChange(`${orgId}/child-name`, "PUT", { name }, button).then(data => {
+      if (!data.success) return;
+      myOrganizations.forEach(o => { if (o.child_id === data.child_id) o.child_name = data.name; });
+      renderOrganizations(myOrganizations);
+      const inNote = (org.notes || "").toLocaleLowerCase("tr").includes(oldName.toLocaleLowerCase("tr"));
+      if (inNote) alert(getTransVal("dash_rename_note", "Ad değişti. Aile notunuzda eski ad hâlâ geçiyor, davetliler onu görebilir."));
     });
   }
 
@@ -711,17 +756,9 @@
     const text = document.getElementById("searchInput").value.trim();
     if (!text) return;
 
-    const link = (text.match(/(?:https?:\/\/|(?:www\.)?gozbebegim\.com\/)\S+/i) || [text])[0];
-    const path = link.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "");
-    const parts = path.split("/").filter(Boolean);
-    if (parts.length > 2) parts.shift();
-    if (["tr", "en", "de"].includes(parts[0])) parts.shift();
-
-    if (parts.length !== 2 || !parts.every(part => /^[a-z0-9-]+$/i.test(part))) {
+    if (!window.openInviteText(text)) {
       alert(getTransVal("dash_search_invalid", "Bu link bir davet listesine ait görünmüyor. Lütfen sana gönderilen linkin tamamını yapıştır."));
-      return;
     }
-    window.location.href = window.getProfileLink(parts[0], parts[1]);
   }
 
   document.getElementById("searchInput").addEventListener("keypress", e => {
@@ -964,7 +1001,7 @@
     const container = document.getElementById("aiSuggestionsContainer");
 
     resultsBox.style.display = "block";
-    container.innerHTML = '<div style="text-align: center; color: var(--text-sec); font-size: 12.5px; padding: 20px;">AI en uygun premium hediye önerilerini analiz ediyor...</div>';
+    container.innerHTML = '<div style="text-align: center; color: var(--text-sec); font-size: 12.5px; padding: 20px;">Size uygun hediye önerileri hazırlanıyor...</div>';
 
     fetch("/api/ai/suggest", {
       method: "POST",
@@ -974,7 +1011,6 @@
     .then(res => res.json())
     .then(data => {
       if (data.success) {
-        document.getElementById("aiEngineLabel").textContent = data.source;
         renderAISuggestions(data.suggestions, orgId);
       } else {
         container.innerHTML = '<div style="text-align: center; color: red; font-size: 12px; padding: 20px;">Öneriler yüklenemedi.</div>';
@@ -1187,7 +1223,7 @@
             </div>
             <div style="text-align: right; display: flex; flex-direction: column; gap: 3px; align-items: flex-end;">
               <span style="font-size: 12px; font-weight: 700; color: var(--pink);">${formattedDate}</span>
-              <a href="${window.getProfileLink(e.parent_slug, e.slug)}" style="font-size: 10px; font-weight: 700; color: var(--pink-dark); text-decoration: none; background: var(--pink-light); padding: 3px 8px; border-radius: 10px;">Listeyi Gör &rarr;</a>
+              <a href="${window.getProfileLink(e.parent_slug, e.slug, e.guest_code)}" style="font-size: 10px; font-weight: 700; color: var(--pink-dark); text-decoration: none; background: var(--pink-light); padding: 3px 8px; border-radius: 10px;">Listeyi Gör &rarr;</a>
             </div>
           `;
           container.appendChild(item);

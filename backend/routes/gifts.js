@@ -6,6 +6,13 @@ const { hasBlockedWords, BLOCKED_WORDS_ERROR } = require("../utils/wordFilter");
 const { addGroupBuyerNames } = require("../utils/participants");
 const { isBlockedByOwner, BLOCKED_BY_OWNER_ERROR } = require("../utils/blocks");
 
+const { requireListAccess } = require("../utils/guestAccess");
+
+const orgOfGift = async (req) => (await pool.query("SELECT org_id FROM gifts WHERE id = ?", [req.params.giftId]))[0][0]?.org_id;
+const orgOfComment = async (req) => (await pool.query(
+  "SELECT g.org_id FROM gift_comments c JOIN gifts g ON c.gift_id = g.id WHERE c.id = ?", [req.params.commentId]
+))[0][0]?.org_id;
+
 const ANONYMOUS_LABEL = "🎁 Sürpriz Misafir";
 
 // Yorumu yazan kişi düzenleyip silebilir; liste sahibi ebeveyn yalnızca silebilir
@@ -33,7 +40,7 @@ function requireCommentAccess({ allowOwner }) {
 }
 
 // POST /api/gifts - Manuel hediye ekleme (Misafir veya Ebeveyn listeye olmayan bir hediye eklediğinde)
-router.post("/", optionalAuth, async (req, res) => {
+router.post("/", optionalAuth, requireListAccess(req => req.body?.org_id), async (req, res) => {
   const { org_id, name, category, buyer_name, buyer_phone, is_anonymous, is_bought } = req.body;
 
   if (!org_id || !name || !category) {
@@ -71,7 +78,7 @@ router.post("/", optionalAuth, async (req, res) => {
 });
 
 // POST /api/gifts/buy/:giftId - Hediyeyi Rezerve Et / Biri Alacak Olarak İşaretle (Aşama 1)
-router.post("/buy/:giftId", optionalAuth, async (req, res) => {
+router.post("/buy/:giftId", optionalAuth, requireListAccess(orgOfGift), async (req, res) => {
   const { giftId } = req.params;
   const { buyer_name, buyer_phone, is_anonymous } = req.body;
 
@@ -247,7 +254,7 @@ router.post("/bought/:giftId", requireAuth, async (req, res) => {
 });
 
 // POST /api/gifts/comment/:giftId - Hediyenin altına mikro yorum yaz (veya cevap yaz)
-router.post("/comment/:giftId", optionalAuth, async (req, res) => {
+router.post("/comment/:giftId", optionalAuth, requireListAccess(orgOfGift), async (req, res) => {
   const { giftId } = req.params;
   const { user_name, comment, parent_id } = req.body;
 
@@ -289,7 +296,7 @@ router.post("/comment/:giftId", optionalAuth, async (req, res) => {
 });
 
 // POST /api/gifts/comment/:commentId/react - Hediye altı yoruma tepki ekle (like veya laugh)
-router.post("/comment/:commentId/react", async (req, res) => {
+router.post("/comment/:commentId/react", optionalAuth, requireListAccess(orgOfComment), async (req, res) => {
   const { commentId } = req.params;
   const { type } = req.body; // 'like' veya 'laugh'
 

@@ -5,6 +5,7 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 const express = require("express");
 const cors = require("cors");
 const pool = require("./database/db");
+const { SAMPLE_LISTS } = require("./utils/sampleLists");
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -28,17 +29,12 @@ function getOccasionOgImage(type) {
   return "https://gozbebegim.com/assets/occasion-dogum.jpg";
 }
 
-// Ana sayfada gösterilen örnek listeler; diğer listeler arama motorlarına kapalıdır
-const SAMPLE_LISTS = new Set([
-  "ayse-demir/zeynep-dogum-2027",
-  "elif-kaya/efe-yasgunu-2027",
-  "merve-yilmaz/kaan-sunnet-2027"
-]);
-
 async function renderProfileWithMeta(req, res) {
   const { parentSlug, orgSlug } = req.params;
+  // Aile listelerinde sayfa başlığı ve WhatsApp önizlemesi hep geneldir: çocuğun adı, yeri ve notu yazılmaz
   if (!SAMPLE_LISTS.has(`${parentSlug}/${orgSlug}`)) {
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return res.sendFile(PROFIL_HTML_PATH);
   }
   try {
     const html = fs.readFileSync(PROFIL_HTML_PATH, "utf8");
@@ -125,6 +121,7 @@ app.use("/api/upload", require("./routes/upload"));
 app.use("/api/gifting", require("./routes/gifting"));
 app.use("/api/ai", require("./routes/ai"));
 app.use("/api/circles", require("./routes/circles"));
+app.use("/api/admin", require("./routes/admin"));
 app.use("/api/moderation", require("./routes/moderation"));
 
 // --- CLEAN HTML ROUTES (Ugly .html uzantılarını gizlemek için - Çoklu Dil Destekli) ---
@@ -143,6 +140,12 @@ const cleanRoutes = [
   "/gizlilik-politikasi", "/tr/gizlilik-politikasi", "/en/gizlilik-politikasi", "/de/gizlilik-politikasi",
   "/kullanim-kosullari", "/tr/kullanim-kosullari", "/en/kullanim-kosullari", "/de/kullanim-kosullari"
 ];
+
+// Site sahibinin sayfası: veriler yalnızca yetkili oturuma döner
+app.get("/yonetim", (req, res) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+  res.sendFile(path.join(FRONTEND_DIR, "yonetim.html"));
+});
 
 app.get(cleanRoutes, (req, res) => {
   const cleanPath = req.path.replace(/\/(tr|en|de)/, "");

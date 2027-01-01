@@ -741,3 +741,14 @@
       .whatsapp-share-btn { width: 100%; }
       .viral-footer-btn { width: 100%; text-align: center; }
     }
+
+/* Davetli kodu ekranı */
+[hidden] { display: none !important; }
+.list-gate { max-width: 440px; margin: 0 auto; padding: 56px 20px; }
+.list-gate h1 { font-family: 'Playfair Display', serif; font-weight: 500; font-size: 28px; line-height: 1.25; margin-bottom: 12px; }
+.list-gate p { font-size: 17px; line-height: 1.55; color: var(--text-sec); }
+.list-gate form { margin-top: 28px; display: grid; gap: 8px; }
+.list-gate label { font-size: 15px; font-weight: 600; }
+.list-gate input { font: inherit; font-size: 20px; letter-spacing: 1px; height: 52px; padding: 0 14px; border: 1px solid #b9aab1; border-radius: 10px; background: #fff; color: var(--text); width: 100%; }
+.list-gate .gate-error { font-size: 15px; color: #b3261e; }
+.list-gate .buy-btn { margin-top: 8px; min-height: 52px; font-size: 17px; width: 100%; }

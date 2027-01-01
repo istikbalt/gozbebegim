@@ -200,3 +200,13 @@ body[data-occasion="mezuniyet"] .cover { background-image: url(/assets/occasion-
 .btn-danger-outline { background: #fff; color: #b3261e; align-self: flex-start; }
 button.reply-act { background: none; border: 0; padding: 6px 0; font: inherit; }
 .gc-input-box-container input { min-width: 0; }
+
+/* Liste kartında gizlilik satırı */
+.org-privacy { border-top: 1px solid var(--line, #e8e0e4); margin-top: 14px; padding-top: 12px; font-size: 14px; line-height: 1.5; color: var(--text-sec); }
+.org-privacy strong { color: var(--text); white-space: nowrap; }
+.org-privacy button { font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; padding: 10px 16px 6px 0; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Liste açma sayfasındaki gizlilik sözü */
+.privacy-promise { border-top: 1px solid var(--line, #e8e0e4); padding-top: 18px; font-size: 14.5px; line-height: 1.55; color: var(--text-sec); }
+.privacy-promise h2 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.privacy-promise ul { padding-left: 18px; display: grid; gap: 4px; }
