@@ -39,10 +39,17 @@
     return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   }
 
+  // Uygulamada sayfa adresi telefona özeldir; paylaşırken sitedeki adresi kullan
+  function shareLink() {
+    return window.GozbebegimAppConfig.isApp ? window.getShareLink(parentSlug, orgSlug) : window.location.href;
+  }
+
   // Yalnızca http(s) adreslerine izin verir (javascript: vb. bağlantılar boş döner)
   function safeUrl(value) {
     try {
-      return ["http:", "https:"].includes(new URL(value, window.location.href).protocol) ? value : "";
+      // Sunucudaki /uploads/ dosyaları uygulamada sitenin adresinden yüklenir
+      const url = String(value).startsWith("/uploads/") ? window.GozbebegimAppConfig.apiBase + value : value;
+      return ["http:", "https:"].includes(new URL(url, window.location.href).protocol) ? url : "";
     } catch (e) {
       return "";
     }
@@ -510,7 +517,7 @@
       formData.append("file", file);
 
       const xhr = new XMLHttpRequest();
-      xhr.open("POST", "/api/upload", true);
+      xhr.open("POST", `${window.GozbebegimAppConfig.apiBase}/api/upload`, true);
       const user = JSON.parse(localStorage.getItem("user") || "null");
       if (user && user.token) xhr.setRequestHeader("Authorization", `Bearer ${user.token}`);
 
@@ -2028,7 +2035,7 @@
   }
 
   function copyUrl() {
-    navigator.clipboard.writeText(window.location.href).catch(()=>{});
+    navigator.clipboard.writeText(shareLink()).catch(()=>{});
     const hint = document.getElementById("copyHint");
     hint.textContent = "Kopyalandı ✓";
     hint.style.color = "var(--green-txt)";
@@ -2039,10 +2046,10 @@
     const activeLang = document.documentElement.lang || localStorage.getItem("preferred_language") || "tr";
     const title = (orgData && orgData.title) ? orgData.title : "gözbebeğim.com";
     const msg = activeLang === "en"
-      ? `${title}\nBrowse our gift registry and leave a memory here:\n${window.location.href}`
+      ? `${title}\nBrowse our gift registry and leave a memory here:\n${shareLink()}`
       : activeLang === "de"
-      ? `${title}\nHier findet ihr unsere Wunschliste und das Gästebuch:\n${window.location.href}`
-      : `${title}\nAynı hediyeden iki tane alınmaması için ihtiyaç listemizi ve anı sayfamızı burada topladık:\n${window.location.href}`;
+      ? `${title}\nHier findet ihr unsere Wunschliste und das Gästebuch:\n${shareLink()}`
+      : `${title}\nAynı hediyeden iki tane alınmaması için ihtiyaç listemizi ve anı sayfamızı burada topladık:\n${shareLink()}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   }
 

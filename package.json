@@ -1,14 +1,15 @@
 {
   "scripts": {
-    "start": "node backend/server.js"
+    "start": "node backend/server.js",
+    "capacitor:copy:after": "node scripts/prepare-app.js"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.3.4",
+    "@capacitor/cli": "^8.7.2",
     "jsdom": "^29.1.1"
   },
   "dependencies": {
-    "@capacitor/android": "^8.3.4",
-    "@capacitor/core": "^8.3.4",
-    "@capacitor/ios": "^8.3.4"
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2"
   }
 }

@@ -54,15 +54,27 @@
     return `/${parentSlug}/${orgSlug}`;
   };
 
+  // Paylaşılan linkler uygulamada da her zaman sitenin gerçek adresini göstermeli
+  window.getShareLink = function(parentSlug, orgSlug) {
+    return `${isApp ? API_BASE_URL : window.location.origin}/${parentSlug}/${orgSlug}`;
+  };
+
   // Export helper to map clean routes to .html files for native apps
   window.getRouteLink = function(path) {
     if (isApp) {
-      if (path === "/" || path === "") {
-        return "/index.html";
+      // ?type=... gibi ekleri koru, /tr /en /de önekini at
+      const [, pathname, suffix] = path.match(/^([^?#]*)(.*)$/);
+      const parts = pathname.split("/").filter(Boolean);
+      if (["tr", "en", "de"].includes(parts[0])) parts.shift();
+      if (parts.length === 0) {
+        return `/index.html${suffix}`;
       }
-      const cleanPath = path.startsWith("/") ? path.slice(1) : path;
-      if (['login', 'signup', 'dashboard', 'create-organization', 'hakkimizda', 'iletisim', 'forgot-password'].includes(cleanPath)) {
-        return `/${cleanPath}.html`;
+      if (parts.length === 1 && !parts[0].includes(".")) {
+        return `/${parts[0]}.html${suffix}`;
+      }
+      // /ayse-demir/zeynep-dogum-2027 gibi liste adresleri
+      if (parts.length === 2 && parts.every(part => /^[a-z0-9-]+$/i.test(part))) {
+        return window.getProfileLink(parts[0], parts[1]);
       }
     }
     return path;
