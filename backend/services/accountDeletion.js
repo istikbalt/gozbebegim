@@ -10,7 +10,7 @@ async function deleteAccount(userId) {
   let media = [];
   try {
     await conn.beginTransaction();
-    const [[user]] = await conn.query("SELECT * FROM users WHERE id = ? FOR UPDATE", [userId]);
+    const [[user]] = await conn.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [userId]);
     if (!user) {
       await conn.rollback();
       return false;
@@ -30,24 +30,16 @@ async function deleteAccount(userId) {
     await conn.query("DELETE FROM gift_comments WHERE user_id = ?", [userId]);
     await conn.query("DELETE FROM general_messages WHERE user_id = ?", [userId]);
 
-    // Kayıtlar hesapla, telefonla veya e-postayla eşleşebilir
-    const contacts = [user.phone_number, user.email].filter(Boolean);
-    const fullName = `${user.first_name} ${user.last_name}`.trim();
+    // Yalnızca hesaba bağlı kayıtlar değişir. Telefon ve e-posta doğrulanmadığı için onlarla eşleştirilmez:
+    // yoksa biri başkasının numarasıyla kaydolup onun kayıtlarını silebilir.
     await conn.query(
       `UPDATE gifts
-         SET buyer_name = CASE WHEN is_group THEN REPLACE(buyer_name, ?, ?) WHEN buyer_name IS NULL THEN NULL ELSE ? END,
-             gift_photo = CASE WHEN buyer_user_id = ? THEN NULL ELSE gift_photo END,
-             buyer_phone = NULL, buyer_user_id = NULL
-       WHERE buyer_user_id = ? OR (buyer_user_id IS NULL AND buyer_phone IN (?))`,
-      [fullName, DELETED_NAME, DELETED_NAME, userId, userId, contacts.length ? contacts : [null]]
+         SET buyer_name = CASE WHEN is_group OR buyer_name IS NULL THEN buyer_name ELSE ? END,
+             gift_photo = NULL, buyer_phone = NULL, buyer_user_id = NULL
+       WHERE buyer_user_id = ?`,
+      [DELETED_NAME, userId]
     );
-    if (contacts.length) {
-      await conn.query(
-        "UPDATE gold_and_cash_gifts SET buyer_name = ?, buyer_phone = '' WHERE buyer_phone IN (?)",
-        [DELETED_NAME, contacts]
-      );
-    }
-    if (user.email) await conn.query("DELETE FROM contact_messages WHERE email = ?", [user.email]);
+    await conn.query("UPDATE gift_participants SET name = ?, user_id = NULL WHERE user_id = ?", [DELETED_NAME, userId]);
 
     // Kurduğu aile çemberi, başka üye varsa en eski üyeye geçer
     const [circles] = await conn.query("SELECT id FROM family_circles WHERE creator_id = ?", [userId]);

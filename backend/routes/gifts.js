@@ -3,6 +3,7 @@ const router = express.Router();
 const pool = require("../database/db");
 const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
 const { hasBlockedWords, BLOCKED_WORDS_ERROR } = require("../utils/wordFilter");
+const { addGroupBuyerNames } = require("../utils/participants");
 const { isBlockedByOwner, BLOCKED_BY_OWNER_ERROR } = require("../utils/blocks");
 
 const ANONYMOUS_LABEL = "🎁 Sürpriz Misafir";
@@ -95,26 +96,35 @@ router.post("/buy/:giftId", optionalAuth, async (req, res) => {
     }
 
     if (gift.is_group) {
-      // Grup hediyesi katkısı: her katılımcı kendi gizlilik seçimine göre listelenir.
-      // Kontenjan ve isim listesi tek UPDATE içinde güncellenir ki eşzamanlı katılımlar birbirini ezmesin.
+      // Grup hediyesi katkısı: her katılımcı kendi gizlilik seçimine göre, hesabıyla birlikte ayrı satırda tutulur.
+      // Kontenjan UPDATE içinde denetlenir ki eşzamanlı katılımlar hedefi aşmasın.
       const participant = is_anonymous ? ANONYMOUS_LABEL : buyer_name;
-      const [result] = await pool.query(
-        `UPDATE gifts 
-         SET is_bought = CASE WHEN group_current + 1 >= group_target THEN 2 ELSE 0 END,
-             group_current = group_current + 1,
-             buyer_name = CASE WHEN buyer_name IS NULL OR buyer_name = '' THEN ? ELSE CONCAT(buyer_name, ' · ', ?) END,
-             buyer_phone = ?, buyer_user_id = ?, is_anonymous = 0
-         WHERE id = ? AND is_bought <> 2 AND group_current < group_target`,
-        [participant, participant, buyer_phone || null, req.userId, giftId]
-      );
-      if (result.affectedRows === 0) {
-        return res.status(409).json({ success: false, error: "Bu grup hediyesi zaten tamamlanmış." });
+      const conn = await pool.getConnection();
+      let updated;
+      try {
+        await conn.beginTransaction();
+        const [result] = await conn.query(
+          `UPDATE gifts 
+           SET is_bought = CASE WHEN group_current + 1 >= group_target THEN 2 ELSE 0 END,
+               group_current = group_current + 1,
+               buyer_phone = ?, buyer_user_id = ?, is_anonymous = 0
+           WHERE id = ? AND is_bought <> 2 AND group_current < group_target`,
+          [buyer_phone || null, req.userId, giftId]
+        );
+        if (result.affectedRows === 0) {
+          await conn.rollback();
+          return res.status(409).json({ success: false, error: "Bu grup hediyesi zaten tamamlanmış." });
+        }
+        await conn.query("INSERT INTO gift_participants (gift_id, user_id, name) VALUES (?, ?, ?)", [giftId, req.userId, participant]);
+        const [rows] = await conn.query("SELECT id, is_group, group_current, is_bought, buyer_name FROM gifts WHERE id = ?", [giftId]);
+        updated = await addGroupBuyerNames(rows, conn);
+        await conn.commit();
+      } catch (error) {
+        await conn.rollback();
+        throw error;
+      } finally {
+        conn.release();
       }
-
-      const [updated] = await pool.query(
-        "SELECT group_current, is_bought, buyer_name FROM gifts WHERE id = ?",
-        [giftId]
-      );
 
       res.json({
         success: true,
@@ -183,6 +193,10 @@ router.post("/release/:giftId", requireAuth, async (req, res) => {
 router.post("/bought/:giftId", requireAuth, async (req, res) => {
   const { giftId } = req.params;
   const { gift_link, gift_photo, buyer_name, is_anonymous } = req.body;
+
+  if (hasBlockedWords(buyer_name)) {
+    return res.status(400).json({ success: false, error: BLOCKED_WORDS_ERROR });
+  }
 
   try {
     const [gifts] = await pool.query("SELECT * FROM gifts WHERE id = ?", [giftId]);

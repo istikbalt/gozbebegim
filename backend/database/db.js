@@ -197,6 +197,16 @@ async function initDatabase(attempt = 1) {
       FOREIGN KEY (\`org_id\`) REFERENCES \`organizations\`(\`id\`) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
+    `CREATE TABLE IF NOT EXISTS \`gift_participants\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`gift_id\` INT NOT NULL,
+      \`user_id\` INT DEFAULT NULL,
+      \`name\` VARCHAR(255) NOT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (\`gift_id\`) REFERENCES \`gifts\`(\`id\`) ON DELETE CASCADE,
+      FOREIGN KEY (\`user_id\`) REFERENCES \`users\`(\`id\`) ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
     `CREATE TABLE IF NOT EXISTS \`user_blocks\` (
       \`id\` INT AUTO_INCREMENT PRIMARY KEY,
       \`blocker_id\` INT NOT NULL,
@@ -210,13 +220,14 @@ async function initDatabase(attempt = 1) {
 
     `CREATE TABLE IF NOT EXISTS \`content_reports\` (
       \`id\` INT AUTO_INCREMENT PRIMARY KEY,
-      \`content_type\` ENUM('message', 'comment') NOT NULL,
+      \`content_type\` ENUM('message', 'comment', 'gift') NOT NULL,
       \`content_id\` INT NOT NULL,
       \`org_id\` INT NOT NULL,
       \`author_id\` INT DEFAULT NULL,
       \`reporter_id\` INT DEFAULT NULL,
       \`reason\` VARCHAR(30) NOT NULL,
       \`status\` ENUM('Open', 'Removed', 'Kept') DEFAULT 'Open',
+      \`notified\` TINYINT(1) DEFAULT 0,
       \`review_token_hash\` CHAR(64) NOT NULL UNIQUE,
       \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       KEY \`content\` (\`content_type\`, \`content_id\`),
@@ -278,7 +289,7 @@ async function initDatabase(attempt = 1) {
     // Fix legacy Turkish hyphenated slugs on sample registries if present
     await pool.query("UPDATE `organizations` SET `parent_slug` = 'ayse-demir' WHERE `parent_slug` = 'ay-e-demir'");
     await pool.query("UPDATE `organizations` SET `parent_slug` = 'merve-yilmaz' WHERE `parent_slug` = 'merve-y-lmaz'");
-    console.log("[DB] Schema verified & initialized successfully (all 14 tables ready).");
+    console.log("[DB] Schema verified & initialized successfully (all 15 tables ready).");
   } catch (err) {
     console.error(`[DB] Initialization attempt ${attempt} failed:`, err.message);
     if (attempt < 5) {

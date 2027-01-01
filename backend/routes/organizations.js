@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
 const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
+const { addGroupBuyerNames } = require("../utils/participants");
 const { getHiddenAuthorIds } = require("../utils/blocks");
 const { moneyGiftsEnabled, requireMoneyGifts, hideMoneyFields } = require("../utils/features");
 const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
@@ -534,10 +535,11 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
     const hiddenAuthors = await getHiddenAuthorIds(req.userId, org.parent_id);
 
     // İlgili hediyeleri getir
-    const [gifts] = await pool.query(
+    const [giftRows] = await pool.query(
       "SELECT * FROM gifts WHERE org_id = ? ORDER BY is_bought ASC, created_at DESC",
       [org.id]
     );
+    const gifts = await addGroupBuyerNames(giftRows);
 
     // Hediye yorumlarını getir
     const giftIds = gifts.map(g => g.id);
@@ -574,6 +576,7 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
 
       return {
         ...maskedGift,
+        can_report_photo: Boolean(g.gift_photo) && !(req.userId && g.buyer_user_id === req.userId),
         can_release: g.is_bought === 1 && !g.is_group && Boolean(req.userId) &&
           (g.buyer_user_id === req.userId || org.parent_id === req.userId),
         comments: filteredComments

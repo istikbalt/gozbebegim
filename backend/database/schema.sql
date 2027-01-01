@@ -171,16 +171,28 @@ CREATE TABLE IF NOT EXISTS `user_blocks` (
 -- 12. Content Reports table (Mesaj ve yorum şikâyetleri)
 CREATE TABLE IF NOT EXISTS `content_reports` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `content_type` ENUM('message', 'comment') NOT NULL,
+  `content_type` ENUM('message', 'comment', 'gift') NOT NULL,
   `content_id` INT NOT NULL,
   `org_id` INT NOT NULL,
   `author_id` INT DEFAULT NULL,
   `reporter_id` INT DEFAULT NULL,
   `reason` VARCHAR(30) NOT NULL,
   `status` ENUM('Open', 'Removed', 'Kept') DEFAULT 'Open',
+  `notified` TINYINT(1) DEFAULT 0,
   `review_token_hash` CHAR(64) NOT NULL UNIQUE,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   KEY `content` (`content_type`, `content_id`),
   FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON DELETE CASCADE,
   FOREIGN KEY (`reporter_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 13. Gift Participants table (Grup hediyesi katılımcıları)
+CREATE TABLE IF NOT EXISTS `gift_participants` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `gift_id` INT NOT NULL,
+  `user_id` INT DEFAULT NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (`gift_id`) REFERENCES `gifts`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

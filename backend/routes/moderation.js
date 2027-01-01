@@ -5,6 +5,7 @@ const pool = require("../database/db");
 const { optionalAuth, requireAuth } = require("../middleware/auth");
 const { escapeHtml } = require("../utils/html");
 const { sendEmail } = require("../services/mailer");
+const { canNotify } = require("../utils/notifyQuota");
 const { deleteUnusedMedia } = require("../services/mediaCleanup");
 
 const SITE_URL = "https://gozbebegim.com";
@@ -15,19 +16,27 @@ let recentReports = [];
 
 const CONTENT = {
   message: {
-    table: "general_messages",
-    select: `SELECT m.user_id, m.user_name, m.message AS text, m.media_url, o.id AS org_id, o.title, o.parent_slug, o.slug
+    remove: "DELETE FROM general_messages WHERE id = ?",
+    select: `SELECT m.user_id, m.user_name, m.message AS text, m.media_url, o.id AS org_id, m.is_time_capsule AND m.unlock_date > NOW() AS locked, o.title, o.parent_slug, o.slug
              FROM general_messages m JOIN organizations o ON o.id = m.org_id WHERE m.id = ?`
   },
   comment: {
-    table: "gift_comments",
-    select: `SELECT c.user_id, c.user_name, c.comment AS text, NULL AS media_url, o.id AS org_id, o.title, o.parent_slug, o.slug
+    remove: "DELETE FROM gift_comments WHERE id = ?",
+    select: `SELECT c.user_id, c.user_name, c.comment AS text, NULL AS media_url, o.id AS org_id, 0 AS locked, o.title, o.parent_slug, o.slug
              FROM gift_comments c JOIN gifts g ON g.id = c.gift_id JOIN organizations o ON o.id = g.org_id WHERE c.id = ?`
+  },
+  // Hediyeye eklenen fotoğraf: kaldırılınca hediye listede kalır, fotoğrafı ve bağlantısı silinir
+  gift: {
+    remove: "UPDATE gifts SET gift_photo = NULL, gift_link = NULL WHERE id = ?",
+    select: `SELECT g.buyer_user_id AS user_id, CASE WHEN g.is_anonymous THEN 'Sürpriz misafir' ELSE COALESCE(g.buyer_name, 'Bilinmiyor') END AS user_name,
+                    CONCAT('Hediye fotoğrafı: ', g.name) AS text, g.gift_photo AS media_url, o.id AS org_id, 0 AS locked, o.title, o.parent_slug, o.slug
+             FROM gifts g JOIN organizations o ON o.id = g.org_id WHERE g.id = ? AND g.gift_photo IS NOT NULL`
   }
 };
 
+// İçerik yalnızca listesinin adresiyle birlikte istenebilir; numara tahmin ederek başka listelere ulaşılamaz
 async function loadContent(req, res) {
-  const { content_type, content_id } = req.body || {};
+  const { content_type, content_id, parent_slug, slug } = req.body || {};
   const kind = Object.hasOwn(CONTENT, content_type) ? CONTENT[content_type] : null;
   const id = Number(content_id);
   if (!kind || !Number.isInteger(id) || id <= 0) {
@@ -35,7 +44,7 @@ async function loadContent(req, res) {
     return null;
   }
   const [[content]] = await pool.query(kind.select, [id]);
-  if (!content) {
+  if (!content || content.parent_slug !== parent_slug || content.slug !== slug) {
     res.status(404).json({ success: false, error: "İçerik bulunamadı." });
     return null;
   }
@@ -62,33 +71,36 @@ router.post("/report", optionalAuth, async (req, res) => {
     recentReports.push({ ip, at: now });
 
     const [[open]] = await pool.query(
-      "SELECT id FROM content_reports WHERE content_type = ? AND content_id = ? AND status = 'Open' LIMIT 1",
+      "SELECT id FROM content_reports WHERE content_type = ? AND content_id = ? AND status = 'Open' AND notified = 1 LIMIT 1",
       [content.type, content.id]
     );
     const token = crypto.randomBytes(32).toString("hex");
-    await pool.query(
+    const [saved] = await pool.query(
       `INSERT INTO content_reports (content_type, content_id, org_id, author_id, reporter_id, reason, review_token_hash)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [content.type, content.id, content.org_id, content.user_id, req.userId, reason, hashToken(token)]
     );
 
-    // Aynı içerik için bekleyen şikâyet varsa yeniden e-posta gönderilmez
-    if (!open) {
+    // Aynı içerik için haber verilmişse yeniden e-posta gönderilmez. Günlük sınır dolduysa şikâyet yalnızca kaydedilir.
+    if (!open && !canNotify()) {
+      console.error(`[Moderation] Günlük e-posta sınırı doldu, şikâyet yalnızca kaydedildi (${content.type} ${content.id}).`);
+    } else if (!open) {
       const sent = await sendEmail({
         to: process.env.CONTACT_NOTIFY_EMAIL,
-        subject: "Gözbebeğim: bir mesaj şikâyet edildi",
+        subject: "Gözbebeğim: bir içerik şikâyet edildi",
         html: `
           <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #333;">
             <h2 style="color: #B83A64;">Bir içerik şikâyet edildi</h2>
             <p><strong>Neden:</strong> ${escapeHtml(REASONS[reason])}<br />
                <strong>Yazan:</strong> ${escapeHtml(content.user_name)}<br />
                <strong>Liste:</strong> <a href="${SITE_URL}/${encodeURIComponent(content.parent_slug)}/${encodeURIComponent(content.slug)}">${escapeHtml(content.title)}</a></p>
-            <p style="background: #fafafa; border-radius: 10px; padding: 14px; white-space: pre-wrap;">${escapeHtml(content.text)}</p>
-            ${content.media_url ? "<p>Bu mesajda bir fotoğraf, video veya ses kaydı da var.</p>" : ""}
+            <p style="background: #fafafa; border-radius: 10px; padding: 14px; white-space: pre-wrap;">${content.locked ? "Kilitli zaman kapsülü, metni burada gösterilmiyor." : escapeHtml(content.text)}</p>
+            ${content.media_url ? "<p>Bu içerikte bir fotoğraf, video veya ses kaydı da var.</p>" : ""}
             <p><a href="${SITE_URL}/api/moderation/review/${token}" style="color: #B83A64; font-weight: 700;">İncele ve karar ver</a></p>
           </div>`
       });
-      if (!sent) console.error(`[Moderation] Şikâyet kaydedildi ama e-posta gönderilemedi (${content.type} ${content.id}).`);
+      if (sent) await pool.query("UPDATE content_reports SET notified = 1 WHERE id = ?", [saved.insertId]);
+      else console.error(`[Moderation] Şikâyet kaydedildi ama e-posta gönderilemedi (${content.type} ${content.id}).`);
     }
     res.status(201).json({ success: true, message: "Şikâyetiniz bize ulaştı. En kısa sürede inceleyeceğiz." });
   } catch (error) {
@@ -102,6 +114,7 @@ router.post("/block", requireAuth, async (req, res) => {
   try {
     const content = await loadContent(req, res);
     if (!content) return;
+    if (content.type === "gift") return res.status(400).json({ success: false, error: "Geçersiz içerik." });
     if (!content.user_id) {
       return res.status(400).json({ success: false, error: "Bu mesaj bir hesaba bağlı değil, yazan kişi engellenemiyor. Mesajı şikâyet edebilirsiniz." });
     }
@@ -175,11 +188,15 @@ router.get("/review/:token", async (req, res) => {
     const report = await findOpenReport(req.params.token);
     const content = report && (await pool.query(CONTENT[report.content_type].select, [report.content_id]))[0][0];
     if (!content) return res.status(404).send(CLOSED_PAGE);
-    const media = /^(https?:\/\/|\/uploads\/)/.test(content.media_url || "")
-      ? `<p><a href="${escapeHtml(content.media_url)}" target="_blank" rel="noopener noreferrer">Ekli dosyayı aç</a></p>` : "";
+    const url = content.media_url || "";
+    const media = /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(url)
+      ? `<p><img src="${url}" alt="" style="max-width:100%;border-radius:10px" /></p>`
+      : /^(https?:\/\/|\/uploads\/)/.test(url)
+      ? `<p><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Ekli dosyayı aç</a></p>` : "";
+    const body = `<blockquote>${escapeHtml(content.text)}</blockquote>${media}`;
     res.send(page(`<h1>Şikâyet inceleme</h1>
       <p><strong>Neden:</strong> ${escapeHtml(REASONS[report.reason])}<br /><strong>Yazan:</strong> ${escapeHtml(content.user_name)}<br /><strong>Liste:</strong> ${escapeHtml(content.title)}</p>
-      <blockquote>${escapeHtml(content.text)}</blockquote>${media}
+      ${content.locked ? `<details><summary>Kilitli zaman kapsülü: içeriği göster</summary>${body}</details>` : body}
       <form method="post"><button class="remove" name="action" value="remove">İçeriği sil</button><button name="action" value="keep">Kalsın</button></form>`));
   } catch (error) {
     console.error("Review page error:", error);
@@ -197,7 +214,7 @@ router.post("/review/:token", async (req, res) => {
     if (action === "remove") {
       const kind = CONTENT[report.content_type];
       const [[content]] = await pool.query(kind.select, [report.content_id]);
-      await pool.query(`DELETE FROM ${kind.table} WHERE id = ?`, [report.content_id]);
+      await pool.query(kind.remove, [report.content_id]);
       if (content?.media_url) await deleteUnusedMedia([content.media_url]);
     }
     await pool.query(

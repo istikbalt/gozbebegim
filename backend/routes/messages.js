@@ -5,21 +5,8 @@ const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
 const { escapeHtml } = require("../utils/html");
 const { sendEmail } = require("../services/mailer");
 const { hasBlockedWords, BLOCKED_WORDS_ERROR } = require("../utils/wordFilter");
+const { canNotify } = require("../utils/notifyQuota");
 const { isBlockedByOwner, BLOCKED_BY_OWNER_ERROR } = require("../utils/blocks");
-
-// Form kötüye kullanılırsa şifre e-postalarının günlük hakkı tükenmesin
-const DAILY_NOTIFY_LIMIT = 30;
-let notifyDay = "";
-let notifyCount = 0;
-
-function canNotify() {
-  const today = new Date().toISOString().slice(0, 10);
-  if (today !== notifyDay) {
-    notifyDay = today;
-    notifyCount = 0;
-  }
-  return ++notifyCount <= DAILY_NOTIFY_LIMIT;
-}
 
 // Mesajı yalnızca organizasyon sahibi ebeveyn veya mesajı yazan kişi değiştirebilir
 async function requireMessageAccess(req, res, next) {

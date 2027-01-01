@@ -3,6 +3,7 @@
     tr: {
       // Şikâyet, engelleme ve hesap
       act_report: "Şikâyet et",
+      act_report_photo: "Fotoğrafı şikâyet et",
       act_block: "Kişiyi engelle",
       report_title: "Şikâyet et",
       report_sub: "Bu içerik sizin için hemen gizlenir, biz de inceleriz. Yazan kişi şikâyet ettiğinizi görmez.",
@@ -22,8 +23,8 @@
       acc_blocks_empty: "Kimseyi engellemediniz.",
       acc_unblock: "Engeli kaldır",
       acc_delete_title: "Hesabı sil",
-      acc_delete_sub: "Hesabınız, listeleriniz, çocuğunuzun bilgileri, yazdığınız mesajlar ve yüklediğiniz dosyalar kalıcı olarak silinir. Bu işlem geri alınamaz.",
-      acc_delete_gifts: "Başkalarının listelerinde seçtiğiniz hediyeler seçilmiş kalır, ama adınız ve iletişim bilginiz kaldırılır.",
+      acc_delete_sub: "Hesabınız, listeleriniz, çocuğunuzun bilgileri, yazdığınız mesajlar ve yüklediğiniz dosyalar kalıcı olarak silinir. Bu işlem geri alınamaz. Mesajlarınızın altına yazılan cevaplar da silinir.",
+      acc_delete_gifts: "Başkalarının listelerinde seçtiğiniz hediyeler seçilmiş kalır, ama adınız ve iletişim bilginiz kaldırılır. Giriş yapmadan veya iletişim formundan yazdıklarınız ve eski grup hediyelerindeki adınız hesabınıza bağlı olmadığı için kalabilir. Bunlar için info@gozbebegim.com adresine yazın.",
       acc_delete_btn: "Hesabımı sil",
       acc_delete_word: "SİL",
       acc_delete_type: "Onaylamak için {word} yazın",
@@ -513,6 +514,7 @@
     en: {
       // Şikâyet, engelleme ve hesap
       act_report: "Report",
+      act_report_photo: "Report photo",
       act_block: "Block person",
       report_title: "Report",
       report_sub: "This content is hidden for you right away and we review it. The author is not told that you reported it.",
@@ -532,8 +534,8 @@
       acc_blocks_empty: "You haven't blocked anyone.",
       acc_unblock: "Unblock",
       acc_delete_title: "Delete account",
-      acc_delete_sub: "Your account, your lists, your child's details, the messages you wrote and the files you uploaded are permanently deleted. This can't be undone.",
-      acc_delete_gifts: "Gifts you chose on other people's lists stay marked as chosen, but your name and contact details are removed.",
+      acc_delete_sub: "Your account, your lists, your child's details, the messages you wrote and the files you uploaded are permanently deleted. This can't be undone. Replies under your messages are deleted too.",
+      acc_delete_gifts: "Gifts you chose on other people's lists stay marked as chosen, but your name and contact details are removed. Things you wrote without logging in or through the contact form, and your name in older group gifts, are not linked to your account and may remain. Write to info@gozbebegim.com about those.",
       acc_delete_btn: "Delete my account",
       acc_delete_word: "DELETE",
       acc_delete_type: "Type {word} to confirm",
@@ -1023,6 +1025,7 @@
     de: {
       // Şikâyet, engelleme ve hesap
       act_report: "Melden",
+      act_report_photo: "Foto melden",
       act_block: "Person blockieren",
       report_title: "Melden",
       report_sub: "Dieser Inhalt wird für Sie sofort ausgeblendet und von uns geprüft. Die Person erfährt nicht, dass Sie ihn gemeldet haben.",
@@ -1042,8 +1045,8 @@
       acc_blocks_empty: "Sie haben niemanden blockiert.",
       acc_unblock: "Blockierung aufheben",
       acc_delete_title: "Konto löschen",
-      acc_delete_sub: "Ihr Konto, Ihre Listen, die Angaben zu Ihrem Kind, Ihre Nachrichten und hochgeladenen Dateien werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.",
-      acc_delete_gifts: "Geschenke, die Sie auf anderen Listen ausgewählt haben, bleiben ausgewählt, aber Ihr Name und Ihre Kontaktdaten werden entfernt.",
+      acc_delete_sub: "Ihr Konto, Ihre Listen, die Angaben zu Ihrem Kind, Ihre Nachrichten und hochgeladenen Dateien werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden. Antworten unter Ihren Nachrichten werden ebenfalls gelöscht.",
+      acc_delete_gifts: "Geschenke, die Sie auf anderen Listen ausgewählt haben, bleiben ausgewählt, aber Ihr Name und Ihre Kontaktdaten werden entfernt. Was Sie ohne Anmeldung oder über das Kontaktformular geschrieben haben, sowie Ihr Name bei älteren Gruppengeschenken ist nicht mit Ihrem Konto verknüpft und kann bestehen bleiben. Schreiben Sie dafür an info@gozbebegim.com.",
       acc_delete_btn: "Mein Konto löschen",
       acc_delete_word: "LÖSCHEN",
       acc_delete_type: "Geben Sie zur Bestätigung {word} ein",

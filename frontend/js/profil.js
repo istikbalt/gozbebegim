@@ -149,7 +149,8 @@
       // Alındı (Aşama 3)
       let photoHtml = "";
       if (gift.gift_photo) {
-        photoHtml = `<div style="margin-top:8px;"><img src="${escapeHtml(gift.gift_photo)}" alt="Hediye Fotoğrafı" style="max-width:100%;max-height:140px;border-radius:var(--radius-sm);border:var(--border);" /></div>`;
+        photoHtml = `<div style="margin-top:8px;"><img src="${escapeHtml(gift.gift_photo)}" alt="Hediye Fotoğrafı" style="max-width:100%;max-height:140px;border-radius:var(--radius-sm);border:var(--border);" />
+          ${gift.can_report_photo ? `<br /><button type="button" class="reply-act" onclick="openReportModal('gift', ${gift.id})">${getTransVal("act_report_photo", "Fotoğrafı şikâyet et")}</button>` : ""}</div>`;
       }
 
       let linkHtml = "";
@@ -347,7 +348,11 @@
     return {
       ...data,
       messages: data.messages.filter(m => !hidden.has(`message-${m.id}`)),
-      gifts: data.gifts.map(g => ({ ...g, comments: (g.comments || []).filter(c => !hidden.has(`comment-${c.id}`)) }))
+      gifts: data.gifts.map(g => ({
+        ...g,
+        ...(hidden.has(`gift-${g.id}`) ? { gift_photo: null, gift_link: null, can_report_photo: false } : {}),
+        comments: (g.comments || []).filter(c => !hidden.has(`comment-${c.id}`))
+      }))
     };
   }
 
@@ -369,7 +374,7 @@
     return fetch(`/api/moderation/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+      body: JSON.stringify({ ...body, parent_slug: orgData.parent_slug, slug: orgData.slug })
     })
       .then(r => r.json())
       .catch(() => ({ success: false }))
