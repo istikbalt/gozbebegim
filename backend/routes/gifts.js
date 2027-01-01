@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
 const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
+const { hasBlockedWords, BLOCKED_WORDS_ERROR } = require("../utils/wordFilter");
+const { isBlockedByOwner, BLOCKED_BY_OWNER_ERROR } = require("../utils/blocks");
 
 const ANONYMOUS_LABEL = "🎁 Sürpriz Misafir";
 
@@ -35,6 +37,9 @@ router.post("/", optionalAuth, async (req, res) => {
 
   if (!org_id || !name || !category) {
     return res.status(400).json({ success: false, error: "Organizasyon, hediye adı ve kategori zorunludur." });
+  }
+  if (hasBlockedWords(name, buyer_name)) {
+    return res.status(400).json({ success: false, error: BLOCKED_WORDS_ERROR });
   }
 
   try {
@@ -71,6 +76,9 @@ router.post("/buy/:giftId", optionalAuth, async (req, res) => {
 
   if (!buyer_name) {
     return res.status(400).json({ success: false, error: "İsim doğrulaması zorunludur." });
+  }
+  if (hasBlockedWords(buyer_name)) {
+    return res.status(400).json({ success: false, error: BLOCKED_WORDS_ERROR });
   }
 
   try {
@@ -232,8 +240,15 @@ router.post("/comment/:giftId", optionalAuth, async (req, res) => {
   if (!user_name || !comment) {
     return res.status(400).json({ success: false, error: "İsim ve yorum boş bırakılamaz." });
   }
+  if (hasBlockedWords(user_name, comment)) {
+    return res.status(400).json({ success: false, error: BLOCKED_WORDS_ERROR });
+  }
 
   try {
+    const [[gift]] = await pool.query("SELECT org_id FROM gifts WHERE id = ?", [giftId]);
+    if (gift && await isBlockedByOwner(req.userId, gift.org_id)) {
+      return res.status(403).json({ success: false, error: BLOCKED_BY_OWNER_ERROR });
+    }
     const [result] = await pool.query(
       "INSERT INTO gift_comments (gift_id, user_id, user_name, comment, parent_id) VALUES (?, ?, ?, ?, ?)",
       [giftId, req.userId, user_name, comment, parent_id || null]
@@ -297,6 +312,9 @@ router.put("/comment/:commentId", requireAuth, requireCommentAccess({ allowOwner
 
   if (!comment) {
     return res.status(400).json({ success: false, error: "Yorum boş bırakılamaz." });
+  }
+  if (hasBlockedWords(comment)) {
+    return res.status(400).json({ success: false, error: BLOCKED_WORDS_ERROR });
   }
 
   try {

@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../database/db");
 const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
+const { getHiddenAuthorIds } = require("../utils/blocks");
 const { moneyGiftsEnabled, requireMoneyGifts, hideMoneyFields } = require("../utils/features");
 const { withTurkishGenitive, toEnglishOrdinal } = require("../utils/naming");
 
@@ -530,6 +531,8 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
 
     const org = orgs[0];
 
+    const hiddenAuthors = await getHiddenAuthorIds(req.userId, org.parent_id);
+
     // İlgili hediyeleri getir
     const [gifts] = await pool.query(
       "SELECT * FROM gifts WHERE org_id = ? ORDER BY is_bought ASC, created_at DESC",
@@ -544,7 +547,7 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
         "SELECT * FROM gift_comments WHERE gift_id IN (?) ORDER BY created_at ASC",
         [giftIds]
       );
-      comments = gc;
+      comments = gc.filter(c => !hiddenAuthors.has(c.user_id));
     }
 
     // Hediyeleri yorumlarıyla birleştir (Misafir anonim/sürpriz seçtiyse ismi sürpriz olarak göster)
@@ -566,7 +569,7 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
         .filter(c => c.gift_id === g.id)
         .map(({ user_id, ...c }) => {
           const isAuthor = Boolean(req.userId) && user_id === req.userId;
-          return { ...c, can_edit: isAuthor, can_delete: isAuthor || (Boolean(req.userId) && org.parent_id === req.userId) };
+          return { ...c, can_edit: isAuthor, can_delete: isAuthor || (Boolean(req.userId) && org.parent_id === req.userId), can_report: !isAuthor, can_block: Boolean(user_id) && !isAuthor };
         });
 
       return {
@@ -583,7 +586,15 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
       [org.id]
     );
 
-    const maskedMessages = messages.map(({ user_id, ...m }) => {
+    const maskedMessages = messages.filter(m => !hiddenAuthors.has(m.user_id)).map(({ user_id, ...row }) => {
+      const isAuthor = Boolean(req.userId) && user_id === req.userId;
+      const m = {
+        ...row,
+        can_edit: isAuthor,
+        can_delete: isAuthor || (Boolean(req.userId) && org.parent_id === req.userId),
+        can_report: !isAuthor,
+        can_block: Boolean(user_id) && !isAuthor
+      };
       const isLocked = m.is_time_capsule && m.unlock_date && (new Date(m.unlock_date) > new Date());
       if (isLocked) {
         return {
@@ -596,6 +607,10 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
           unlock_date: m.unlock_date,
           media_type: m.media_type,
           created_at: m.created_at,
+          can_edit: false, // kilitli mesajın metni gönderilmediği için düzenlenemez
+          can_delete: m.can_delete,
+          can_report: m.can_report,
+          can_block: m.can_block,
           message: "⏳ Bu tebrik mesajı bir Zaman Kapsülü'dür! Geleceğe gönderildi ve kilitlendi. 🤫",
           media_url: null
         };

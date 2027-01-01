@@ -4,6 +4,8 @@ const pool = require("../database/db");
 const { optionalAuth, requireAuth, isOrgOwner } = require("../middleware/auth");
 const { escapeHtml } = require("../utils/html");
 const { sendEmail } = require("../services/mailer");
+const { hasBlockedWords, BLOCKED_WORDS_ERROR } = require("../utils/wordFilter");
+const { isBlockedByOwner, BLOCKED_BY_OWNER_ERROR } = require("../utils/blocks");
 
 // Form kötüye kullanılırsa şifre e-postalarının günlük hakkı tükenmesin
 const DAILY_NOTIFY_LIMIT = 30;
@@ -48,8 +50,14 @@ router.post("/", optionalAuth, async (req, res) => {
   if (!org_id || !user_name || !message) {
     return res.status(400).json({ success: false, error: "Eksik bilgi girdiniz." });
   }
+  if (hasBlockedWords(user_name, message)) {
+    return res.status(400).json({ success: false, error: BLOCKED_WORDS_ERROR });
+  }
 
   try {
+    if (await isBlockedByOwner(req.userId, org_id)) {
+      return res.status(403).json({ success: false, error: BLOCKED_BY_OWNER_ERROR });
+    }
     const [result] = await pool.query(
       `INSERT INTO general_messages 
        (org_id, user_id, user_name, message, parent_id, likes, is_time_capsule, unlock_date, media_url, media_type) 
@@ -123,6 +131,9 @@ router.put("/:messageId", requireAuth, requireMessageAccess, async (req, res) =>
 
   if (!message) {
     return res.status(400).json({ success: false, error: "Mesaj boş bırakılamaz." });
+  }
+  if (hasBlockedWords(message)) {
+    return res.status(400).json({ success: false, error: BLOCKED_WORDS_ERROR });
   }
 
   try {

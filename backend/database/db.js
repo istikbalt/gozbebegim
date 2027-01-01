@@ -197,6 +197,33 @@ async function initDatabase(attempt = 1) {
       FOREIGN KEY (\`org_id\`) REFERENCES \`organizations\`(\`id\`) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
+    `CREATE TABLE IF NOT EXISTS \`user_blocks\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`blocker_id\` INT NOT NULL,
+      \`blocked_id\` INT NOT NULL,
+      \`blocked_name\` VARCHAR(100) NOT NULL,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY \`unique_block\` (\`blocker_id\`, \`blocked_id\`),
+      FOREIGN KEY (\`blocker_id\`) REFERENCES \`users\`(\`id\`) ON DELETE CASCADE,
+      FOREIGN KEY (\`blocked_id\`) REFERENCES \`users\`(\`id\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS \`content_reports\` (
+      \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+      \`content_type\` ENUM('message', 'comment') NOT NULL,
+      \`content_id\` INT NOT NULL,
+      \`org_id\` INT NOT NULL,
+      \`author_id\` INT DEFAULT NULL,
+      \`reporter_id\` INT DEFAULT NULL,
+      \`reason\` VARCHAR(30) NOT NULL,
+      \`status\` ENUM('Open', 'Removed', 'Kept') DEFAULT 'Open',
+      \`review_token_hash\` CHAR(64) NOT NULL UNIQUE,
+      \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      KEY \`content\` (\`content_type\`, \`content_id\`),
+      FOREIGN KEY (\`org_id\`) REFERENCES \`organizations\`(\`id\`) ON DELETE CASCADE,
+      FOREIGN KEY (\`reporter_id\`) REFERENCES \`users\`(\`id\`) ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
     `CREATE TABLE IF NOT EXISTS \`contact_messages\` (
       \`id\` INT AUTO_INCREMENT PRIMARY KEY,
       \`name\` VARCHAR(255) NOT NULL,
@@ -251,7 +278,7 @@ async function initDatabase(attempt = 1) {
     // Fix legacy Turkish hyphenated slugs on sample registries if present
     await pool.query("UPDATE `organizations` SET `parent_slug` = 'ayse-demir' WHERE `parent_slug` = 'ay-e-demir'");
     await pool.query("UPDATE `organizations` SET `parent_slug` = 'merve-yilmaz' WHERE `parent_slug` = 'merve-y-lmaz'");
-    console.log("[DB] Schema verified & initialized successfully (all 12 tables ready).");
+    console.log("[DB] Schema verified & initialized successfully (all 14 tables ready).");
   } catch (err) {
     console.error(`[DB] Initialization attempt ${attempt} failed:`, err.message);
     if (attempt < 5) {

@@ -32,10 +32,10 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/profil.css?v=4" />
   <link rel="stylesheet" href="/css/site.css?v=1" />
-  <link rel="stylesheet" href="/css/app.css?v=1" />
+  <link rel="stylesheet" href="/css/app.css?v=2" />
   <script src="/js/config.js?v=6"></script>
-  <script src="/js/i18n.js?v=9"></script>
-  <script defer src="/js/profil.js?v=13"></script>
+  <script src="/js/i18n.js?v=10"></script>
+  <script defer src="/js/profil.js?v=14"></script>
   <script defer src="/js/alerts.js?v=4"></script>
 </head>
 <body>
@@ -466,6 +466,28 @@
     <div class="modal-actions">
       <button class="modal-btn-ghost" onclick="closeModal('commentModal')" data-i18n="btn_cancel">İptal</button>
       <button class="modal-btn-primary" onclick="submitComment()" data-i18n="btn_msg_submit">Gönder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ŞİKÂYET MODAL -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('reportModal')" data-i18n="modal_close">✕</button>
+    <div class="modal-title" data-i18n="report_title">Şikâyet et</div>
+    <div class="modal-sub" data-i18n="report_sub">Bu içerik sizin için hemen gizlenir, biz de inceleriz. Yazan kişi şikâyet ettiğinizi görmez.</div>
+    <div class="form-group">
+      <label class="form-label" for="reportReason" data-i18n="report_reason">Neden</label>
+      <select class="form-input" id="reportReason">
+        <option value="offensive" data-i18n="report_offensive">Hakaret veya küfür</option>
+        <option value="inappropriate" data-i18n="report_inappropriate">Uygunsuz görsel veya içerik</option>
+        <option value="spam" data-i18n="report_spam">Reklam veya spam</option>
+        <option value="other" data-i18n="report_other">Diğer</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn-ghost" onclick="closeModal('reportModal')" data-i18n="btn_cancel">İptal</button>
+      <button class="modal-btn-primary" onclick="submitReport(this)" data-i18n="report_submit">Şikâyeti gönder</button>
     </div>
   </div>
 </div>

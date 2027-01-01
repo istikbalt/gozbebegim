@@ -186,10 +186,11 @@
                 <span class="comment-msg-text" style="font-size: 13.5px; color: var(--text); display: block; margin-top: 4px; line-height: 1.5;">${escapeHtml(p.comment)}</span>
                 
                 <!-- Reaksiyon Barı & Cevapla -->
-                <div style="display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 11.5px; color: var(--text-sec);">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 11.5px; color: var(--text-sec);">
                   <span onclick="reactToComment(${p.id}, 'like', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">❤️ <span id="react-like-${p.id}">${p.likes || 0}</span></span>
                   <span onclick="reactToComment(${p.id}, 'laugh', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">😂 <span id="react-laugh-${p.id}">${p.laughs || 0}</span></span>
                   <span data-author="${escapeHtml(p.user_name)}" onclick="setReplyCommentState(${p.id}, this.dataset.author, ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">${getTransVal("act_reply", "Cevapla")}</span>
+                  ${moderationActions("comment", p, "reply-act")}
                 </div>
               </div>
             </div>
@@ -223,10 +224,11 @@
                   <span class="comment-msg-text" style="font-size: 13px; color: var(--text); display: block; margin-top: 4px; line-height: 1.5;">${escapeHtml(r.comment)}</span>
                   
                   <!-- Reaksiyon Barı -->
-                  <div style="display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 11px; color: var(--text-sec);">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; font-size: 11px; color: var(--text-sec);">
                     <span onclick="reactToComment(${r.id}, 'like', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">❤️ <span id="react-like-${r.id}">${r.likes || 0}</span></span>
                     <span onclick="reactToComment(${r.id}, 'laugh', ${gift.id})" style="cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-weight: 600;">😂 <span id="react-laugh-${r.id}">${r.laughs || 0}</span></span>
                     <span data-author="${escapeHtml(r.user_name)}" onclick="setReplyCommentState(${p.id}, this.dataset.author, ${gift.id})" style="cursor: pointer; color: var(--pink); font-weight: 700;">${getTransVal("act_reply", "Cevapla")}</span>
+                    ${moderationActions("comment", r, "reply-act")}
                   </div>
                 </div>
               </div>
@@ -326,6 +328,88 @@
     body.dataset.rendered = "1";
   }
 
+  // ── ŞİKÂYET VE ENGELLEME ──
+  let reportTarget = null;
+
+  // Şikâyet edilen içerikler bu cihazda gizli kalır ("message-12" gibi anahtarlar)
+  function hiddenContentKeys() {
+    try {
+      const keys = JSON.parse(localStorage.getItem("hidden_content") || "[]");
+      return Array.isArray(keys) ? keys : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function withoutHiddenContent(data) {
+    const hidden = new Set(hiddenContentKeys());
+    if (!hidden.size) return data;
+    return {
+      ...data,
+      messages: data.messages.filter(m => !hidden.has(`message-${m.id}`)),
+      gifts: data.gifts.map(g => ({ ...g, comments: (g.comments || []).filter(c => !hidden.has(`comment-${c.id}`)) }))
+    };
+  }
+
+  function moderationActions(type, item, className) {
+    return `
+      ${item.can_report ? `<button type="button" class="${className}" onclick="openReportModal('${type}', ${item.id})">${getTransVal("act_report", "Şikâyet et")}</button>` : ""}
+      ${item.can_block ? `<button type="button" class="${className}" data-author="${escapeHtml(item.user_name)}" onclick="blockAuthor('${type}', ${item.id}, this.dataset.author)">${getTransVal("act_block", "Kişiyi engelle")}</button>` : ""}
+    `;
+  }
+
+  function openReportModal(type, id) {
+    reportTarget = { type, id };
+    document.getElementById("reportReason").value = "offensive";
+    openModal("reportModal");
+  }
+
+  // Sunucunun Türkçe hatası yerine seçili dildeki genel metin yalnızca bağlantı hatasında kullanılır
+  function postModeration(path, body) {
+    return fetch(`/api/moderation/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    })
+      .then(r => r.json())
+      .catch(() => ({ success: false }))
+      .then(d => {
+        if (!d.success) alert(d.error || getTransVal("moderation_failed", "İşlem yapılamadı. Lütfen tekrar deneyin."));
+        return d.success;
+      });
+  }
+
+  function reloadContent() {
+    return fetch(`/api/organizations/slug/${parentSlug}/${orgSlug}`)
+      .then(r => r.json())
+      .then(data => { if (data.success) renderPage(data); });
+  }
+
+  function submitReport(btn) {
+    if (!reportTarget) return;
+    const { type, id } = reportTarget;
+    btn.disabled = true;
+    postModeration("report", { content_type: type, content_id: id, reason: document.getElementById("reportReason").value })
+      .then(ok => {
+        if (!ok) return;
+        localStorage.setItem("hidden_content", JSON.stringify([...hiddenContentKeys(), `${type}-${id}`].slice(-500)));
+        closeModal("reportModal");
+        alert(getTransVal("report_thanks", "Şikâyetiniz bize ulaştı. Bu içeriği artık görmeyeceksiniz."));
+        return reloadContent();
+      })
+      .finally(() => { btn.disabled = false; });
+  }
+
+  function blockAuthor(type, id, name) {
+    if (!localStorage.getItem("user")) {
+      alert(getTransVal("block_login", "Birini engellemek için önce giriş yapmanız gerekiyor."));
+      return;
+    }
+    const question = getTransVal("block_confirm", "{name} adlı kişiyi engellemek istiyor musunuz?").replace("{name}", () => name);
+    if (!confirm(question)) return;
+    postModeration("block", { content_type: type, content_id: id }).then(ok => { if (ok) return reloadContent(); });
+  }
+
   // ── LAZY RENDER MESAJ DETAYLARI ──
   function renderMessageDetails(msgId) {
     const body = document.getElementById(`msg-acc-body-${msgId}`);
@@ -334,26 +418,19 @@
     const msg = allMessagesData.find(m => m.id === msgId);
     if (!msg) return;
     
-    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
-    const currentUserName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : "";
-    
-    let actionButtons = "";
-    if (currentUser && msg.user_name === currentUserName) {
-      actionButtons = `
-        <button class="gift-act" style="color: var(--pink);" onclick="startEditMessage(${msg.id}, this)">${getTransVal("act_edit", "Düzenle")}</button>
-        <button class="gift-act" style="color: #E24B4A;" onclick="deleteMessage(${msg.id}, this)">${getTransVal("act_delete", "Sil")}</button>
-      `;
-    }
+    const actionButtons = `
+      ${msg.can_edit ? `<button class="gift-act" style="color: var(--pink);" onclick="startEditMessage(${msg.id}, this)">${getTransVal("act_edit", "Düzenle")}</button>` : ""}
+      ${msg.can_delete ? `<button class="gift-act" style="color: #E24B4A;" onclick="deleteMessage(${msg.id}, this)">${getTransVal("act_delete", "Sil")}</button>` : ""}
+      ${moderationActions("message", msg, "gift-act")}
+    `;
 
     const msgReplies = allMessagesData.filter(r => r.parent_id === msg.id);
     const repliesHtml = msgReplies.map(r => {
-      let replyActions = "";
-      if (currentUser && r.user_name === currentUserName) {
-        replyActions = `
-          · <span class="reply-act" onclick="startEditMessage(${r.id}, this)">${getTransVal("act_edit", "Düzenle")}</span>
-          · <span class="reply-act delete" onclick="deleteMessage(${r.id}, this)">${getTransVal("act_delete", "Sil")}</span>
-        `;
-      }
+      const replyActions = `
+        ${r.can_edit ? `<button type="button" class="reply-act" onclick="startEditMessage(${r.id}, this)">${getTransVal("act_edit", "Düzenle")}</button>` : ""}
+        ${r.can_delete ? `<button type="button" class="reply-act delete" onclick="deleteMessage(${r.id}, this)">${getTransVal("act_delete", "Sil")}</button>` : ""}
+        ${moderationActions("message", r, "reply-act")}
+      `;
       const repInitials = r.user_name.substring(0,2).toUpperCase();
       return `
         <div class="reply-bubble" data-id="${r.id}">
@@ -1139,6 +1216,8 @@
         if (d.success) {
           closeModal("commentModal");
           refreshPageData();
+        } else {
+          alert(d.error || "Yorum gönderilemedi.");
         }
       });
     } else {
@@ -1191,6 +1270,8 @@
         if (d && d.success) {
           closeModal("commentModal");
           refreshPageData();
+        } else if (d) {
+          alert(d.error || "Yorum gönderilemedi.");
         }
       })
       .catch(err => {
@@ -1276,6 +1357,8 @@
           input.value = "";
           cancelReplyCommentState(giftId);
           refreshPageData();
+        } else {
+          alert(d.error || "Yorum gönderilemedi.");
         }
       });
     } else {
@@ -1301,6 +1384,7 @@
       .then(res => res.json())
       .then(data => {
         if (data.success) {
+          data = withoutHiddenContent(data);
           giftsData = data.gifts;
           // Render the currently opened card's detail again
           giftsData.forEach(g => {
@@ -1416,6 +1500,7 @@
 
   // ── SAYFA RENDER ANA METODU ──
   function renderPage(data) {
+    data = withoutHiddenContent(data);
     const org = data.organization;
     organizationId = org.id;
     orgData = org;
@@ -1782,6 +1867,8 @@
           if (countSpan) {
             countSpan.textContent = (parseInt(countSpan.textContent) || 0) + 1;
           }
+        } else {
+          alert(d.error || "Yorum gönderilemedi.");
         }
       });
     };
@@ -1921,7 +2008,7 @@
       method: "DELETE"
     }).then(r => r.json()).then(d => {
       if (d.success) {
-        const msgItem = btn.closest(".msg-accordion-card") || btn.closest(".reply-bubble");
+        const msgItem = btn.closest(".reply-bubble") || btn.closest(".msg-accordion-card");
         if (msgItem.classList.contains("reply-bubble")) {
           const list = msgItem.closest(".msg-replies-list");
           if (list) {
@@ -2152,6 +2239,9 @@
   window.deleteMessage = deleteMessage;
   window.startEditGiftComment = startEditGiftComment;
   window.deleteGiftComment = deleteGiftComment;
+  window.openReportModal = openReportModal;
+  window.submitReport = submitReport;
+  window.blockAuthor = blockAuthor;
   window.toggleLike = toggleLike;
   window.toggleComments = toggleComments;
   window.copyUrl = copyUrl;

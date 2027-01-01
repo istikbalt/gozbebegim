@@ -5,6 +5,7 @@ const pool = require("../database/db");
 const { sendEmail } = require("../services/mailer");
 const { createSession, requireAuth } = require("../middleware/auth");
 const { escapeHtml } = require("../utils/html");
+const { deleteAccount } = require("../services/accountDeletion");
 
 const MAX_RESET_ATTEMPTS = 5;
 
@@ -342,6 +343,21 @@ router.post("/reset-password", async (req, res) => {
   } catch (error) {
     console.error("Reset password error:", error);
     res.status(500).json({ success: false, error: "Sunucu hatası oluştu." });
+  }
+});
+
+// DELETE /api/auth/account - Üyenin kendi hesabını kalıcı olarak silmesi
+// Misafir hesaplarının bilinen bir şifresi olmadığı için geçerli oturum ve açık onay yeterlidir
+router.delete("/account", requireAuth, async (req, res) => {
+  if (req.body?.confirm !== true) {
+    return res.status(400).json({ success: false, error: "Hesabı silmek için onay gerekiyor." });
+  }
+  try {
+    await deleteAccount(req.userId);
+    res.json({ success: true, message: "Hesabınız ve bilgileriniz silindi." });
+  } catch (error) {
+    console.error("Delete account error:", error);
+    res.status(500).json({ success: false, error: "Hesap silinemedi. Lütfen biraz sonra tekrar deneyin." });
   }
 });
 

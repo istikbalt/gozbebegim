@@ -273,7 +273,7 @@
     }
   </style>
   <link rel="stylesheet" href="/css/site.css?v=1" />
-  <link rel="stylesheet" href="/css/app.css?v=1" />
+  <link rel="stylesheet" href="/css/app.css?v=2" />
 </head>
 <body>
 
@@ -308,6 +308,7 @@
     <span id="tabChest" onclick="switchDashboardTab('chest')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_chest">Takı Sandığı</span>
     <span id="tabAi" onclick="switchDashboardTab('ai')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_ai">AI Hediye Asistanı</span>
     <span id="tabCircles" onclick="switchDashboardTab('circles')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_circles">Aile Çemberim</span>
+    <span id="tabAccount" onclick="switchDashboardTab('account')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: flex; align-items: center; gap: 6px;" data-i18n="dash_tab_account">Hesap</span>
     <span id="tabCatcher" onclick="switchDashboardTab('catcher')" style="font-weight: 600; font-size: 14px; color: var(--text-sec); padding-bottom: 6px; display: none; align-items: center; gap: 6px;" data-i18n="dash_tab_catcher">Müşteri Bulucu</span>
   </div>
 
@@ -331,6 +332,7 @@
       <!-- Organizasyon Kartları Burada Listelenecek -->
       <div style="text-align:center;padding:2rem;color:var(--text-sec)">Yükleniyor...</div>
     </div>
+    <button class="logout-btn" style="align-self: center; margin: 20px auto 0;" onclick="switchDashboardTab('account'); window.scrollTo(0, 0);" data-i18n="acc_open">Hesap ayarları</button>
   </div>
 
   <!-- 2. Takı Sandığı Bölümü -->
@@ -471,6 +473,31 @@
     </div>
   </div>
 
+  <!-- Hesap Bölümü -->
+  <div id="sectionAccount" style="display: none; flex-direction: column; gap: 1.25rem;">
+    <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 12px;">
+      <h3 data-i18n="acc_info_title">Hesap bilgileri</h3>
+      <div id="accountName" style="font-weight: 600;"></div>
+      <div id="accountContact" style="color: var(--text-sec);"></div>
+    </div>
+    <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 12px;">
+      <h3 data-i18n="acc_blocks_title">Engellediğim kişiler</h3>
+      <div id="blocksList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
+    <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: 12px;">
+      <h3 data-i18n="acc_delete_title">Hesabı sil</h3>
+      <p data-i18n="acc_delete_sub">Hesabınız, listeleriniz, çocuğunuzun bilgileri, yazdığınız mesajlar ve yüklediğiniz dosyalar kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+      <p data-i18n="acc_delete_gifts">Başkalarının listelerinde seçtiğiniz hediyeler seçilmiş kalır, ama adınız ve iletişim bilginiz kaldırılır.</p>
+      <button id="deleteStartBtn" class="btn-danger-outline" onclick="startAccountDelete()" data-i18n="acc_delete_btn">Hesabımı sil</button>
+      <div id="deleteConfirmBox" class="form-group" style="display: none; flex-direction: column; gap: 10px;">
+        <label for="deleteConfirmInput" id="deleteConfirmLabel"></label>
+        <input type="text" id="deleteConfirmInput" autocomplete="off" autocapitalize="characters" oninput="checkDeleteWord()" />
+        <button id="deleteFinalBtn" class="btn-danger" onclick="deleteAccount()" disabled data-i18n="acc_delete_final">Kalıcı olarak sil</button>
+        <button class="btn-danger-outline" style="color: var(--text); border-color: var(--line-strong);" onclick="cancelAccountDelete()" data-i18n="btn_cancel">İptal</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 5. Müşteri Bulucu (Sosyal Dinleme) Bölümü -->
   <div id="sectionCatcher" style="display: none; flex-direction: column; gap: 1.25rem; text-align: left;">
     <div style="background: var(--card-bg); border: var(--border); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.01); display: flex; flex-direction: column; gap: 12px;">
@@ -503,7 +530,7 @@
 
   <script src="/js/config.js?v=6"></script>
   <script src="/js/alerts.js?v=4"></script>
-  <script src="/js/i18n.js?v=9"></script>
+  <script src="/js/i18n.js?v=10"></script>
 <script>
   // Auth Kontrolü
   const userData = localStorage.getItem("user");
@@ -561,6 +588,8 @@
   renderWelcome();
   document.addEventListener("languageChanged", () => {
     renderWelcome();
+    renderDeleteLabel();
+    if (activeDashboardTab === "account") loadAccount();
     if (myOrganizations.length) renderOrganizations(myOrganizations);
   });
 
@@ -715,12 +744,14 @@
       activeEl.style.color = "var(--pink)";
       activeEl.style.borderBottom = "2px solid var(--pink)";
       activeEl.style.fontWeight = "700";
+      activeEl.scrollIntoView({ inline: "center", block: "nearest" });
     }
 
     document.getElementById("sectionLists").style.display = tab === "lists" ? "block" : "none";
     document.getElementById("sectionChest").style.display = tab === "chest" ? "flex" : "none";
     document.getElementById("sectionAi").style.display = tab === "ai" ? "flex" : "none";
     document.getElementById("sectionCircles").style.display = tab === "circles" ? "flex" : "none";
+    document.getElementById("sectionAccount").style.display = tab === "account" ? "flex" : "none";
     document.getElementById("sectionCatcher").style.display = tab === "catcher" ? "flex" : "none";
 
     if (tab === "chest") {
@@ -729,6 +760,8 @@
       populateOrgDropdown("aiOrgSelect");
     } else if (tab === "circles") {
       loadCircles();
+    } else if (tab === "account") {
+      loadAccount();
     } else if (tab === "catcher") {
       // Do not auto-load so they can explicitly click "Tara" or we can trigger it
     }
@@ -1163,6 +1196,89 @@
         container.innerHTML = '<div style="text-align: center; color: var(--text-sec); font-size: 12.5px; padding: 20px;">Bu aile çemberinde yaklaşan bir çocuk tören veya etkinlik kaydı bulunmuyor.</div>';
       }
     });
+  }
+
+  // ── HESAP: engellenen kişiler ve hesap silme ──
+  function loadAccount() {
+    document.getElementById("accountName").textContent = `${user.first_name} ${user.last_name}`;
+    document.getElementById("accountContact").textContent = [user.email, user.phone_number].filter(Boolean).join(" · ");
+    renderDeleteLabel();
+    fetch("/api/moderation/blocks")
+      .then(parseAuthResponse)
+      .then(data => { if (data.success) renderBlocks(data.blocks); })
+      .catch(err => console.error("Fetch blocks error:", err));
+  }
+
+  function renderBlocks(blocks) {
+    const list = document.getElementById("blocksList");
+    list.innerHTML = blocks.length
+      ? blocks.map(b => `
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <span style="overflow-wrap: anywhere;">${escapeHtml(b.name)}</span>
+          <button class="btn-danger-outline" style="color: var(--text); border-color: var(--line-strong); flex-shrink: 0;" onclick="unblockPerson(${b.id})">${getTransVal("acc_unblock", "Engeli kaldır")}</button>
+        </div>`).join("")
+      : `<div style="color: var(--text-sec);">${getTransVal("acc_blocks_empty", "Kimseyi engellemediniz.")}</div>`;
+  }
+
+  function unblockPerson(id) {
+    fetch(`/api/moderation/blocks/${id}`, { method: "DELETE" })
+      .then(parseAuthResponse)
+      .then(data => { data.success ? loadAccount() : alert(data.error); })
+      .catch(() => alert(getTransVal("moderation_failed", "İşlem yapılamadı. Lütfen tekrar deneyin.")));
+  }
+
+  function renderDeleteLabel() {
+    const word = getTransVal("acc_delete_word", "SİL");
+    document.getElementById("deleteConfirmLabel").textContent = getTransVal("acc_delete_type", "Onaylamak için {word} yazın").replace("{word}", word);
+    checkDeleteWord();
+  }
+
+  // Büyük/küçük harf ve i/ı farkı gözetilmez: "sil", "SIL" ve "SİL" aynı sayılır
+  const plainWord = value => value.trim().toLocaleLowerCase("tr").replace(/ı/g, "i");
+
+  function checkDeleteWord() {
+    const typed = plainWord(document.getElementById("deleteConfirmInput").value);
+    document.getElementById("deleteFinalBtn").disabled = typed !== plainWord(getTransVal("acc_delete_word", "SİL"));
+  }
+
+  function startAccountDelete() {
+    document.getElementById("deleteStartBtn").style.display = "none";
+    document.getElementById("deleteConfirmBox").style.display = "flex";
+    document.getElementById("deleteConfirmInput").focus();
+  }
+
+  function cancelAccountDelete() {
+    document.getElementById("deleteConfirmInput").value = "";
+    document.getElementById("deleteConfirmBox").style.display = "none";
+    document.getElementById("deleteStartBtn").style.display = "";
+    checkDeleteWord();
+  }
+
+  function deleteAccount() {
+    const btn = document.getElementById("deleteFinalBtn");
+    btn.disabled = true;
+    fetch("/api/auth/account", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: true })
+    })
+      .then(parseAuthResponse)
+      .then(data => {
+        if (!data.success) {
+          alert(data.error);
+          btn.disabled = false;
+          return;
+        }
+        localStorage.removeItem("user");
+        document.querySelector(".page").innerHTML = `
+          <h1 style="margin-bottom: 20px;">${getTransVal("acc_delete_done", "Hesabınız silindi")}</h1>
+          <a href="/" class="btn-create">${getTransVal("acc_delete_home", "Ana sayfaya dön")}</a>`;
+        document.querySelector(".logout-btn").style.display = "none";
+      })
+      .catch(() => {
+        alert(getTransVal("acc_delete_failed", "Hesap silinemedi. Lütfen tekrar deneyin."));
+        btn.disabled = false;
+      });
   }
 
   function logout() {
