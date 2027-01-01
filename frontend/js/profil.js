@@ -3,6 +3,9 @@
   let orgData = null;
   let uploadedMediaUrl = null;
   let uploadedMediaType = "Text";
+  let pendingMediaFile = null; // misafir adını yazıp gönderene kadar bekleyen dosya
+  let mediaUpload = null;      // süren yüklemenin sonucu (true: tamamlandı)
+  let isSendingMsg = false;
   let currentGiftId = null;
   let currentCommentGiftId = null;
   let currentCommentGiftEl = null;
@@ -465,60 +468,88 @@
       return;
     }
 
+    clearUploadedMedia({ keepInput: true });
+    pendingMediaFile = file;
+
+    if (JSON.parse(localStorage.getItem("user") || "null")) {
+      startMediaUpload();
+    } else {
+      // Yükleme oturum ister: misafirin dosyası, adını yazıp mesajı gönderdiğinde yüklenir
+      const statusSpan = document.getElementById("mediaUploadStatus");
+      statusSpan.textContent = getTransVal("lbl_media_status_ready", "Hazır, mesajınızla birlikte yüklenecek.");
+      statusSpan.style.color = "green";
+      const kind = file.type.split("/")[0];
+      showMediaPreview(URL.createObjectURL(file), kind === "video" ? "Video" : kind === "audio" ? "Audio" : "Image");
+    }
+  }
+
+  // Bekleyen dosyayı yükler. Başarılıysa true, değilse uyarı gösterip false döner
+  function startMediaUpload() {
+    const file = pendingMediaFile;
     const statusSpan = document.getElementById("mediaUploadStatus");
     const progressContainer = document.getElementById("mediaProgressContainer");
     const progressBar = document.getElementById("mediaProgressBar");
-    
-    statusSpan.textContent = "Yükleniyor...";
+
+    statusSpan.textContent = getTransVal("lbl_media_status_loading", "Yükleniyor...");
     statusSpan.style.color = "var(--pink)";
     progressContainer.style.display = "block";
     progressBar.style.width = "10%";
 
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/upload", true);
-
-    xhr.upload.onprogress = function(e) {
-      if (e.lengthComputable) {
-        const percent = Math.round((e.loaded / e.total) * 100);
-        progressBar.style.width = percent + "%";
-        statusSpan.textContent = `Yükleniyor (%${percent})...`;
-      }
-    };
-
-    xhr.onload = function() {
-      progressContainer.style.display = "none";
-      if (xhr.status === 200 || xhr.status === 201) {
-        const res = JSON.parse(xhr.responseText);
-        if (res.success) {
-          uploadedMediaUrl = res.url;
-          uploadedMediaType = res.media_type;
-
-          statusSpan.textContent = "Yükleme Başarılı!";
-          statusSpan.style.color = "green";
-          showMediaPreview(res.url, res.media_type);
-        } else {
-          statusSpan.textContent = res.error || "Yükleme başarısız.";
-          statusSpan.style.color = "red";
-          alert(res.error || "Yükleme başarısız oldu.");
-        }
-      } else {
-        statusSpan.textContent = "Yükleme sırasında hata oluştu.";
+    const upload = new Promise(resolve => {
+      const fail = (message) => {
+        if (mediaUpload !== upload) return resolve(false); // bu arada başka dosya seçildi
+        mediaUpload = null;
+        progressContainer.style.display = "none";
+        statusSpan.textContent = message;
         statusSpan.style.color = "red";
-        alert("Dosya yüklenirken sunucu hatası oluştu.");
-      }
-    };
+        alert(message);
+        resolve(false);
+      };
 
-    xhr.onerror = function() {
-      progressContainer.style.display = "none";
-      statusSpan.textContent = "Bağlantı hatası.";
-      statusSpan.style.color = "red";
-      alert("Yükleme sırasında bağlantı hatası oluştu.");
-    };
+      const formData = new FormData();
+      formData.append("file", file);
 
-    xhr.send(formData);
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/upload", true);
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      if (user && user.token) xhr.setRequestHeader("Authorization", `Bearer ${user.token}`);
+
+      xhr.upload.onprogress = function(e) {
+        if (e.lengthComputable && mediaUpload === upload) {
+          const percent = Math.round((e.loaded / e.total) * 100);
+          progressBar.style.width = percent + "%";
+          statusSpan.textContent = `${getTransVal("lbl_media_status_loading", "Yükleniyor...")} %${percent}`;
+        }
+      };
+
+      xhr.onload = function() {
+        let res = {};
+        try { res = JSON.parse(xhr.responseText); } catch (e) { /* sunucu JSON dönmedi */ }
+        if (!res.success) return fail(res.error || "Dosya yüklenirken sunucu hatası oluştu.");
+        if (mediaUpload !== upload) return resolve(false);
+
+        pendingMediaFile = null;
+        uploadedMediaUrl = res.url;
+        uploadedMediaType = res.media_type;
+        progressContainer.style.display = "none";
+        statusSpan.textContent = getTransVal("lbl_media_status_success", "Yükleme Başarılı!");
+        statusSpan.style.color = "green";
+        showMediaPreview(res.url, res.media_type);
+        resolve(true);
+      };
+
+      xhr.onerror = () => fail("Yükleme sırasında bağlantı hatası oluştu.");
+      // Söz değişkeni atandıktan sonra gönder
+      setTimeout(() => xhr.send(formData), 0);
+    });
+    mediaUpload = upload;
+    return upload;
+  }
+
+  // Seçilen dosya varsa yüklenmesini bekler; yüklenemediyse mesaj dosyasız gönderilmez
+  function waitForMedia() {
+    if (!pendingMediaFile) return Promise.resolve(true);
+    return mediaUpload || startMediaUpload();
   }
 
   function showMediaPreview(url, type) {
@@ -537,11 +568,15 @@
     }
   }
 
-  function clearUploadedMedia() {
+  function clearUploadedMedia({ keepInput = false } = {}) {
+    pendingMediaFile = null;
+    mediaUpload = null;
+    const progressContainer = document.getElementById("mediaProgressContainer");
+    if (progressContainer) progressContainer.style.display = "none";
     uploadedMediaUrl = null;
     uploadedMediaType = "Text";
     const mediaInput = document.getElementById("msgMediaFile");
-    if (mediaInput) mediaInput.value = "";
+    if (mediaInput && !keepInput) mediaInput.value = "";
     const statusSpan = document.getElementById("mediaUploadStatus");
     if (statusSpan) {
       statusSpan.textContent = "Medya seçilmedi (Maks 15 sn tebrik videosu)";
@@ -574,6 +609,7 @@
   }
 
   function submitMsg() {
+    if (isSendingMsg) return;
     const msg = document.getElementById("msgText").value.trim();
     if (!msg) { alert("Lütfen tebrik mesajınızı yazın."); return; }
 
@@ -594,21 +630,25 @@
       org_id: organizationId,
       message: msg,
       is_time_capsule: isTimeCapsule ? 1 : 0,
-      unlock_date: unlockDate,
-      media_url: uploadedMediaUrl,
-      media_type: uploadedMediaType
+      unlock_date: unlockDate
     };
+    const postMessage = () => waitForMedia().then(ready => {
+      if (!ready) return null;
+      return fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, media_url: uploadedMediaUrl, media_type: uploadedMediaType })
+      });
+    });
 
     const currentUser = JSON.parse(localStorage.getItem("user") || "null");
 
     if (currentUser) {
       const name = `${currentUser.first_name} ${currentUser.last_name}`;
       payload.user_name = name;
-      fetch("/api/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).then(r => r.json()).then(d => {
+      isSendingMsg = true;
+      postMessage().then(r => r ? r.json() : null).then(d => {
+        if (!d) return;
         if (d.success) {
           closeModal("msgModal");
           document.getElementById("genInput").value = "";
@@ -616,7 +656,10 @@
         } else {
           alert(d.error || "Mesaj gönderilemedi.");
         }
-      });
+      }).catch(err => {
+        console.error("Message submit error:", err);
+        alert("İşlem gerçekleştirilemedi.");
+      }).finally(() => { isSendingMsg = false; });
     } else {
       const fullName = document.getElementById("msgName").value.trim();
       const contact = document.getElementById("msgContact").value.trim();
@@ -636,6 +679,7 @@
         guestPayload.phone_number = contact;
       }
 
+      isSendingMsg = true;
       fetch("/api/auth/guest-signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -657,11 +701,7 @@
         }
 
         payload.user_name = fullName;
-        return fetch("/api/messages", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        return postMessage();
       })
       .then(r => r ? r.json() : null)
       .then(d => {
@@ -676,7 +716,8 @@
       .catch(err => {
         console.error("Message submit error:", err);
         alert("İşlem gerçekleştirilemedi.");
-      });
+      })
+      .finally(() => { isSendingMsg = false; });
     }
   }
 

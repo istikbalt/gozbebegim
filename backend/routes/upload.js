@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
@@ -5,6 +6,8 @@ const path = require("path");
 const fs = require("fs");
 const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
 const { createR2Client } = require("../services/storage");
+const { requireAuth } = require("../middleware/auth");
+const { detectMedia } = require("../utils/media");
 
 // Yerel / Volume yüklemeleri için klasör kontrolü (server.js ile aynı yol)
 const localUploadsDir =
@@ -18,18 +21,31 @@ const storage = multer.memoryStorage();
 const upload = multer({
   storage: storage,
   limits: {
-    fileSize: 15 * 1024 * 1024 // 15 Megabayt Sınırı
-  },
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|mov|quicktime|webm|mp3|wav|mpeg/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
-    if (extname && mimetype) {
-      return cb(null, true);
-    }
-    cb(new Error("Yalnızca görsel (JPEG, PNG, GIF, WEBP), video (MP4, MOV, WEBM) veya ses yükleyebilirsiniz!"));
+    fileSize: 15 * 1024 * 1024, // 15 Megabayt Sınırı
+    files: 1
   }
 });
+
+// Depolama alanı doldurulmasın: üye, bağlantı (IP) ve site geneli saatlik yükleme sınırı
+const WINDOW_MS = 60 * 60 * 1000;
+const USER_LIMIT = 20;
+const IP_LIMIT = 100; // törende aynı Wi-Fi'ı kullanan misafirler engellenmesin
+const SITE_LIMIT = 300;
+let recentUploads = [];
+
+function limitUploads(req, res, next) {
+  const now = Date.now();
+  recentUploads = recentUploads.filter(u => now - u.at < WINDOW_MS);
+  const ip = req.headers["x-real-ip"] || req.socket.remoteAddress; // Railway gerçek adresi bu başlıkta verir
+  const ownCount = recentUploads.filter(u => u.userId === req.userId).length;
+  const ipCount = recentUploads.filter(u => u.ip === ip).length;
+  if (ownCount >= USER_LIMIT || ipCount >= IP_LIMIT || recentUploads.length >= SITE_LIMIT) {
+    if (recentUploads.length >= SITE_LIMIT) console.error("[Upload] Site geneli saatlik sınır doldu.");
+    return res.status(429).json({ success: false, error: "Kısa sürede çok fazla dosya yüklendi. Lütfen biraz sonra tekrar deneyin." });
+  }
+  recentUploads.push({ userId: req.userId, ip, at: now });
+  next();
+}
 
 // Bulut Depolama İstemcisi (Cloudflare R2 öncelikli, yoksa AWS S3)
 let cloudClient = null;
@@ -57,24 +73,31 @@ if (process.env.R2_ENDPOINT && process.env.R2_ACCESS_KEY_ID && process.env.R2_SE
 }
 
 // POST /api/upload - Medya Dosyası Yükleme (Cloudflare R2 / S3 ve Yerel Fallback Destekli)
-router.post("/", (req, res) => {
+router.post("/", requireAuth, limitUploads, (req, res) => {
   upload.single("file")(req, res, async (err) => {
     if (err) {
-      return res.status(400).json({ success: false, error: err.message });
+      const tooLarge = err.code === "LIMIT_FILE_SIZE";
+      return res.status(tooLarge ? 413 : 400).json({
+        success: false,
+        error: tooLarge ? "Dosya çok büyük. En fazla 15 MB yükleyebilirsiniz." : "Dosya yüklenemedi. Lütfen tekrar deneyin."
+      });
     }
 
     if (!req.file) {
       return res.status(400).json({ success: false, error: "Lütfen bir dosya seçin." });
     }
 
-    const fileExt = path.extname(req.file.originalname).toLowerCase();
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}${fileExt}`;
-    const fileMime = req.file.mimetype;
-
-    let mediaType = "Text";
-    if (fileMime.startsWith("video")) mediaType = "Video";
-    else if (fileMime.startsWith("image")) mediaType = "Image";
-    else if (fileMime.startsWith("audio")) mediaType = "Audio";
+    // Tür, dosya adına veya tarayıcının beyanına göre değil içeriğe göre belirlenir
+    const media = detectMedia(req.file.buffer, req.file.mimetype);
+    if (!media) {
+      return res.status(400).json({
+        success: false,
+        error: "Bu dosya türü desteklenmiyor. Fotoğraf (JPEG, PNG, GIF, WEBP), video (MP4, MOV, WEBM) veya ses dosyası seçin."
+      });
+    }
+    const fileName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${media.ext}`;
+    const fileMime = media.mime;
+    const mediaType = media.type;
 
     // 1. Cloudflare R2 veya AWS S3'e yüklemeyi dene
     if (cloudClient && cloudBucket && cloudPublicUrlBase) {
