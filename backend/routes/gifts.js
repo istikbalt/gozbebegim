@@ -137,6 +137,40 @@ router.post("/buy/:giftId", optionalAuth, async (req, res) => {
   }
 });
 
+// POST /api/gifts/release/:giftId - Rezervasyondan vazgeç (rezerve eden kişi veya liste sahibi)
+router.post("/release/:giftId", requireAuth, async (req, res) => {
+  const { giftId } = req.params;
+
+  try {
+    const [gifts] = await pool.query("SELECT org_id, buyer_user_id FROM gifts WHERE id = ?", [giftId]);
+    if (gifts.length === 0) {
+      return res.status(404).json({ success: false, error: "Hediye bulunamadı." });
+    }
+
+    const gift = gifts[0];
+    const isOwner = await isOrgOwner(req.userId, gift.org_id);
+    if (gift.buyer_user_id !== req.userId && !isOwner) {
+      return res.status(403).json({ success: false, error: "Bu işlem için yetkiniz yok." });
+    }
+
+    // Koşullar UPDATE içinde de aranır ki bu sırada değişen rezervasyon silinmesin
+    const [result] = await pool.query(
+      `UPDATE gifts
+       SET is_bought = 0, buyer_name = NULL, buyer_phone = NULL, buyer_user_id = NULL, is_anonymous = 0
+       WHERE id = ? AND is_bought = 1 AND is_group = 0 AND (buyer_user_id = ? OR ? = 1)`,
+      [giftId, req.userId, isOwner ? 1 : 0]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(409).json({ success: false, error: "Bu hediye şu anda rezerve değil, bu yüzden bırakılamaz." });
+    }
+
+    res.json({ success: true, message: "Rezervasyon kaldırıldı." });
+  } catch (error) {
+    console.error("Release gift error:", error);
+    res.status(500).json({ success: false, error: "Sunucu hatası." });
+  }
+});
+
 // POST /api/gifts/bought/:giftId - Hediyenin Alındığını/Satın Alındığını Doğrula (Aşama 3)
 router.post("/bought/:giftId", requireAuth, async (req, res) => {
   const { giftId } = req.params;

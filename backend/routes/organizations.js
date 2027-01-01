@@ -571,6 +571,8 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
 
       return {
         ...maskedGift,
+        can_release: g.is_bought === 1 && !g.is_group && Boolean(req.userId) &&
+          (g.buyer_user_id === req.userId || org.parent_id === req.userId),
         comments: filteredComments
       };
     });
@@ -614,9 +616,10 @@ router.get("/slug/:parentSlug/:orgSlug", optionalAuth, async (req, res) => {
 });
 
 // POST /api/organizations - Yeni Organizasyon Başlat (Çocuk Seç/Ekle ve Şablon Listeyi Doldur)
-router.post("/", async (req, res) => {
+router.post("/", requireAuth, async (req, res) => {
+  // Liste her zaman oturumu açık üyenin adına açılır; istekteki parent_id dikkate alınmaz
+  const parent_id = req.userId;
   const {
-    parent_id,
     child_id,          // Mevcut çocuk ID'si (varsa)
     new_child_name,    // VEYA Yeni çocuk bilgileri
     new_child_gender,
@@ -636,7 +639,7 @@ router.post("/", async (req, res) => {
     lang               // Organizasyon tercih dili (tr, en, de)
   } = req.body;
 
-  if (!parent_id || !type || !date || !city) {
+  if (!type || !date || !city) {
     return res.status(400).json({ success: false, error: "Eksik bilgi girdiniz." });
   }
 
@@ -662,8 +665,11 @@ router.post("/", async (req, res) => {
     }
 
     // Çocuk bilgilerini çek
-    const [children] = await connection.query("SELECT name, age, gender FROM children WHERE id = ?", [finalChildId]);
+    const [children] = await connection.query("SELECT name, age, gender FROM children WHERE id = ? AND parent_id = ?", [finalChildId, parent_id]);
     const child = children[0];
+    if (!child) {
+      throw new Error("Seçilen çocuk bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin.");
+    }
     const childName = child.name;
     const childAge = child.age;
     const childGender = child.gender || 'Bilinmiyor';

@@ -276,6 +276,11 @@
           <button class="buy-btn" style="background:#4CAF50; margin-top: 10px;" onclick="openBoughtModal(${gift.id})">${getTransVal("btn_i_bought_it", "Aldım!")}</button>
         `;
       }
+      if (gift.can_release) {
+        actionBtn += `
+          <button class="gift-act" style="margin-top: 10px;" onclick="releaseGift(${gift.id})">${getTransVal("btn_release_gift", "Vazgeç")}</button>
+        `;
+      }
 
       const buyerText = gift.is_anonymous ? getTransVal("gift_status_anon", "Anonim") : `${escapeHtml(gift.buyer_name)} ${getTransVal("gift_status_reserved_action", "rezerve etti")}`;
 
@@ -952,6 +957,21 @@
         alert("İşlem gerçekleştirilemedi.");
       });
     }
+  }
+
+  // ── REZERVASYONDAN VAZGEÇ ──
+  function releaseGift(giftId) {
+    if (!confirm(getTransVal("txt_release_confirm", "Bu hediyenin rezervasyonu kaldırılsın mı? Hediye yeniden herkese açılır."))) return;
+    fetch(`/api/gifts/release/${giftId}`, { method: "POST" })
+      .then(r => r.json())
+      .then(d => {
+        if (!d.success) { alert(d.error || "Bir hata oluştu."); return; }
+        location.reload();
+      })
+      .catch(err => {
+        console.error("Release gift error:", err);
+        alert("İşlem gerçekleştirilemedi.");
+      });
   }
 
   // ── HEDİYEYİ ALDIM BEYANI ──
@@ -2062,6 +2082,7 @@
   window.openBuyModal = openBuyModal;
   window.submitBuy = submitBuy;
   window.openBoughtModal = openBoughtModal;
+  window.releaseGift = releaseGift;
   window.previewPhoto = previewPhoto;
   window.submitBought = submitBought;
   window.openCommentModal = openCommentModal;
