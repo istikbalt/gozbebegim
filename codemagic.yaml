@@ -21,6 +21,20 @@ workflows:
       - name: Sync Capacitor
         script: |
           npx cap sync ios
+      - name: Find app in App Store Connect
+        script: |
+          # Xcode 26+ altool uygulamayı paket adından bulamayabiliyor; Apple ID'yi API'den alıp yüklemeye veriyoruz
+          set -eo pipefail
+          APPS=$(app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json)
+          APP_ID=$(echo "$APPS" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[0]['id'] if d else '')")
+          if [ -z "$APP_ID" ]; then
+            echo "App Store Connect'te $BUNDLE_ID için uygulama kaydı yok."
+            echo "Bu anahtarın gördüğü uygulamalar:"
+            app-store-connect apps list
+            exit 1
+          fi
+          echo "App Store Connect app id: $APP_ID"
+          echo "APP_STORE_CONNECT_ALTOOL_ADDITIONAL_ARGUMENTS=--apple-id $APP_ID" >> "$CM_ENV"
       - name: Build iOS
         script: |
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" ios/App/App/Info.plist
