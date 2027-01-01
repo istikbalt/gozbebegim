@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Kimler kullanıyor? — gözbebeğim.com</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --pink: #D4537E; --pink-dark: #993556; --bg: #fdf8fa; --card: #fff; --line: #eadfe4; --text: #1a1a1a; --sec: #666; }
+    body { font-family: Figtree, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.45; }
+    main { max-width: 680px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 56px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    h1 { font-size: 25px; line-height: 1.2; }
+    h2 { font-size: 18px; margin-bottom: 12px; }
+    button, .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+    .btn { background: var(--pink-dark); border-color: var(--pink-dark); color: #fff; margin-top: 14px; }
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px; margin-bottom: 14px; }
+    .tiles .card { margin: 0; padding: 14px 12px; }
+    .num { font-size: 30px; font-weight: 700; line-height: 1.1; }
+    .lbl { font-size: 14px; color: var(--sec); margin-top: 4px; }
+    .new { font-size: 14px; color: var(--pink-dark); font-weight: 600; margin-top: 6px; }
+    .row { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .row:first-child { border-top: 0; padding-top: 0; }
+    .row:last-child { padding-bottom: 0; }
+    .row strong { display: block; overflow-wrap: anywhere; }
+    .row span, .note { font-size: 14px; color: var(--sec); }
+    .when { text-align: right; flex-shrink: 0; }
+    .day { display: grid; grid-template-columns: 74px 1fr 84px; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
+    .track { height: 12px; }
+    .bar { height: 100%; background: var(--pink); border-radius: 0 4px 4px 0; }
+    .day .cnt { color: var(--sec); text-align: right; }
+    .note { margin-top: 4px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kimler kullanıyor?</h1>
+    <button id="refresh" type="button" hidden>Yenile</button>
+  </header>
+  <div id="status" class="card" role="status">Yükleniyor…</div>
+  <div id="content" hidden>
+    <div class="tiles" id="tiles"></div>
+    <section class="card"><h2>Son 14 günde yeni üyeler</h2><div id="days"></div></section>
+    <section class="card"><h2>Üyeler</h2><div id="members"></div></section>
+    <section class="card"><h2>Listeler</h2><div id="lists"></div></section>
+    <p class="note" id="note"></p>
+  </div>
+</main>
+<script src="/js/config.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmtDay = d => new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  const fmtTime = d => new Date(d).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  const weekAgo = () => Date.now() - 7 * 864e5;
+
+  function showStatus(text, login) {
+    $("content").hidden = true; $("status").hidden = false; $("status").textContent = text;
+    if (login) { $("status").append(document.createElement("br")); const a = el("a", "btn", "Giriş yap"); a.href = "/login"; $("status").append(a); }
+  }
+  function tile(num, label, fresh) {
+    const c = el("div", "card"); c.append(el("div", "num", num), el("div", "lbl", label));
+    if (fresh) c.append(el("div", "new", `7 günde +${fresh}`));
+    return c;
+  }
+  function row(title, sub, date) {
+    const r = el("div", "row"), l = el("div"), w = el("div", "when");
+    l.append(el("strong", "", title), el("span", "", sub));
+    w.append(el("strong", "", fmtDay(date)), el("span", "", fmtTime(date)));
+    r.append(l, w); return r;
+  }
+  function render(d) {
+    const since = weekAgo(), fresh = (items, key) => items.filter(i => new Date(i[key]) >= since).length;
+    $("tiles").replaceChildren(
+      tile(d.members.length, "üye", fresh(d.members, "joined_at")),
+      tile(d.lists.length, "liste", fresh(d.lists, "created_at")),
+      tile(d.reserved_gifts, "ayrılan hediye"));
+
+    const days = [];
+    for (let i = 0; i < 14; i++) { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - i); days.push({ x, n: 0 }); }
+    for (const m of d.members) { const k = new Date(m.joined_at).toDateString(); const hit = days.find(y => y.x.toDateString() === k); if (hit) hit.n++; }
+    const max = Math.max(1, ...days.map(y => y.n));
+    $("days").replaceChildren(...days.map((y, i) => {
+      const r = el("div", "day"), t = el("div", "track");
+      if (y.n) { const b = el("div", "bar"); b.style.width = `${y.n / max * 100}%`; t.append(b); }
+      r.append(el("div", "", i === 0 ? "Bugün" : i === 1 ? "Dün" : y.x.toLocaleDateString("tr-TR", { day: "numeric", month: "short" })), t, el("div", "cnt", y.n ? `${y.n} üye` : "–"));
+      return r;
+    }));
+
+    $("members").replaceChildren(...d.members.map(m => row(m.name + (m.is_you ? " (sen)" : ""), m.lists ? `${m.lists} liste açtı` : "Henüz liste açmadı", m.joined_at)));
+    $("lists").replaceChildren(...(d.lists.length ? d.lists.map(l => row(l.owner, `${l.type} listesi · ${l.reserved} hediye ayrıldı`, l.created_at)) : [el("p", "note", "Henüz liste yok.")]));
+    $("note").textContent = `Sitedeki ${d.sample_lists} örnek liste ve sahipleri bu sayılara girmez. Siteye bakıp üye olmayanlar burada görünmez.`;
+    $("status").hidden = true; $("content").hidden = false;
+  }
+  async function load() {
+    $("refresh").disabled = true;
+    try {
+      const res = await fetch("/api/admin/summary");
+      if (res.status === 401) return showStatus("Bu sayfayı görmek için kendi hesabınla giriş yap, sonra bu adresi yeniden aç.", true);
+      const d = await res.json();
+      if (!d.success) return showStatus(d.error || "Bir sorun oldu, biraz sonra yeniden dene.");
+      $("refresh").hidden = false; render(d);
+    } catch { showStatus("Bağlantı kurulamadı, biraz sonra yeniden dene."); $("refresh").hidden = false; }
+    finally { $("refresh").disabled = false; }
+  }
+  $("refresh").addEventListener("click", load);
+  load();
+</script>
+</body>
+</html>
